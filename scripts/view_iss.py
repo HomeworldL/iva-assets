@@ -3,6 +3,7 @@
 import argparse
 import math
 import os
+from typing import NamedTuple
 
 import glfw
 import mujoco as mj
@@ -11,22 +12,31 @@ from OpenGL import GL
 from station import CACHE, GROUPS, ROOT, VIEWS, model_path
 
 
+class View(NamedTuple):
+    name: str
+    eye: np.ndarray
+    forward: np.ndarray
+    up: tuple
+    group: str
+
+
 def presets(data, key=None):
     return [
-        (name if key else slug + "_" + name, data.body(slug).xpos + pos, np.array(fwd), up)
+        View(
+            name if key else slug + "_" + name, data.body(slug).xpos + pos, np.array(fwd), up, slug
+        )
         for slug in ([key] if key else GROUPS)
         for name, pos, fwd, up in VIEWS[slug]
     ]
 
 
 def camera_at(model, view):
-    _, eye, forward, up = view
-    left = np.cross(up, forward)
+    left = np.cross(view.up, view.forward)
     cam = mj.MjvCamera()
     cam.distance = 0.25
-    cam.lookat[:] = eye + cam.distance * forward
+    cam.lookat[:] = view.eye + cam.distance * view.forward
     cam.azimuth = math.degrees(math.atan2(-left[0], left[1]))
-    cam.elevation = math.degrees(math.asin(forward[2]))
+    cam.elevation = math.degrees(math.asin(view.forward[2]))
     model.vis.global_.fovy = 79
     model.vis.map.znear = 0.0004
     model.vis.map.zfar = 10
@@ -48,13 +58,35 @@ class Filament:
         self.scene.update(data)
         self.frame = None
         self.view = renderer.View(scene="station", target="rgb", headlight=True, skybox=False)
+        self.isolated = None
+        self.groups = {}
+        owners = {0: None}
+        for bid in range(1, model.nbody):
+            name = model.body(bid).name
+            owners[bid] = name if name in GROUPS else owners[model.body_parentid[bid]]
         for gid, mid in enumerate(model.geom_matid):
-            mat = self.scene.get_renderable(mj.mjtObj.mjOBJ_GEOM, gid).get_material()
+            obj = self.scene.get_renderable(mj.mjtObj.mjOBJ_GEOM, gid)
+            owner = owners[model.geom_bodyid[gid]]
+            assert owner in GROUPS
+            self.groups.setdefault(owner, []).append(obj)
+            mat = obj.get_material()
             assert abs(mat.roughness - model.mat_roughness[mid]) < 1e-5
             for role in ("metallic", "normal"):
                 index = getattr(mj.mjtTextureRole, "mjTEXROLE_" + role.upper())
                 if model.mat_texid[mid, index] >= 0:
                     assert getattr(mat, role + "_texture") is not None
+
+    def isolate(self, key):
+        """Change scene membership without reloading meshes or altering the MJCF."""
+        scene = self.scene.scene
+        for group, objects in self.groups.items():
+            visible = key is None or key == group
+            if visible == (self.isolated is None or self.isolated == group):
+                continue
+            update = scene.add_renderable if visible else scene.remove_renderable
+            for obj in objects:
+                update(obj)
+        self.isolated = key
 
     def render(self, gl_camera, width, height):
         if self.frame is None or self.frame.shape[:2] != (height, width):
@@ -80,7 +112,7 @@ def render_views(m, d):
         camera = mj.mjv_averageCamera(sc.camera[0], sc.camera[1])
         for _ in range(2):
             frame = engine.render(camera, 1280, 800)
-        name = view[0]
+        name = view.name
         images[name] = {"mean": float(frame.mean()), "std": float(frame.std())}
         print(name, round(frame.mean(), 1), round(frame.std(), 1), flush=True)
         Image.fromarray(frame).save(output / (name + ".png"))
@@ -106,17 +138,33 @@ def run(window, path, smoke, module=None):
     def preset(i):
         nonlocal yaw, pitch, index
         index = i % len(views)
-        eye[:] = views[index][1]
+        eye[:] = views[index].eye
         preset_cam = camera_at(model, views[index])
         yaw, pitch = preset_cam.azimuth, preset_cam.elevation
+        if engine.isolated:
+            engine.isolate(views[index].group)
+        title()
+
+    def title():
+        mode = module or (f"Solo {engine.isolated}" if engine.isolated else "Station")
+        controls = "" if module else "I: solo/all   Tab: next group   "
         glfw.set_window_title(
             window,
-            f"ISS E PBR   |   {views[index][0]}   |   {index + 1}/{len(views)}   |   Left/Right: views    drag: look    WASD Q/E: move    Esc: exit",
+            f"ISS E PBR   |   {mode}   |   {views[index].name}   |   {index + 1}/{len(views)}"
+            f"   |   {controls}Left/Right: views    drag: look    WASD Q/E: move    Esc: exit",
         )
 
     def select(win, code, scan, action, mods):
         if action != glfw.PRESS:
             return
+        if not module and code == glfw.KEY_I:
+            engine.isolate(None if engine.isolated else views[index].group)
+            title()
+        if not module and code == glfw.KEY_TAB:
+            groups = list(GROUPS)
+            step = -1 if mods & glfw.MOD_SHIFT else 1
+            target = groups[(groups.index(views[index].group) + step) % len(groups)]
+            preset(next(i for i, view in enumerate(views) if view.group == target))
         if code in (glfw.KEY_RIGHT, glfw.KEY_LEFT):
             preset(index + (1 if code == glfw.KEY_RIGHT else -1))
         if glfw.KEY_1 <= code <= glfw.KEY_9 and code - glfw.KEY_1 < len(views):
@@ -132,6 +180,7 @@ def run(window, path, smoke, module=None):
     def key(k):
         return glfw.get_key(window, k) == glfw.PRESS
 
+    restored = False
     while not glfw.window_should_close(window):
         glfw.poll_events()
         if key(glfw.KEY_ESCAPE):
@@ -171,10 +220,28 @@ def run(window, path, smoke, module=None):
             GL.glReadPixels(0, 0, *size, GL.GL_RGB, GL.GL_UNSIGNED_BYTE, pixels)
             assert np.abs(pixels[::-1].astype(float) - frame).mean() < 2
             assert pixels.std() > 10 and np.linalg.norm(scene.camera[0].forward - forward) < 0.01
-            assert np.linalg.norm(forward - views[index][2]) < 0.01
+            assert np.linalg.norm(forward - views[index].forward) < 0.01
             assert np.linalg.norm((scene.camera[0].pos + scene.camera[1].pos) / 2 - eye) < 5e-5
-            if index + 1 < len(views):
-                preset(index + 1)
+            if not module and index == 0 and not engine.isolated and not restored:
+                select(window, glfw.KEY_I, 0, glfw.PRESS, 0)
+                assert engine.isolated == "destiny"
+                select(window, glfw.KEY_TAB, 0, glfw.PRESS, 0)
+                assert engine.isolated == "unity"
+                # The previous Destiny camera looks away from Unity. Everything
+                # in front of it should have disappeared in the actual renderer.
+                assert engine.render(gl_camera, *size).std() < 2
+                select(window, glfw.KEY_TAB, 0, glfw.PRESS, glfw.MOD_SHIFT)
+                assert engine.isolated == "destiny"
+                continue
+            if engine.isolated:
+                assert engine.isolated == views[index].group
+            if index + 1 < len(views) and not restored:
+                select(window, glfw.KEY_RIGHT, 0, glfw.PRESS, 0)
+                continue
+            if engine.isolated:
+                select(window, glfw.KEY_I, 0, glfw.PRESS, 0)
+                assert engine.isolated is None
+                restored = True
                 continue
             print("Viewer render OK", size, len(views), "views")
             break

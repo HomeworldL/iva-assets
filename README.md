@@ -35,7 +35,7 @@ python scripts/view_iss.py --module destiny
 python scripts/check_iss.py --render
 ```
 
-The viewer and optional render checks use Filament with OpenGL. Press the left and right arrows to switch views, drag to look, move with WASD and Q/E, and press Esc to quit. The viewer supplies its own free camera and headlight at runtime. The MJCF contains 38 invisible reference sites and no lights, cameras or joints. Contact is disabled. The Destiny interior spans about 8.383 m along X. This is a simulation scale for the pinned FBX. Flight hardware dimensions have not been independently calibrated.
+The viewer and optional render checks use Filament with OpenGL. In the full station, press `I` to isolate the current preset’s group or restore the assembly. Use `Tab` or `Shift+Tab` to cycle groups while keeping the selected mode. Press the left and right arrows to switch views, drag to look, move with WASD and Q/E, and press Esc to quit. The viewer supplies its own free camera and headlight at runtime. The MJCF contains 38 invisible reference sites and no lights, cameras or joints. Contact is disabled. The Destiny interior spans about 8.383 m along X. This is a simulation scale for the pinned FBX. Flight hardware dimensions have not been independently calibrated.
 
 The inputs, generated models, geometry, images and reports stay local. This independent project uses NASA source material. See [NASA media guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/). No NASA endorsement is implied.
 
