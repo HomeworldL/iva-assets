@@ -25,6 +25,7 @@ def verified_source():
     return files[0]
 
 
+# MJCF group root and directory name -> original FBX Model name.
 GROUPS = {
     "destiny": "US_Lab",
     "unity": "Node1",

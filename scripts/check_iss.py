@@ -22,6 +22,12 @@ from station import (
     verified_source,
 )
 
+GROUP_ROOTS = {source: key for key, source in GROUPS.items()}
+
+
+def mjcf_name(source):
+    return GROUP_ROOTS.get(source, source)
+
 
 def check_tree(path, model, scene, key):
     assert scene["scale"] == METERS_PER_IMPORT_UNIT, "Rebuild the FBX cache at the current scale"
@@ -46,9 +52,9 @@ def check_tree(path, model, scene, key):
     nodes = scene["nodes"]
 
     def visit(name, parent):
-        bid = model.body(name).id
+        bid = model.body(mjcf_name(name)).id
         assert model.body_parentid[bid] == parent, name
-        yield name
+        yield mjcf_name(name)
         for child, entry in nodes.items():
             if entry["parent"] == name:
                 yield from visit(child, bid)
@@ -78,7 +84,7 @@ def check_group(model, data, scene, ref, key, assembled):
         assert np.linalg.norm(data.xmat[bid].reshape(3, 3) - u @ vt) < 1e-8
 
     def body(name):
-        return model.body(name).id
+        return model.body(mjcf_name(name)).id
 
     for name, rec in group["objects"].items():
         bid = body(name)
@@ -226,13 +232,17 @@ def check_source(scene):
     raw, nodes = scene["raw"], scene["nodes"]
     doc = ET.parse(model_path())
     asset = doc.find("asset")
-    bodies = {b.get("name"): b for b in doc.iter("body")}
+    roots = {name for name, x in nodes.items() if x["parent"] == "ISS_Assembled_Interior"}
+    assert roots == set(GROUP_ROOTS) and len(roots) == len(GROUPS) == 13
+    source_names = {mjcf_name(name): name for name in nodes}
+    assert len(source_names) == len(nodes) == 322, "Duplicate MJCF body name"
+    bodies = {source_names[b.get("name")]: b for b in doc.iter("body")}
     assert set(bodies) == set(nodes) and len(list(doc.iter("body"))) == 322
     assert {m.get("name") for m in asset.findall("material")} == set(raw["materials"])
     meshes = {m.get("name"): ROOT / m.get("file") for m in asset.findall("mesh")}
     rows = {}
     for name, b in [(None, doc.find("worldbody")), *bodies.items()]:
-        children = [child.get("name") for child in b.findall("body")]
+        children = [source_names[child.get("name")] for child in b.findall("body")]
         assert children == [n for n, rec in nodes.items() if rec["parent"] == name]
         for child in children:
             rec = nodes[child]
@@ -242,8 +252,8 @@ def check_source(scene):
                 "fbx_name": child,
                 "fbx_parent": rec["parent"],
                 "triangles": raw["faces"].get(child, 0),
-                "mjcf_body": child,
-                "mjcf_parent": name,
+                "mjcf_body": bodies[child].get("name"),
+                "mjcf_parent": b.get("name"),
                 "geoms": len(bodies[child].findall("geom")),
             }
     for name, b in bodies.items():
@@ -268,7 +278,9 @@ def check_source(scene):
         "sha256": scene["sha256"],
         "fbx_version": raw["version"],
         "models": Counter(r["kind"] for r in nodes.values()),
-        "matched_names_and_parents": len(rows),
+        "matched_nodes_and_parents": len(rows),
+        "renamed_roots": GROUP_ROOTS,
+        "unchanged_names": sum(r["fbx_name"] == r["mjcf_body"] for r in rows.values()),
         "ordered_children": True,
         "matching_mesh_triangle_counts": len(raw["faces"]),
         "triangles": sum(raw["faces"].values()),

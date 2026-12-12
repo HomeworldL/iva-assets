@@ -2,12 +2,12 @@
 
 本地生成入口为 `iss_e.xml`，使用 MuJoCo 4.1 的 Filament PBR 材质。原始 FBX 放在 `raw/nasa/iss_e/`，该目录只放一个解压后的 FBX 文件。
 
-唯一装配来源为 [NASA ISS E Internal](https://science.nasa.gov/3d-resources/international-space-station-iss-e-internal/) 的 FBX。保留源文件所有群组、重复对象、空节点和静态骨骼。整站与单舱都使用 FBX 原名、原点和轴向，统一按米表示长度。
+唯一装配来源为 [NASA ISS E Internal](https://science.nasa.gov/3d-resources/international-space-station-iss-e-internal/) 的 FBX。保留源文件所有群组、重复对象、空节点和静态骨骼。整站与单舱沿用 FBX 原点和轴向，统一按米表示长度。分组根节点使用所在目录名。
 
 ## 保真约定
 
-- 直接解析 FBX 的 Model 和 Connections，使用原名、父子关系与同级顺序。322 个显式 body 对应 265 个 Mesh、35 个 Null 和 22 个 LimbNode。MuJoCo 自带 world 使编译后计数为 323。单舱直接取原子树，省略整站根。
-- 保留源文件中的空格，不再增加舱段前缀或替换组根名称。MuJoCo 网格文件及 geom 的名称仍由源对象名和材质槽生成。一个对象使用多个材质时只增加 geom。
+- 直接解析 FBX 的 Model 和 Connections，保留父子关系与同级顺序。322 个显式 body 对应 265 个 Mesh、35 个 Null 和 22 个 LimbNode。MuJoCo 自带 world 使编译后计数为 323。单舱直接取原子树，省略整站根。
+- 只改 12 个舱段或设施组和 1 个连接件组的根节点名称。其余 309 个对象保留原名，包括整站根 `ISS_Assembled_Interior`。内部名称保留原有空格、大小写、标点和下划线，不追加舱段前缀。MuJoCo 网格文件及 geom 的名称仍由源对象名和材质槽生成。一个对象使用多个材质时只增加 geom。
 - 保持 Cupola_Int_Glass 的源父级 Cupola，采用 Blender 读取的蒙皮绑定姿态保持玻璃原位。骨骼按静态变换保留。未导出可播放的骨骼蒙皮或 BlendShape 动画。
 - FBX 的 UnitScaleFactor 为 1，根节点缩放为 100。Blender 导入后，项目对所有舱段和连接件统一应用一次长度换算。
 - 静态资产不声明灯光、头灯、相机、site、重力选项、关节或任务对象。禁用接触与惯量推断，保留静态层级。模型加载后仍有 MuJoCo 的引擎默认设置。光照、传感器、场景尺度适配及动力学应由下游环境决定。
@@ -40,7 +40,9 @@ python scripts/view_iss.py --module destiny
 
 ## 组成
 
-| 本地入口 | FBX 组 | 原网格 | 可视几何 | 三角面 |
+[station.py](../scripts/station.py) 中的 `GROUPS` 将 MJCF 根名称映射到源 FBX 对象。每个分组单独加载时与整站装配时使用同一名称。已有代码如果按名称查找分组根节点，请使用表中第一列，例如将 `model.body("US_Lab")` 改为 `model.body("destiny")`。更新本地模型后再运行依赖新名称的脚本。
+
+| MJCF 根名称 | FBX 组 | 原网格 | 可视几何 | 三角面 |
 |---|---|---:|---:|---:|
 | [destiny](../modules/destiny/README.md) | US_Lab | 66 | 80 | 67,138 |
 | [unity](../modules/unity/README.md) | Node1 | 16 | 18 | 52,877 |
@@ -55,7 +57,7 @@ python scripts/view_iss.py --module destiny
 | [bishop](../modules/bishop/README.md) | Bishop Empty | 2 | 2 | 57,278 |
 | [beam](../modules/beam/README.md) | BEAM_Empty | 1 | 1 | 53,247 |
 | [connectors](../shared/connectors/README.md) | Module_Connectors | 9 | 9 | 576 |
-| 全部 | ISS_Assembled_Interior | 265 | 339 | 474,527 |
+| ISS_Assembled_Interior（整站） | ISS_Assembled_Interior | 265 | 339 | 474,527 |
 
 ## 重新生成与验收
 
@@ -75,7 +77,7 @@ python scripts/build_iss.py
 | 文件 | 核验内容 |
 |---|---|
 | `hierarchy.csv` | 源 FBX ID、类型、原名、父级及 MJCF 对应节点 |
-| `source-check.json` | 直接解析 FBX 连接表、逐网格三角面、材质归属和内嵌图片指纹，核对整站输出 |
+| `source-check.json` | 直接解析 FBX 连接表、逐网格三角面、材质归属和内嵌图片指纹，核对整站输出，列出分组根改名映射 |
 | `verification.json` | 13 个独立分组与整站的 MuJoCo 编译结果，包含换算系数、包围盒、尺寸、位姿、位置、有效法线、UV、PBR 材质及贴图绑定 |
 | `renders/` | 仅在启用 `--render` 后生成的 15 个检查视角 |
 

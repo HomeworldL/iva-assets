@@ -137,7 +137,9 @@ def build_module(key, scene, arrays):
     def visit(name, parent, parent_frame):
         rec = records[name]
         frame = rigid(rec["world"])
-        body = add(parent, "body", name=name, **pose(np.linalg.inv(parent_frame) @ frame))
+        # Keep FBX keys intact for traversal, mesh references and all descendants.
+        body_name = key if parent is world else name
+        body = add(parent, "body", name=body_name, **pose(np.linalg.inv(parent_frame) @ frame))
         for part, mat in rec.get("parts", {}).items():
             file = export_obj(part, arrays[part], frame, module)
             add(asset, "mesh", name=part, file=file, inertia="shell")

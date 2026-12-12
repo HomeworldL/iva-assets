@@ -1,6 +1,6 @@
 # iva-assets
 
-Modular ISS interior assets for intravehicular robotics. This repository builds a static MuJoCo 4.1 PBR assembly from the NASA ISS E internal FBX. It preserves the original object names, hierarchy, sibling order, axes and origin. All lengths use a uniform project scale of 0.1 metres per Blender import unit.
+Modular ISS interior assets for intravehicular robotics. This repository builds a static MuJoCo 4.1 PBR assembly from the NASA ISS E internal FBX. Each of the 13 group roots uses its directory name in MJCF. The station root and all descendants within the groups keep their FBX names. The hierarchy, sibling order, axes and origin are preserved. All lengths use a uniform project scale of 0.1 metres per Blender import unit.
 
 ## Build from source
 
@@ -22,6 +22,10 @@ The build invokes Blender, exports the meshes and original textures, writes 14 P
 | `modules/<name>/<name>.xml` | 12 individually loadable modules or facility groups |
 | `shared/connectors/connectors.xml` | Nine independent connector rings |
 | `build/iss_e/` | Local extraction cache, hierarchy CSV and validation reports |
+
+## Body names
+
+Use `model.body("destiny")` in either the full assembly or the standalone Destiny model. This replaces `model.body("US_Lab")`. The [group mapping](docs/iss-e.md#组成) covers all 13 groups. After building, `build/iss_e/hierarchy.csv` lists the FBX node IDs, original names, parents and corresponding MJCF names.
 
 ## Inspect
 
