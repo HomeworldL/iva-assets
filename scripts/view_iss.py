@@ -1,4 +1,4 @@
-"""Inspect the static MJCF in MuJoCo with a movable camera inside ISS E."""
+"""Inspect the static MJCF in MuJoCo with an orbit camera and interior presets."""
 
 import argparse
 import math
@@ -30,16 +30,49 @@ def presets(data, key=None):
     ]
 
 
+def free_camera(model, fovy):
+    model.vis.global_.fovy = fovy
+    model.vis.map.znear = 0.0004
+    model.vis.map.zfar = 110
+    return mj.MjvCamera()
+
+
 def camera_at(model, view):
     left = np.cross(view.up, view.forward)
-    cam = mj.MjvCamera()
-    cam.distance = 0.25
+    cam = free_camera(model, 79)
+    # Native orbit controls enforce a minimum radius of 1% of the scene extent.
+    cam.distance = max(0.25, model.stat.extent * 0.011)
     cam.lookat[:] = view.eye + cam.distance * view.forward
     cam.azimuth = math.degrees(math.atan2(-left[0], left[1]))
     cam.elevation = math.degrees(math.asin(view.forward[2]))
-    model.vis.global_.fovy = 79
-    model.vis.map.znear = 0.0004
-    model.vis.map.zfar = 10
+    return cam
+
+
+def overview(model, data, geoms, aspect):
+    """Fit the visible meshes in a perspective frustum, leaving a small margin."""
+    cam = free_camera(model, 42)
+    cam.azimuth, cam.elevation = 68, -49
+    a, b = map(math.radians, (cam.azimuth, cam.elevation))
+    forward = np.array([math.cos(a) * math.cos(b), math.sin(a) * math.cos(b), math.sin(b)])
+    right = np.array([math.sin(a), -math.cos(a), 0])
+    basis = np.column_stack((right, np.cross(right, forward), forward))
+    points = []
+    for gid in geoms:
+        mid = model.geom_dataid[gid]
+        start = model.mesh_vertadr[mid]
+        vertices = model.mesh_vert[start : start + model.mesh_vertnum[mid]]
+        rotation = data.geom_xmat[gid].reshape(3, 3)
+        points.append(vertices @ (rotation.T @ basis) + data.geom_xpos[gid] @ basis)
+    xyz = np.concatenate(points)
+    z = xyz[:, 2]
+    center = (z.min() + z.max()) / 2
+    slopes = np.array([aspect, 1.0]) * math.tan(math.radians(model.vis.global_.fovy / 2)) * 0.89
+    # Near vertices need more room than far ones. Fit each pair of frustum planes.
+    depth = (z - center)[:, None] * slopes
+    lower = (xyz[:, :2] + depth).min(axis=0)
+    upper = (xyz[:, :2] - depth).max(axis=0)
+    cam.lookat[:] = basis @ np.append((lower + upper) / 2, center)
+    cam.distance = float(np.max((upper - lower) / (2 * slopes)))
     return cam
 
 
@@ -68,7 +101,7 @@ class Filament:
             obj = self.scene.get_renderable(mj.mjtObj.mjOBJ_GEOM, gid)
             owner = owners[model.geom_bodyid[gid]]
             assert owner in GROUPS
-            self.groups.setdefault(owner, []).append(obj)
+            self.groups.setdefault(owner, {})[gid] = obj
             mat = obj.get_material()
             assert abs(mat.roughness - model.mat_roughness[mid]) < 1e-5
             for role in ("metallic", "normal"):
@@ -84,7 +117,7 @@ class Filament:
             if visible == (self.isolated is None or self.isolated == group):
                 continue
             update = scene.add_renderable if visible else scene.remove_renderable
-            for obj in objects:
+            for obj in objects.values():
                 update(obj)
         self.isolated = key
 
@@ -125,88 +158,120 @@ def run(window, path, smoke, module=None):
     data = mj.MjData(model)
     mj.mj_forward(model, data)
     views = presets(data, module)
-    model.vis.global_.fovy = 79
     scene = mj.MjvScene(model, maxgeom=2000)
     engine = Filament(model, data)
     glfw.make_context_current(window)
     GL.glPixelStorei(GL.GL_UNPACK_ALIGNMENT, 1)
-    camera = camera_at(model, views[0])
     opt = mj.MjvOption()
-    eye = np.zeros(3)
-    yaw, pitch, index = 0.0, 0.0, 0
-
-    def preset(i):
-        nonlocal yaw, pitch, index
-        index = i % len(views)
-        eye[:] = views[index].eye
-        preset_cam = camera_at(model, views[index])
-        yaw, pitch = preset_cam.azimuth, preset_cam.elevation
-        if engine.isolated:
-            engine.isolate(views[index].group)
-        title()
+    index = 0
+    camera = None
+    wide = False
+    fitted_aspect = None
 
     def title():
         mode = module or (f"Solo {engine.isolated}" if engine.isolated else "Station")
-        controls = "" if module else "I: solo/all   Tab: next group   "
+        controls = "" if module else "I: solo/all   Tab: group   "
+        label = f"Overview ({views[index].group})" if wide else views[index].name
         glfw.set_window_title(
             window,
-            f"ISS E PBR   |   {mode}   |   {views[index].name}   |   {index + 1}/{len(views)}"
-            f"   |   {controls}Left/Right: views    drag: look    WASD Q/E: move    Esc: exit",
+            f"ISS E PBR   |   {mode}   |   {label}   |   {controls}Home: overview   "
+            "Left/Right: views   LMB: orbit   RMB: pan   MMB/wheel: zoom",
         )
+
+    def fit():
+        nonlocal camera, wide, fitted_aspect
+        width, height = glfw.get_framebuffer_size(window)
+        fitted_aspect = width / height if min(width, height) else 1.6
+        geoms = engine.groups[engine.isolated] if engine.isolated else range(model.ngeom)
+        camera = overview(model, data, geoms, fitted_aspect)
+        wide = True
+        title()
+
+    def preset(i, keep_overview=False):
+        nonlocal index, camera, wide, fitted_aspect
+        index = i % len(views)
+        if engine.isolated:
+            engine.isolate(views[index].group)
+        if keep_overview:
+            fit()
+        else:
+            wide, fitted_aspect = False, None
+            camera = camera_at(model, views[index])
+            title()
 
     def select(win, code, scan, action, mods):
         if action != glfw.PRESS:
             return
-        if not module and code == glfw.KEY_I:
+        if code == glfw.KEY_ESCAPE:
+            glfw.set_window_should_close(win, True)
+        elif code in (glfw.KEY_HOME, glfw.KEY_0):
+            fit()
+        elif not module and code == glfw.KEY_I:
             engine.isolate(None if engine.isolated else views[index].group)
-            title()
-        if not module and code == glfw.KEY_TAB:
+            if wide:
+                fit()
+            else:
+                title()
+        elif not module and code == glfw.KEY_TAB:
             groups = list(GROUPS)
             step = -1 if mods & glfw.MOD_SHIFT else 1
             target = groups[(groups.index(views[index].group) + step) % len(groups)]
-            preset(next(i for i, view in enumerate(views) if view.group == target))
-        if code in (glfw.KEY_RIGHT, glfw.KEY_LEFT):
-            preset(index + (1 if code == glfw.KEY_RIGHT else -1))
-        if glfw.KEY_1 <= code <= glfw.KEY_9 and code - glfw.KEY_1 < len(views):
+            first = next(i for i, view in enumerate(views) if view.group == target)
+            preset(first, keep_overview=wide and engine.isolated is not None)
+        elif code in (glfw.KEY_RIGHT, glfw.KEY_LEFT):
+            preset(index if wide else index + (1 if code == glfw.KEY_RIGHT else -1))
+        elif glfw.KEY_1 <= code <= glfw.KEY_9 and code - glfw.KEY_1 < len(views):
             preset(code - glfw.KEY_1)
-        if code == glfw.KEY_HOME:
-            preset(0)
 
-    preset(0)
-    glfw.set_key_callback(window, select)
+    mouse = mj.mjtMouse
+
+    def move(action, dx, dy):
+        nonlocal fitted_aspect
+        fitted_aspect = None
+        mj.mjv_moveCamera(model, action, dx, dy, camera)
+
+    def scroll(win, dx, dy):
+        move(mouse.mjMOUSE_ZOOM, 0, 0.05 * dy)
+
+    def drag(button, shift, dx, dy):
+        if button == glfw.MOUSE_BUTTON_RIGHT:
+            action = mouse.mjMOUSE_MOVE_H if shift else mouse.mjMOUSE_MOVE_V
+        elif button == glfw.MOUSE_BUTTON_LEFT:
+            action = mouse.mjMOUSE_ROTATE_H if shift else mouse.mjMOUSE_ROTATE_V
+        else:
+            action = mouse.mjMOUSE_ZOOM
+        move(action, dx, dy)
+
     last = glfw.get_cursor_pos(window)
-    prev = glfw.get_time()
 
-    def key(k):
-        return glfw.get_key(window, k) == glfw.PRESS
+    def cursor(win, x, y):
+        nonlocal last
+        dx, dy = x - last[0], y - last[1]
+        last = x, y
+        height = glfw.get_window_size(win)[1]
+        if not height:
+            return
+        for button in (glfw.MOUSE_BUTTON_RIGHT, glfw.MOUSE_BUTTON_LEFT, glfw.MOUSE_BUTTON_MIDDLE):
+            if glfw.get_mouse_button(win, button):
+                shift = glfw.get_key(win, glfw.KEY_LEFT_SHIFT) or glfw.get_key(
+                    win, glfw.KEY_RIGHT_SHIFT
+                )
+                drag(button, shift, dx / height, dy / height)
+                break
 
+    fit()
+    glfw.set_key_callback(window, select)
+    glfw.set_cursor_pos_callback(window, cursor)
+    glfw.set_scroll_callback(window, scroll)
     restored = False
     while not glfw.window_should_close(window):
         glfw.poll_events()
-        if key(glfw.KEY_ESCAPE):
-            break
-        now = glfw.get_time()
-        step = min(now - prev, 0.08) * (2.4 if key(glfw.KEY_LEFT_SHIFT) else 0.8)
-        prev = now
-        x, y = glfw.get_cursor_pos(window)
-        if glfw.get_mouse_button(window, glfw.MOUSE_BUTTON_LEFT):
-            yaw -= (x - last[0]) * 0.2
-            pitch = max(-89, min(89, pitch - (y - last[1]) * 0.2))
-        last = x, y
-        a, b = map(math.radians, (yaw, pitch))
-        forward = np.array([math.cos(a) * math.cos(b), math.sin(a) * math.cos(b), math.sin(b)])
-        right = np.array([math.sin(a), -math.cos(a), 0])
-        eye += step * (
-            (key(glfw.KEY_W) - key(glfw.KEY_S)) * forward
-            + (key(glfw.KEY_D) - key(glfw.KEY_A)) * right
-        )
-        eye[2] += step * (key(glfw.KEY_E) - key(glfw.KEY_Q))
-        camera.lookat[:] = eye + camera.distance * forward
-        camera.azimuth, camera.elevation = yaw, pitch
         size = glfw.get_framebuffer_size(window)
         if min(size) <= 0:
             glfw.wait_events_timeout(0.1)
             continue
+        if fitted_aspect is not None and fitted_aspect != size[0] / size[1]:
+            fit()
         mj.mjv_updateScene(model, data, opt, None, camera, mj.mjtCatBit.mjCAT_ALL, scene)
         gl_camera = mj.mjv_averageCamera(scene.camera[0], scene.camera[1])
         frame = engine.render(gl_camera, *size)
@@ -219,9 +284,38 @@ def run(window, path, smoke, module=None):
             GL.glPixelStorei(GL.GL_PACK_ALIGNMENT, 1)
             GL.glReadPixels(0, 0, *size, GL.GL_RGB, GL.GL_UNSIGNED_BYTE, pixels)
             assert np.abs(pixels[::-1].astype(float) - frame).mean() < 2
-            assert pixels.std() > 10 and np.linalg.norm(scene.camera[0].forward - forward) < 0.01
-            assert np.linalg.norm(forward - views[index].forward) < 0.01
-            assert np.linalg.norm((scene.camera[0].pos + scene.camera[1].pos) / 2 - eye) < 5e-5
+            if wide:
+                assert pixels.std() > 4
+                distance = camera.distance
+                scroll(window, 0, 1)
+                assert camera.distance < distance
+                azimuth = camera.azimuth
+                drag(glfw.MOUSE_BUTTON_LEFT, False, 0.05, 0.02)
+                assert camera.azimuth != azimuth
+                target = camera.lookat.copy()
+                drag(glfw.MOUSE_BUTTON_RIGHT, False, 0.05, 0.02)
+                assert not np.allclose(target, camera.lookat)
+                target = camera.lookat.copy()
+                drag(glfw.MOUSE_BUTTON_RIGHT, True, 0.05, 0.02)
+                assert target[2] == camera.lookat[2] and not np.allclose(target, camera.lookat)
+                zoomed = camera.distance
+                drag(glfw.MOUSE_BUTTON_MIDDLE, False, 0, -0.02)
+                assert camera.distance > zoomed
+                select(window, glfw.KEY_HOME, 0, glfw.PRESS, 0)
+                assert camera.distance == distance
+                if not module:
+                    select(window, glfw.KEY_I, 0, glfw.PRESS, 0)
+                    assert engine.isolated == "destiny" and camera.distance < distance
+                    select(window, glfw.KEY_TAB, 0, glfw.PRESS, 0)
+                    assert wide and engine.isolated == "unity"
+                    select(window, glfw.KEY_TAB, 0, glfw.PRESS, glfw.MOD_SHIFT)
+                    select(window, glfw.KEY_I, 0, glfw.PRESS, 0)
+                    assert engine.isolated is None and camera.distance == distance
+                select(window, glfw.KEY_RIGHT, 0, glfw.PRESS, 0)
+                continue
+            assert pixels.std() > 10
+            assert np.linalg.norm(gl_camera.forward - views[index].forward) < 0.01
+            assert np.linalg.norm(gl_camera.pos - views[index].eye) < 5e-5
             if not module and index == 0 and not engine.isolated and not restored:
                 select(window, glfw.KEY_I, 0, glfw.PRESS, 0)
                 assert engine.isolated == "destiny"
@@ -243,7 +337,7 @@ def run(window, path, smoke, module=None):
                 assert engine.isolated is None
                 restored = True
                 continue
-            print("Viewer render OK", size, len(views), "views")
+            print("Viewer render OK", size, "overview +", len(views), "presets")
             break
         glfw.swap_buffers(window)
 
