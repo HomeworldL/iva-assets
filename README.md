@@ -1,0 +1,38 @@
+# iva-assets
+
+Modular ISS interior assets for intravehicular robotics. This repository builds a static MuJoCo 4.1 PBR assembly from the NASA ISS E internal FBX. It preserves the original object names, hierarchy, sibling order and imported coordinates.
+
+## Build from source
+
+1. Install Blender 4.5 LTS and Conda. Make Blender available on PATH or set `BLENDER_EXE` to the executable.
+2. Download [NASA ISS E (Internal)](https://science.nasa.gov/3d-resources/international-space-station-iss-e-internal/) and extract the single FBX to `raw/nasa/iss_e/`. The builder checks its [SHA-256](scripts/station.py).
+3. Run the following commands from the repository root.
+
+```sh
+conda env create -f environment.yml
+conda activate iva
+python scripts/build_iss.py
+```
+
+The build invokes Blender, exports the meshes and original textures, writes 14 PBR models and validates all of them with MuJoCo. Use `python scripts/build_iss.py --blender "path/to/blender"` to select a specific executable.
+
+| Output | Contents |
+|---|---|
+| `iss_e.xml` | Entire ISS E interior assembly |
+| `modules/<name>/<name>.xml` | 12 individually loadable modules or facility groups |
+| `shared/connectors/connectors.xml` | Nine independent connector rings |
+| `build/iss_e/` | Local extraction cache, hierarchy CSV and validation reports |
+
+## Inspect
+
+```sh
+python scripts/view_iss.py
+python scripts/view_iss.py --module destiny
+python scripts/check_iss.py --render
+```
+
+The viewer and optional render checks use Filament with OpenGL. Press the left and right arrows to switch views, drag to look, move with WASD and Q/E, and press Esc to quit. The viewer supplies its own free camera and headlight at runtime. The MJCF contains no lights, cameras, sites or joints. Contact is disabled. Dimensions have not been calibrated against flight hardware.
+
+The inputs, generated models, geometry, images and reports stay local. This independent project uses NASA source material. See [NASA media guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/). No NASA endorsement is implied.
+
+[整站构建与验收](docs/iss-e.md) · [材质与转换边界](docs/pbr-and-bodies.md)

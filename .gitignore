@@ -1,0 +1,17 @@
+# Unmodified upstream archives, extracted assets and reference snapshots.
+/raw/
+
+# Local conversion output and inspection caches.
+/build/
+__pycache__/
+*.py[cod]
+*.blend[0-9]*
+
+# Local derived NASA geometry and embedded textures. Review before redistribution.
+/iss_e.xml
+/MUJOCO_LOG.TXT
+/modules/*/assets/
+/modules/*/*.xml
+/shared/connectors/assets/
+/shared/connectors/*.xml
+/iss_e_pbr.xml

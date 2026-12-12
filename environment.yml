@@ -1,0 +1,11 @@
+name: iva
+dependencies:
+  - python=3.12
+  - pip
+  - pip:
+      - mujoco==4.1.0
+      - numpy==2.5.5
+      - scipy==1.18.1
+      - pillow==13.0.0
+      - glfw==2.11.1
+      - PyOpenGL==3.1.10

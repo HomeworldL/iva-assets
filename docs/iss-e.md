@@ -1,0 +1,69 @@
+# ISS E 原始装配基线
+
+本地生成入口为 `iss_e.xml`，使用 MuJoCo 4.1 的 Filament PBR 材质。原始 FBX 放在 `raw/nasa/iss_e/`，该目录只放一个解压后的 FBX 文件。
+
+唯一装配来源为 [NASA ISS E Internal](https://science.nasa.gov/3d-resources/international-space-station-iss-e-internal/) 的 FBX。保留源文件所有群组、重复对象、空节点和静态骨骼。整站与单舱都使用 FBX 原名及原坐标。
+
+## 保真约定
+
+- 直接解析 FBX 的 Model 和 Connections，使用原名、父子关系与同级顺序。322 个显式 body 对应 265 个 Mesh、35 个 Null 和 22 个 LimbNode。MuJoCo 自带 world 使编译后计数为 323。单舱直接取原子树，省略整站根。
+- 保留源文件中的空格，不再增加舱段前缀或替换组根名称。MuJoCo 网格文件及 geom 的名称仍由源对象名和材质槽生成。一个对象使用多个材质时只增加 geom。
+- 保持 Cupola_Int_Glass 的源父级 Cupola，采用 Blender 读取的蒙皮绑定姿态保持玻璃原位。骨骼按静态变换保留。未导出可播放的骨骼蒙皮或 BlendShape 动画。
+- 导入采用 FBX 的轴向和单位约定，文件 UnitScaleFactor 为 1，根节点缩放为 100。Blender 导入后的统一倍率为 1。各舱段与整站采用同一坐标基准。真实尺寸未标定。
+- 静态资产不声明灯光、头灯、相机、site、重力选项、关节或任务对象。禁用接触与惯量推断，保留静态层级。模型加载后仍有 MuJoCo 的引擎默认设置。光照、传感器、场景尺度适配及动力学应由下游环境决定。
+- [PBR 和材质转换范围](pbr-and-bodies.md)单独记录。渲染图不作为逐像素一致的证明。
+
+## 查看
+
+在仓库根目录使用 iva 环境。查看器的 15 个机位来自脚本，只在运行时创建自由相机。Filament 的查看器头灯只用于检查可见性。左右方向键切换，WASD 和 Q/E 移动，按住左键转向，Esc 退出。
+
+~~~powershell
+conda activate iva
+python scripts/view_iss.py
+python scripts/view_iss.py --module destiny
+~~~
+
+## 组成
+
+| 本地入口 | FBX 组 | 原网格 | 可视几何 | 三角面 |
+|---|---|---:|---:|---:|
+| [destiny](../modules/destiny/README.md) | US_Lab | 66 | 80 | 67,138 |
+| [unity](../modules/unity/README.md) | Node1 | 16 | 18 | 52,877 |
+| [harmony](../modules/harmony/README.md) | Node2 | 31 | 37 | 45,847 |
+| [kibo](../modules/kibo/README.md) | JPM | 41 | 62 | 27,789 |
+| [columbus](../modules/columbus/README.md) | Columbus | 38 | 52 | 25,470 |
+| [tranquility](../modules/tranquility/README.md) | Node3 | 22 | 26 | 46,685 |
+| [cupola](../modules/cupola/README.md) | Cupola | 11 | 11 | 31,102 |
+| [airlock](../modules/airlock/README.md) | Airlock_Int_Sys | 11 | 15 | 32,789 |
+| [jlp](../modules/jlp/README.md) | JLP | 6 | 6 | 10,374 |
+| [pmm](../modules/pmm/README.md) | PMM | 11 | 20 | 23,355 |
+| [bishop](../modules/bishop/README.md) | Bishop Empty | 2 | 2 | 57,278 |
+| [beam](../modules/beam/README.md) | BEAM_Empty | 1 | 1 | 53,247 |
+| [connectors](../shared/connectors/README.md) | Module_Connectors | 9 | 9 | 576 |
+| 全部 | ISS_Assembled_Interior | 265 | 339 | 474,527 |
+
+## 重新生成与验收
+
+本地使用 Blender 4.5.12、Python 3.12 和 MuJoCo 4.1。首次安装运行 `conda env create -f environment.yml`。在仓库根目录启动构建。
+
+~~~powershell
+conda activate iva
+python scripts/build_iss.py
+~~~
+
+构建脚本按命令行参数 `--blender`、环境变量 `BLENDER_EXE` 和系统 PATH 查找 Blender，Windows 上还会尝试系统盘和仓库所在磁盘的常见安装位置。原始 FBX 的 SHA-256 应为 `bb884b3f5fdae3fe6116bd2241b44e8efb2f804de8785840431f400ebfa09816`。
+
+默认执行全部结构与几何检查，无需打开窗口。可选 `python scripts/build_iss.py --render` 额外检查 15 个视角。若已构建并保留本地缓存，可单独运行 `python scripts/check_iss.py` 或 `python scripts/check_iss.py --render`。使用 `python scripts/view_iss.py --smoke` 检查实际窗口回读。
+
+验收报告保存在 `build/iss_e/` 下。
+
+| 文件 | 核验内容 |
+|---|---|
+| `hierarchy.csv` | 源 FBX ID、类型、原名、父级及 MJCF 对应节点 |
+| `source-check.json` | 直接解析 FBX 连接表、逐网格三角面、材质归属和内嵌图片指纹，核对整站输出 |
+| `verification.json` | 13 个独立分组与整站的 MuJoCo 编译结果，包含位姿、位置、有效法线、UV、PBR 材质及贴图绑定 |
+| `renders/` | 仅在启用 `--render` 后生成的 15 个检查视角 |
+
+整站检查 1,423,581 个三角面角点，相对 Blender 导入数据的最大位置偏差约为 0.00001038 个导入单位。原件中有 12 个无效角点法线。Columbus 的两片贴章按几何法线补齐，Harmony 的两片零面积三角面使用备用方向。所有面保留，无效法线不计入有效法线比较。
+
+原始输入、派生 XML、OBJ、PNG 和 build 目录均由 Git 忽略。
