@@ -11,6 +11,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import numpy as np
+from frames import measure_frames
 from scipy.spatial.transform import Rotation
 from station import CACHE, GROUPS, ROOT, directory, model_path
 
@@ -123,7 +124,7 @@ def pose(matrix):
     }
 
 
-def build_module(key, scene, arrays):
+def build_module(key, scene, arrays, origin, sites):
     group = scene["groups"][key]
     module = directory(key)
     (module / "assets/meshes").mkdir(exist_ok=True, parents=True)
@@ -136,7 +137,11 @@ def build_module(key, scene, arrays):
 
     def visit(name, parent, parent_frame):
         rec = records[name]
-        frame = rigid(rec["world"])
+        if parent is world:
+            assert not rec.get("parts")
+            frame = parent_frame
+        else:
+            frame = rigid(rec["world"])
         # Keep FBX keys intact for traversal, mesh references and all descendants.
         body_name = key if parent is world else name
         body = add(parent, "body", name=body_name, **pose(np.linalg.inv(parent_frame) @ frame))
@@ -158,12 +163,26 @@ def build_module(key, scene, arrays):
             if node["parent"] == name:
                 visit(child, body, frame)
 
-    visit(GROUPS[key], world, np.eye(4))
+        return body
+
+    local_to_station = np.eye(4)
+    local_to_station[:3, 3] = origin
+    root = visit(GROUPS[key], world, local_to_station)
+    for name, frame in sites.items():
+        add(
+            root,
+            "site",
+            name=name,
+            type="sphere",
+            size="0.005",
+            rgba="0 0 0 0",
+            **pose(np.linalg.inv(local_to_station) @ frame),
+        )
     assert len(list(world.iter("body"))) == len(records)
     save(top, model_path(key))
 
 
-def assemble(scene):
+def assemble(scene, origins):
     # Merge the material and texture definitions once for the entire station.
     top, asset, world = model("iss_e")
     station = add(world, "body", name="ISS_Assembled_Interior")
@@ -188,7 +207,9 @@ def assemble(scene):
                 path = directory(key).relative_to(ROOT) / element.get("file")
                 element.set("file", path.as_posix())
             asset.append(element)
-        station.append(child.find("worldbody/body"))
+        root = child.find("worldbody/body")
+        root.set("pos", fmt(origins[key]))
+        station.append(root)
     save(top, model_path())
 
 
@@ -238,9 +259,10 @@ def main():
     print("2/3  Building PBR modules and assembly", flush=True)
     scene = json.loads((CACHE / "source.json").read_bytes())
     with np.load(CACHE / "reference.npz") as arrays:
+        origins, sites = measure_frames(scene, arrays)
         for key in GROUPS:
-            build_module(key, scene, arrays)
-    assemble(scene)
+            build_module(key, scene, arrays, origins[key], sites[key])
+    assemble(scene, origins)
     print("3/3  Validating source, geometry, hierarchy and materials", flush=True)
     cmd = [sys.executable, "scripts/check_iss.py"]
     if args.render:

@@ -1,6 +1,6 @@
 # iva-assets
 
-Modular ISS interior assets for intravehicular robotics. This repository builds a static MuJoCo 4.1 PBR assembly from the NASA ISS E internal FBX. Each of the 13 group roots uses its directory name in MJCF. The station root and all descendants within the groups keep their FBX names. The hierarchy, sibling order, axes and origin are preserved. All lengths use a uniform project scale of 0.1 metres per Blender import unit.
+Modular ISS interior assets for intravehicular robotics. This repository builds a static MuJoCo 4.1 PBR assembly from the NASA ISS E internal FBX. Each of the 13 group roots uses its directory name in MJCF. The station root and all descendants within the groups keep their FBX names. The assembly preserves the FBX hierarchy, sibling order, axes and station origin. Each standalone module has its own [local origin and port frames](docs/iss-e.md#局部坐标与接口). All lengths use a uniform project scale of 0.1 metres per Blender import unit.
 
 ## Build from source
 
@@ -35,7 +35,7 @@ python scripts/view_iss.py --module destiny
 python scripts/check_iss.py --render
 ```
 
-The viewer and optional render checks use Filament with OpenGL. Press the left and right arrows to switch views, drag to look, move with WASD and Q/E, and press Esc to quit. The viewer supplies its own free camera and headlight at runtime. The MJCF contains no lights, cameras, sites or joints. Contact is disabled. The Destiny interior spans about 8.383 m along X. This is a simulation scale for the pinned FBX. Flight hardware dimensions have not been independently calibrated.
+The viewer and optional render checks use Filament with OpenGL. Press the left and right arrows to switch views, drag to look, move with WASD and Q/E, and press Esc to quit. The viewer supplies its own free camera and headlight at runtime. The MJCF contains 38 invisible reference sites and no lights, cameras or joints. Contact is disabled. The Destiny interior spans about 8.383 m along X. This is a simulation scale for the pinned FBX. Flight hardware dimensions have not been independently calibrated.
 
 The inputs, generated models, geometry, images and reports stay local. This independent project uses NASA source material. See [NASA media guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/). No NASA endorsement is implied.
 

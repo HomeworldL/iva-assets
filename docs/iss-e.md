@@ -2,7 +2,7 @@
 
 本地生成入口为 `iss_e.xml`，使用 MuJoCo 4.1 的 Filament PBR 材质。原始 FBX 放在 `raw/nasa/iss_e/`，该目录只放一个解压后的 FBX 文件。
 
-唯一装配来源为 [NASA ISS E Internal](https://science.nasa.gov/3d-resources/international-space-station-iss-e-internal/) 的 FBX。保留源文件所有群组、重复对象、空节点和静态骨骼。整站与单舱沿用 FBX 原点和轴向，统一按米表示长度。分组根节点使用所在目录名。
+唯一装配来源为 [NASA ISS E Internal](https://science.nasa.gov/3d-resources/international-space-station-iss-e-internal/) 的 FBX。保留源文件所有群组、重复对象、空节点和静态骨骼。整站沿用 FBX 原点和轴向，单舱只平移原点，统一按米表示长度。分组根节点使用所在目录名。
 
 ## 保真约定
 
@@ -10,7 +10,7 @@
 - 只改 12 个舱段或设施组和 1 个连接件组的根节点名称。其余 309 个对象保留原名，包括整站根 `ISS_Assembled_Interior`。内部名称保留原有空格、大小写、标点和下划线，不追加舱段前缀。MuJoCo 网格文件及 geom 的名称仍由源对象名和材质槽生成。一个对象使用多个材质时只增加 geom。
 - 保持 Cupola_Int_Glass 的源父级 Cupola，采用 Blender 读取的蒙皮绑定姿态保持玻璃原位。骨骼按静态变换保留。未导出可播放的骨骼蒙皮或 BlendShape 动画。
 - FBX 的 UnitScaleFactor 为 1，根节点缩放为 100。Blender 导入后，项目对所有舱段和连接件统一应用一次长度换算。
-- 静态资产不声明灯光、头灯、相机、site、重力选项、关节或任务对象。禁用接触与惯量推断，保留静态层级。模型加载后仍有 MuJoCo 的引擎默认设置。光照、传感器、场景尺度适配及动力学应由下游环境决定。
+- 静态资产不声明灯光、头灯、相机、重力选项、关节或任务对象。禁用接触与惯量推断，保留静态层级。模型加载后仍有 MuJoCo 的引擎默认设置。光照、传感器、场景尺度适配及动力学应由下游环境决定。
 - [PBR 和材质转换范围](pbr-and-bodies.md)单独记录。渲染图不作为逐像素一致的证明。
 
 ## 尺度约定
@@ -27,6 +27,37 @@
 | ISS E 内景轴对齐包围盒 X × Y × Z | 226.654 × 205.851 × 85.386 | 22.665 × 20.585 × 8.539 m |
 
 以上为可视网格范围。验收脚本在单舱和整站分别检查 Destiny 的 X 向跨度，以检测漏缩放或重复缩放。
+
+## 局部坐标与接口
+
+[frames.py](../scripts/frames.py) 从 ISS E 网格计算局部原点和接口。这些是项目定义的几何参考，未经 NASA 实物接口标定。所有分组轴向与整站平行。单舱根位姿为单位变换，整站只在对应根节点写入平移 `O`，因此 `p_station = O + p_local`。下级对象保持原装配位置。用旧版整站坐标访问独立舱段时需先减去 `O`。
+
+| 分组 | 原点依据 |
+|---|---|
+| Unity、Harmony、Tranquility | 各端面中心沿连接环最短轴作直线，取到各线距离平方和最小的点 |
+| Destiny、Kibo | 分别取朝 Unity 的 002 正端、朝 Harmony 的 005 正端 |
+| Airlock、Columbus、JLP、PMM | 依次取 000 负端、004 负端、006 正端、007 正端 |
+| Cupola、BEAM、Bishop | 朝 Tranquility 一侧的候选边缘中心 |
+| connectors | 整站原点 |
+
+整站含 38 个透明 `site`，均挂在所属分组的根 body 上。9 个连接环各有两个端面，共 18 个。17 个端面各有一个对应舱侧 site，另有 3 个单侧候选。它们没有碰撞、约束或动力学作用。
+
+| 连接环 | 负端所属舱段 | 正端所属舱段 |
+|---|---|---|
+| 000 | airlock | unity |
+| 001 | unity | tranquility |
+| 002 | unity | destiny |
+| 003 | destiny | harmony |
+| 004 | columbus | harmony |
+| 005 | harmony | kibo |
+| 006 | kibo | jlp |
+| 007 | tranquility | pmm |
+| 008 | 未匹配 | harmony |
+
+- 正负端按环最短轴的整站坐标区分。每端用 32 个去重顶点求中心、拟合平面，保留两端实际偏差。舱侧使用对应环端面的中心，属于装配约定。
+- 例如 `destiny_port_unity` 与 `connectors_ring_002_pos` 同心。两侧 +Z 分别朝各自外侧，方向相反。+X 取整站 Z 轴在端面内的投影，沿 Z 的环改用整站 X 轴。+Y 按右手系确定。运行 `mj_forward` 后可读取 `data.site("destiny_port_unity").xpos` 和 `xmat`。
+- 008 仅正端与 `harmony_port_unpaired_008` 配对。Cupola、BEAM、Bishop 在各自指定网格上取朝向 Tranquility 的极值面附近 0.05 mm 内的顶点拟合，名称以 `_port_tranquility_candidate` 结尾。未在 Tranquility 上添加推测的配对点。
+- 校验分别检查 site 的存储四元数和运行时旋转。MuJoCo 对接近单位旋转的 site 可能直接沿用父坐标轴，脚本允许此时旋转矩阵的 Frobenius 范数误差小于 2×10⁻⁶。配对中心误差须小于 10⁻⁸ m。
 
 ## 查看
 
@@ -78,7 +109,7 @@ python scripts/build_iss.py
 |---|---|
 | `hierarchy.csv` | 源 FBX ID、类型、原名、父级及 MJCF 对应节点 |
 | `source-check.json` | 直接解析 FBX 连接表、逐网格三角面、材质归属和内嵌图片指纹，核对整站输出，列出分组根改名映射 |
-| `verification.json` | 13 个独立分组与整站的 MuJoCo 编译结果，包含换算系数、包围盒、尺寸、位姿、位置、有效法线、UV、PBR 材质及贴图绑定 |
+| `verification.json` | 13 个独立分组与整站的 MuJoCo 编译结果，包含换算系数、当前模型坐标下的包围盒、整站原点偏移、接口名称、尺寸、位姿、位置、有效法线、UV、PBR 材质及贴图绑定 |
 | `renders/` | 仅在启用 `--render` 后生成的 15 个检查视角 |
 
 整站检查 1,423,581 个三角面角点，相对换算后 Blender 导入数据的最大位置偏差必须小于 0.000004 m。原件中有 12 个无效角点法线。Columbus 的两片贴章按几何法线补齐，Harmony 的两片零面积三角面使用备用方向。所有面保留，无效法线不计入有效法线比较。

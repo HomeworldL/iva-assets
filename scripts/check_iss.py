@@ -11,6 +11,7 @@ from pathlib import Path
 
 import mujoco as mj
 import numpy as np
+from frames import RINGS, measure_frames
 from station import (
     CACHE,
     FBX_SHA256,
@@ -43,12 +44,13 @@ def check_tree(path, model, scene, key):
         "worldbody",
         "body",
         "geom",
+        "site",
     }
     assert not any(
         set(m.attrib) & {"emission", "shininess", "specular"}
         for m in tree.findall("asset/material")
     )
-    assert model.nlight == model.ncam == model.nsite == model.njnt == 0
+    assert model.nlight == model.ncam == model.njnt == 0
     nodes = scene["nodes"]
 
     def visit(name, parent):
@@ -69,7 +71,7 @@ def check_tree(path, model, scene, key):
     return len(expected)
 
 
-def check_group(model, data, scene, ref, key, assembled):
+def check_group(model, data, scene, ref, key, assembled, origin, sites):
     group = scene["groups"][key]
     errors, used = [], set()
     lower = np.full(3, np.inf)
@@ -77,9 +79,27 @@ def check_group(model, data, scene, ref, key, assembled):
     undefined = faces = bones = 0
     root = model.body("ISS_Assembled_Interior").id if assembled else 0
 
+    offset = np.zeros(3) if assembled else origin
+    group_id = model.body(key).id
+    for name, frame in sites.items():
+        site = model.site(name)
+        assert model.site_bodyid[site.id] == group_id and site.rgba[3] == 0
+        world = data.site(name)
+        assert np.linalg.norm(world.xpos + offset - frame[:3, 3]) < 1e-8, name
+        # MuJoCo can skip near-identity rotations via site_sameframe. Check
+        # the stored frame strictly, then bound the runtime approximation.
+        stored = np.empty(9)
+        mj.mju_quat2Mat(stored, site.quat)
+        assert np.linalg.norm(stored.reshape(3, 3) - frame[:3, :3]) < 1e-8, name
+        tolerance = 2e-6 if model.site_sameframe[site.id] else 1e-8
+        assert np.linalg.norm(world.xmat - stored) < tolerance, name
+
     def check_frame(bid, entry):
         expected = np.array(entry["world"])
-        assert np.linalg.norm(data.xpos[bid] - expected[:3, 3]) < 1e-8
+        if bid == group_id:
+            expected = np.eye(4)
+            expected[:3, 3] = origin
+        assert np.linalg.norm(data.xpos[bid] + offset - expected[:3, 3]) < 1e-8
         u, _, vt = np.linalg.svd(expected[:3, :3])
         assert np.linalg.norm(data.xmat[bid].reshape(3, 3) - u @ vt) < 1e-8
 
@@ -129,7 +149,7 @@ def check_group(model, data, scene, ref, key, assembled):
             faces += len(orig)
             errors.append(
                 [
-                    np.linalg.norm(pts - orig[:, :, :3], axis=2).max(),
+                    np.linalg.norm(pts + offset - orig[:, :, :3], axis=2).max(),
                     np.linalg.norm((n @ r.T - orig[:, :, 3:6])[valid], axis=1).max(initial=0.0),
                     np.abs(uv - orig[:, :, 6:]).max(),
                 ]
@@ -144,6 +164,8 @@ def check_group(model, data, scene, ref, key, assembled):
         assert abs(upper[0] - lower[0] - 8.383116) < 1e-5, "Unexpected Destiny scale"
     return {
         "bounds_m": [lower.tolist(), upper.tolist()],
+        "station_origin_m": origin.tolist(),
+        "ports": list(sites),
         "size_m": (upper - lower).tolist(),
         "faces": faces,
         "geoms": len(used),
@@ -156,7 +178,7 @@ def check_group(model, data, scene, ref, key, assembled):
     }
 
 
-def check_model(scene, ref, key=None, render=False):
+def check_model(scene, ref, origins, sites, key=None, render=False):
     assembled = key is None
     path = model_path(key)
     model = mj.MjModel.from_xml_path(path.relative_to(ROOT).as_posix())
@@ -167,7 +189,7 @@ def check_model(scene, ref, key=None, render=False):
     assert model.nv == 0
     check_materials(model, scene)
     groups = {
-        k: check_group(model, data, scene, ref, k, assembled)
+        k: check_group(model, data, scene, ref, k, assembled, origins[k], sites[k])
         for k in GROUPS
         if assembled or k == key
     }
@@ -175,6 +197,7 @@ def check_model(scene, ref, key=None, render=False):
     def total(field):
         return sum(g[field] for g in groups.values())
 
+    assert model.nsite == sum(len(g["ports"]) for g in groups.values())
     assert total("faces") == model.nmeshface
     assert total("geoms") == model.ngeom == model.nmesh
     assert total("frames") + total("bones") + 1 + int(assembled) == model.nbody
@@ -199,6 +222,16 @@ def check_model(scene, ref, key=None, render=False):
     assert model.nmat == len(scene["materials"]) and total("bones") == 22
     assert total("repaired_zero_normals") == 12
     assert model.nmat == 41 and model.ntex == 97 and model.nmesh == 339
+    assert model.nsite == 38
+    for i, owners in enumerate(RINGS):
+        for side, owner, other in (("neg", *owners), ("pos", *owners[::-1])):
+            if owner is None:
+                continue
+            ring = data.site(f"connectors_ring_{i:03d}_{side}")
+            port = data.site(f"{owner}_port_{other or 'unpaired_008'}")
+            assert np.linalg.norm(port.xpos - ring.xpos) < 1e-8
+            relative = ring.xmat.reshape(3, 3).T @ port.xmat.reshape(3, 3)
+            assert np.linalg.norm(relative - np.diag([1, -1, -1])) < 1e-6
     if render:
         from view_iss import render_views
 
@@ -315,8 +348,9 @@ def main():
         copies.update(files)
     assert copies == set(scene["images"])
     with np.load(CACHE / "reference.npz") as ref:
-        modules = {k: check_model(scene, ref, k) for k in GROUPS}
-        assembly = check_model(scene, ref, render=args.render)
+        origins, sites = measure_frames(scene, ref)
+        modules = {k: check_model(scene, ref, origins, sites, k) for k in GROUPS}
+        assembly = check_model(scene, ref, origins, sites, render=args.render)
     report = {
         "meters_per_import_unit": scene["scale"],
         "fbx": scene["sha256"],

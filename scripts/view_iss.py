@@ -11,9 +11,9 @@ from OpenGL import GL
 from station import CACHE, GROUPS, ROOT, VIEWS, model_path
 
 
-def presets(key=None):
+def presets(data, key=None):
     return [
-        (name if key else slug + "_" + name, np.array(pos), np.array(fwd), up)
+        (name if key else slug + "_" + name, data.body(slug).xpos + pos, np.array(fwd), up)
         for slug in ([key] if key else GROUPS)
         for name, pos, fwd, up in VIEWS[slug]
     ]
@@ -74,7 +74,7 @@ def render_views(m, d):
     engine = Filament(m, d)
     sc = mj.MjvScene(m, maxgeom=2000)
     images = {}
-    for view in presets():
+    for view in presets(d):
         cam = camera_at(m, view)
         mj.mjv_updateScene(m, d, mj.MjvOption(), None, cam, mj.mjtCatBit.mjCAT_ALL, sc)
         camera = mj.mjv_averageCamera(sc.camera[0], sc.camera[1])
@@ -89,10 +89,10 @@ def render_views(m, d):
 
 
 def run(window, path, smoke, module=None):
-    views = presets(module)
     model = mj.MjModel.from_xml_path(path)
     data = mj.MjData(model)
     mj.mj_forward(model, data)
+    views = presets(data, module)
     model.vis.global_.fovy = 79
     scene = mj.MjvScene(model, maxgeom=2000)
     engine = Filament(model, data)
