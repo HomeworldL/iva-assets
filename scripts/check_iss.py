@@ -15,6 +15,7 @@ from station import (
     CACHE,
     FBX_SHA256,
     GROUPS,
+    METERS_PER_IMPORT_UNIT,
     ROOT,
     directory,
     model_path,
@@ -23,7 +24,7 @@ from station import (
 
 
 def check_tree(path, model, scene, key):
-    assert scene["scale"] == 1.0
+    assert scene["scale"] == METERS_PER_IMPORT_UNIT, "Rebuild the FBX cache at the current scale"
     tree = ET.parse(path)
     assert {e.tag for e in tree.iter()} <= {
         "mujoco",
@@ -65,6 +66,8 @@ def check_tree(path, model, scene, key):
 def check_group(model, data, scene, ref, key, assembled):
     group = scene["groups"][key]
     errors, used = [], set()
+    lower = np.full(3, np.inf)
+    upper = np.full(3, -np.inf)
     undefined = faces = bones = 0
     root = model.body("ISS_Assembled_Interior").id if assembled else 0
 
@@ -110,6 +113,8 @@ def check_group(model, data, scene, ref, key, assembled):
             uv[:, :, 1] = 1 - uv[:, :, 1]
             r = data.geom_xmat[gid].reshape(3, 3)
             pts = xyz @ r.T + data.geom_xpos[gid]
+            lower = np.minimum(lower, pts.min(axis=(0, 1)))
+            upper = np.maximum(upper, pts.max(axis=(0, 1)))
             orig = ref[part]
             assert pts.shape == orig[:, :, :3].shape
             valid = np.linalg.norm(orig[:, :, 3:6], axis=2) > 0.5
@@ -126,8 +131,14 @@ def check_group(model, data, scene, ref, key, assembled):
     xyz, nrm, uv = np.max(errors, axis=0).tolist()
     if assembled:
         print(f"{key:14} {faces:6} faces   max position error {xyz:.3g}", flush=True)
-    assert xyz < 4e-5 and nrm < 1e-5 and uv < 2e-6
+    assert xyz < 4e-6 and nrm < 1e-5 and uv < 2e-6
+    # Independent regression anchor: X span of US_Lab in the unscaled a4c70b3 export.
+    # A matching but incorrectly scaled reference and MJCF must still fail this test.
+    if key == "destiny":
+        assert abs(upper[0] - lower[0] - 8.383116) < 1e-5, "Unexpected Destiny scale"
     return {
+        "bounds_m": [lower.tolist(), upper.tolist()],
+        "size_m": (upper - lower).tolist(),
         "faces": faces,
         "geoms": len(used),
         "frames": len(group["objects"]),
@@ -161,7 +172,10 @@ def check_model(scene, ref, key=None, render=False):
     assert total("faces") == model.nmeshface
     assert total("geoms") == model.ngeom == model.nmesh
     assert total("frames") + total("bones") + 1 + int(assembled) == model.nbody
+    lower = np.min([g["bounds_m"][0] for g in groups.values()], axis=0)
+    upper = np.max([g["bounds_m"][1] for g in groups.values()], axis=0)
     stats = {
+        "size_m": (upper - lower).tolist(),
         "groups": groups,
         "source_bodies": count,
         "lights": model.nlight,
@@ -292,6 +306,7 @@ def main():
         modules = {k: check_model(scene, ref, k) for k in GROUPS}
         assembly = check_model(scene, ref, render=args.render)
     report = {
+        "meters_per_import_unit": scene["scale"],
         "fbx": scene["sha256"],
         "mujoco": mj.__version__,
         "images": len(copies),

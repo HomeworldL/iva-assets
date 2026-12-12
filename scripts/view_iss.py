@@ -13,7 +13,7 @@ from station import CACHE, GROUPS, ROOT, VIEWS, model_path
 
 def presets(key=None):
     return [
-        (name if key else slug + "_" + name, np.array(pos) * 10, np.array(fwd), up)
+        (name if key else slug + "_" + name, np.array(pos), np.array(fwd), up)
         for slug in ([key] if key else GROUPS)
         for name, pos, fwd, up in VIEWS[slug]
     ]
@@ -23,7 +23,7 @@ def camera_at(model, view):
     _, eye, forward, up = view
     left = np.cross(up, forward)
     cam = mj.MjvCamera()
-    cam.distance = 2.5
+    cam.distance = 0.25
     cam.lookat[:] = eye + cam.distance * forward
     cam.azimuth = math.degrees(math.atan2(-left[0], left[1]))
     cam.elevation = math.degrees(math.asin(forward[2]))
@@ -137,7 +137,7 @@ def run(window, path, smoke, module=None):
         if key(glfw.KEY_ESCAPE):
             break
         now = glfw.get_time()
-        step = min(now - prev, 0.08) * (24 if key(glfw.KEY_LEFT_SHIFT) else 8)
+        step = min(now - prev, 0.08) * (2.4 if key(glfw.KEY_LEFT_SHIFT) else 0.8)
         prev = now
         x, y = glfw.get_cursor_pos(window)
         if glfw.get_mouse_button(window, glfw.MOUSE_BUTTON_LEFT):

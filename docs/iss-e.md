@@ -1,17 +1,32 @@
-# ISS E 原始装配基线
+# ISS E 米制装配
 
 本地生成入口为 `iss_e.xml`，使用 MuJoCo 4.1 的 Filament PBR 材质。原始 FBX 放在 `raw/nasa/iss_e/`，该目录只放一个解压后的 FBX 文件。
 
-唯一装配来源为 [NASA ISS E Internal](https://science.nasa.gov/3d-resources/international-space-station-iss-e-internal/) 的 FBX。保留源文件所有群组、重复对象、空节点和静态骨骼。整站与单舱都使用 FBX 原名及原坐标。
+唯一装配来源为 [NASA ISS E Internal](https://science.nasa.gov/3d-resources/international-space-station-iss-e-internal/) 的 FBX。保留源文件所有群组、重复对象、空节点和静态骨骼。整站与单舱都使用 FBX 原名、原点和轴向，统一按米表示长度。
 
 ## 保真约定
 
 - 直接解析 FBX 的 Model 和 Connections，使用原名、父子关系与同级顺序。322 个显式 body 对应 265 个 Mesh、35 个 Null 和 22 个 LimbNode。MuJoCo 自带 world 使编译后计数为 323。单舱直接取原子树，省略整站根。
 - 保留源文件中的空格，不再增加舱段前缀或替换组根名称。MuJoCo 网格文件及 geom 的名称仍由源对象名和材质槽生成。一个对象使用多个材质时只增加 geom。
 - 保持 Cupola_Int_Glass 的源父级 Cupola，采用 Blender 读取的蒙皮绑定姿态保持玻璃原位。骨骼按静态变换保留。未导出可播放的骨骼蒙皮或 BlendShape 动画。
-- 导入采用 FBX 的轴向和单位约定，文件 UnitScaleFactor 为 1，根节点缩放为 100。Blender 导入后的统一倍率为 1。各舱段与整站采用同一坐标基准。真实尺寸未标定。
+- FBX 的 UnitScaleFactor 为 1，根节点缩放为 100。Blender 导入后，项目对所有舱段和连接件统一应用一次长度换算。
 - 静态资产不声明灯光、头灯、相机、site、重力选项、关节或任务对象。禁用接触与惯量推断，保留静态层级。模型加载后仍有 MuJoCo 的引擎默认设置。光照、传感器、场景尺度适配及动力学应由下游环境决定。
 - [PBR 和材质转换范围](pbr-and-bodies.md)单独记录。渲染图不作为逐像素一致的证明。
+
+## 尺度约定
+
+[station.py](../scripts/station.py) 将每个 Blender 导入单位换算为 0.1 m。这是针对当前 FBX 的仿真约定，未逐舱进行实物尺寸标定。提交 `a4c70b3` 保留了换算前的基线。
+
+[提取脚本](../scripts/extract_iss.py) 将网格世界坐标、对象及骨骼平移同时乘以 0.1。旋转、法线、UV 和材质保持不变。OBJ、MJCF、相机预设都已采用米，下游加载时无需再次缩放。更新旧工作目录时运行 `python scripts/build_iss.py`，同时刷新提取缓存与模型。
+
+| 测量范围 | 基线导入单位 | 当前尺寸 |
+|---|---:|---:|
+| Destiny 内部网格 X 向跨度 | 83.83116 | 8.38312 m |
+| Harmony 内部网格 X 向跨度 | 61.80509 | 6.18051 m |
+| Kibo 内部网格 Y 向跨度 | 103.34170 | 10.33417 m |
+| ISS E 内景轴对齐包围盒 X × Y × Z | 226.654 × 205.851 × 85.386 | 22.665 × 20.585 × 8.539 m |
+
+以上为可视网格范围。验收脚本在单舱和整站分别检查 Destiny 的 X 向跨度，以检测漏缩放或重复缩放。
 
 ## 查看
 
@@ -61,9 +76,9 @@ python scripts/build_iss.py
 |---|---|
 | `hierarchy.csv` | 源 FBX ID、类型、原名、父级及 MJCF 对应节点 |
 | `source-check.json` | 直接解析 FBX 连接表、逐网格三角面、材质归属和内嵌图片指纹，核对整站输出 |
-| `verification.json` | 13 个独立分组与整站的 MuJoCo 编译结果，包含位姿、位置、有效法线、UV、PBR 材质及贴图绑定 |
+| `verification.json` | 13 个独立分组与整站的 MuJoCo 编译结果，包含换算系数、包围盒、尺寸、位姿、位置、有效法线、UV、PBR 材质及贴图绑定 |
 | `renders/` | 仅在启用 `--render` 后生成的 15 个检查视角 |
 
-整站检查 1,423,581 个三角面角点，相对 Blender 导入数据的最大位置偏差约为 0.00001038 个导入单位。原件中有 12 个无效角点法线。Columbus 的两片贴章按几何法线补齐，Harmony 的两片零面积三角面使用备用方向。所有面保留，无效法线不计入有效法线比较。
+整站检查 1,423,581 个三角面角点，相对换算后 Blender 导入数据的最大位置偏差必须小于 0.000004 m。原件中有 12 个无效角点法线。Columbus 的两片贴章按几何法线补齐，Harmony 的两片零面积三角面使用备用方向。所有面保留，无效法线不计入有效法线比较。
 
 原始输入、派生 XML、OBJ、PNG 和 build 目录均由 Git 忽略。

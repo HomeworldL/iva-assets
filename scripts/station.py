@@ -6,6 +6,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = ROOT / "build/iss_e"
+# Project calibration for this FBX revision, applied once after Blender import.
+METERS_PER_IMPORT_UNIT = 0.1
 FBX_SHA256 = "bb884b3f5fdae3fe6116bd2241b44e8efb2f804de8785840431f400ebfa09816"
 
 
@@ -52,7 +54,7 @@ def model_path(key=None):
     return directory(key) / f"{key}.xml" if key else ROOT / "iss_e.xml"
 
 
-# Viewer-only presets, historically measured in 0.1x study coordinates.
+# Viewer-only presets in station metres, with unit forward and up vectors.
 VIEWS = {
     "destiny": [
         ("toward_harmony", (2.440413, 3.378481, -0.000034), (1, 0, 0), (0, 0, 1)),

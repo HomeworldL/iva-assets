@@ -9,10 +9,16 @@ import bpy
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from station import CACHE, FBX_SHA256, GROUPS, safe, verified_source
+from station import (
+    CACHE,
+    FBX_SHA256,
+    GROUPS,
+    METERS_PER_IMPORT_UNIT,
+    safe,
+    verified_source,
+)
 
 TEX = CACHE / "textures"
-SCALE = 1.0  # Native Blender FBX import. No task-specific scale correction.
 
 
 def load_source(path):
@@ -25,7 +31,7 @@ def vertices(obj):
     verts = np.empty((len(obj.data.vertices), 3), np.float32)
     obj.data.vertices.foreach_get("co", verts.ravel())
     w = np.array(obj.matrix_world)
-    return (verts @ w[:3, :3].T + w[:3, 3]) * SCALE
+    return (verts @ w[:3, :3].T + w[:3, 3]) * METERS_PER_IMPORT_UNIT
 
 
 def material_maps(mat, images):
@@ -151,7 +157,7 @@ def extract():
     scene = {
         "sha256": FBX_SHA256,
         "raw": raw,
-        "scale": SCALE,
+        "scale": METERS_PER_IMPORT_UNIT,
         "groups": {},
         "materials": {},
         "images": {},
@@ -162,7 +168,7 @@ def extract():
 
     def visit(o):
         w = np.array(o.matrix_world)
-        w[:3, 3] *= SCALE
+        w[:3, 3] *= METERS_PER_IMPORT_UNIT
         rec = {
             "parent": None if o == group_root else nodes[o.name]["parent"],
             "world": w.tolist(),
@@ -194,7 +200,7 @@ def extract():
             rec["bones"] = {}
             for b in o.pose.bones:
                 w = np.array(o.matrix_world @ b.matrix)
-                w[:3, 3] *= SCALE
+                w[:3, 3] *= METERS_PER_IMPORT_UNIT
                 rec["bones"][b.name] = {
                     "parent": b.parent.name if b.parent else None,
                     "world": w.tolist(),
