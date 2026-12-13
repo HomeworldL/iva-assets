@@ -31,6 +31,22 @@ def canonical(element):
     return ET.canonicalize(ET.tostring(element), strip_text=True)
 
 
+def verify_ids(model, index, module=None):
+    expected = {
+        g: rail["instance_id"]
+        for rail in index["handrails"].values()
+        if module is None or rail["module"] == module
+        for g in rail["geoms"]
+    }
+    assert model.nuser_geom == int(bool(expected))
+    if expected:
+        assert {
+            model.geom(i).name: value
+            for i, value in enumerate(model.geom_user[:, 0])
+            if value
+        } == expected
+
+
 def verify_modules(xml, model, index):
     """The operations variants must be additive and assemble without pose changes."""
     names = set()
@@ -53,6 +69,7 @@ def verify_modules(xml, model, index):
 
         assert canonical(original) == canonical(source.find("worldbody/body")), key
         local = mj.MjModel.from_xml_path(path.relative_to(ROOT).as_posix())
+        verify_ids(local, index, key)
         assert local.njnt == local.nv == local.nu == 0
         assert not local.opt.gravity.any() and local.opt.timestep == 0.002
         assert not (local.ncam or local.nlight)

@@ -2,7 +2,7 @@
 
 本地生成的 `unity.xml` 源自 NASA ISS E 的 `Node1`，16 个原始网格，33 个可视几何，共 52,877 个三角面。模型使用零重力，含 84 个固定碰撞件。
 
-本舱有 15 个独立扶手 body 和对应的透明中心 site。整站实例 ID 为 58–72，见本地生成的 `handrails.json`。
+本舱有 15 个独立扶手 body 和对应的透明中心 site。整站实例 ID 为 58–72，存于视觉 geom 的 `user[0]`。
 
 ~~~sh
 python scripts/view_iss.py --module unity

@@ -575,7 +575,7 @@ def main():
         help="show collision shapes only, optionally with --module or --operations",
     )
     selection = parser.add_mutually_exclusive_group()
-    selection.add_argument("--rack", help="open one rack or section from iss_e.json")
+    selection.add_argument("--rack", help="open one source rack inspection view")
     selection.add_argument(
         "--operations",
         action="store_true",

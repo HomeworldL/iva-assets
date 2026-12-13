@@ -2,7 +2,7 @@
 
 本地生成的 `columbus.xml` 源自 NASA ISS E 的 `Columbus`，38 个原始网格，88 个可视几何，共 25,470 个三角面。源对象 Columbus_Patches 的两个三角面有 6 个零法线角点，用各面几何法线补齐。模型使用零重力，含 121 个固定碰撞件。
 
-本舱有 37 个独立扶手 body 和对应的透明中心 site。整站实例 ID 为 117–153，见本地生成的 `handrails.json`。
+本舱有 37 个独立扶手 body 和对应的透明中心 site。整站实例 ID 为 117–153，存于视觉 geom 的 `user[0]`。
 
 ~~~sh
 python scripts/view_iss.py --module columbus

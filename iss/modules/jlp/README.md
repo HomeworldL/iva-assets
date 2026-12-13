@@ -2,7 +2,7 @@
 
 本地生成的 `jlp.xml` 源自 NASA ISS E 的 `JLP`，6 个原始网格，15 个可视几何，共 10,374 个三角面。模型使用零重力，含 37 个固定碰撞件。
 
-本舱有 9 个独立扶手 body 和对应的透明中心 site。整站实例 ID 为 190–198，见本地生成的 `handrails.json`。
+本舱有 9 个独立扶手 body 和对应的透明中心 site。整站实例 ID 为 190–198，存于视觉 geom 的 `user[0]`。
 
 ~~~sh
 python scripts/view_iss.py --module jlp

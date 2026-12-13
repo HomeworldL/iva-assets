@@ -2,7 +2,7 @@
 
 本地生成的 `airlock.xml` 源自 NASA ISS E 的 `Airlock_Int_Sys`，11 个原始网格，37 个可视几何，共 32,789 个三角面。模型使用零重力，含 92 个固定碰撞件。
 
-本舱有 22 个独立扶手 body 和对应的透明中心 site。整站实例 ID 为 168–189，见本地生成的 `handrails.json`。
+本舱有 22 个独立扶手 body 和对应的透明中心 site。整站实例 ID 为 168–189，存于视觉 geom 的 `user[0]`。
 
 ~~~sh
 python scripts/view_iss.py --module airlock

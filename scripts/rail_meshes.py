@@ -4,7 +4,6 @@ from collections import defaultdict
 
 import numpy as np
 from handrails import components, spans
-from station import GROUPS, directory
 
 # Append new groups, never renumber a previous group. Zero is background.
 COUNTS = {
@@ -19,10 +18,6 @@ COUNTS = {
     "pmm": 40,
     "cupola": 10,
 }
-
-
-def label_path(key):
-    return directory(key) / "handrails.json"
 
 
 def unpack(runs):
@@ -141,11 +136,11 @@ def cupola_mounts(index, ref):
 def split_rails(ref, index):
     """Put source faces in exactly one output mesh, preserving original material slots."""
     cupola_mounts(index, ref)
-    by_group = {k: {} for k in GROUPS if k != "connectors"}
+    instance_id = 0
     by_slot = defaultdict(dict)
     rails = index["handrails"]
     for key, count in COUNTS.items():
-        group = by_group[key]
+        start = instance_id
         for name, r in sorted(rails.items()):
             if r["module"] != key:
                 continue
@@ -153,8 +148,9 @@ def split_rails(ref, index):
             index["modules"][key]["bodies"][name] = r["parent"]
             source = r["geom"]
             geom = name + "_visual"
+            instance_id += 1
             r.update(
-                instance_id=sum(len(g) for g in by_group.values()) + 1,
+                instance_id=instance_id,
                 site=name + "_center",
                 mesh=name,
                 body=name,
@@ -163,12 +159,11 @@ def split_rails(ref, index):
                 source_geom=source,
                 source_mesh=index["geoms"][source]["mesh"],
             )
-            group[name] = r
             by_slot[source][name] = r
             if key == "cupola":
                 by_slot["cupola_cabin_visual"][name] = r
                 r["geoms"].append(name + "_mounts_visual")
-        assert len(group) == count, (key, len(group))
+        assert instance_id - start == count, key
     assert sum(COUNTS.values()) == len(rails) <= 255
     for source, subset in by_slot.items():
         record = index["geoms"][source]
@@ -228,18 +223,3 @@ def split_rails(ref, index):
     # Rack views include the new visuals belonging to the PMM rack sections.
     for rack in index["racks"].values():
         rack["geoms"] = [g for n in rack["members"] for g in index["nodes"][n]["geoms"]]
-    return {
-        key: {
-            "schema": 3,
-            "module": key,
-            "units": "m",
-            "source_sha256": index["source_sha256"],
-            "origin_m": index["modules"][key]["origin_m"],
-            "background_id": 0,
-            "axes": "rows in module coordinates: length, width, cross product",
-            "face_indices": "zero-based half-open runs in source_mesh. Cupola mount_faces use supports[].source_mesh.",
-            "handrails": group,
-            "review": {k: v for k, v in index["review"].items() if v["module"] == key},
-        }
-        for key, group in by_group.items()
-    }

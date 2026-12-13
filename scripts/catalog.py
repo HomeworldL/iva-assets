@@ -2,11 +2,11 @@
 
 import re
 
-from station import CACHE, GROUPS, ROOT
+from station import CACHE, GROUPS
 
 SOURCE_ROOT = "ISS_Assembled_Interior"
 HIERARCHY = CACHE / "hierarchy.xml"
-CATALOG = ROOT / "iss_e.json"
+CATALOG = CACHE / "iss_e.json"
 
 
 def snake(source):

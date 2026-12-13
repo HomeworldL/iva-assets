@@ -2,7 +2,7 @@
 
 本地生成的 `beam.xml` 源自 NASA ISS E 的 `BEAM_Empty`，1 个原始网格，1 个可视几何，共 53,247 个三角面。模型使用零重力，含 22 个固定碰撞件。
 
-7 个带状候选保留在原网格，记录于 `handrails.json` 的 `review`，未分配刚性扶手 ID。
+7 个带状候选保留在原网格，未分配刚性扶手 ID。
 
 ~~~sh
 python scripts/view_iss.py --module beam

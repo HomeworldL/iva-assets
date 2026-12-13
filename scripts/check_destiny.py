@@ -7,7 +7,7 @@ import xml.etree.ElementTree as ET
 import mujoco as mj
 import numpy as np
 from catalog import CATALOG
-from check_contacts import probe_model, verify_station
+from check_contacts import probe_model, verify_ids, verify_station
 from destiny import MANIFEST, MODULE, STATION
 from destiny_parts import DRAWERS, ER, PART
 from mjcf_defaults import VISUAL, check_defaults
@@ -437,6 +437,7 @@ def check(path, ref, meta, origin, slots, index):
             assert new[g.get("name")] == g.attrib
     m = mj.MjModel.from_xml_path(path.relative_to(ROOT).as_posix())
     d = mj.MjData(m)
+    verify_ids(m, index, None if assembled else "destiny")
     assert m.njnt == m.nv == m.nq == 68 and m.nu == 0
     check_separation(m, meta, new, assembled)
     contact_layout(m, meta)

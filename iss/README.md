@@ -9,3 +9,5 @@ The [build](../README.md#build) produces one MJCF per asset. Copy this directory
 | `connectors/connectors.xml` | Station | Nine rings, 18 interface sites and 72 contact boxes |
 
 All models use zero gravity. Only [Destiny](modules/destiny/README.md) has moving equipment. The outer shell and external structures are outside the scope of this interior. See [frames](../docs/iss-e.md), [handrails](../docs/iss-catalog.md) and [passages](../docs/station-contacts.md).
+
+Handrail IDs are stored in visual geom `user[0]`. All runtime paths are relative to the XML. No external JSON index is required.

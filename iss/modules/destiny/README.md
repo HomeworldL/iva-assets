@@ -10,7 +10,7 @@
 
 ## 柜位和 body
 
-`racks.json` 的 `slots` 将 6 个 FBX 区段中 12,268 个三角面按舱内方向归到 24 个位置。每个位置包含 `section`、`source_faces`、`triangles` 和 `equipment`。面号按原网格分别从 0 起算，区间左闭右开。方向 O、P、D、S 依次为舱顶、左舷、舱底、右舷。位置编号和设备关联是项目对原模型的空间判读，可对照 [NASA 舱内布置图](https://ntrs.nasa.gov/api/citations/20240004178/downloads/20240004178%20Final.pdf#page=7)。构建时将原始面按方位分到 24 个固定 body，例为 `destiny_lab1o3`。各柜位局部 +X 指向 Harmony，+Y 指向柜内，+Z 由右手定则确定。静态 body 仅在查看器加载时折叠。
+构建时将 6 个 FBX 区段的 12,268 个三角面归入 24 个柜位。方向 O、P、D、S 依次为舱顶、左舷、舱底、右舷。位置编号和设备关联是项目对原模型的空间判读，可对照 [NASA 舱内布置图](https://ntrs.nasa.gov/api/citations/20240004178/downloads/20240004178%20Final.pdf#page=7)。构建时将原始面按方位分到 24 个固定 body，例为 `destiny_lab1o3`。各柜位局部 +X 指向 Harmony，+Y 指向柜内，+Z 由右手定则确定。静态 body 仅在查看器加载时折叠。
 
 | 柜位 | 原始区段 | 另有独立 body 的设备 |
 |---|---|---|
@@ -18,7 +18,7 @@
 | LAB1P2 | `destiny_racks_002` | `destiny_express_07` |
 | LAB1S1 | `destiny_racks_001` | 新增 `destiny_melfi` |
 
-`equipment` 只列已关联的独立设备。以 `body` 定位柜位，以 `mechanisms` 获取操作对象，以 `mechanism_basis` 区分固定设备和推定机构。MELFI 列出四扇门，托盘和锁柄按同一圆舱前缀检索。静态版查找使用原始面号。中 S1 的拆面和开孔记录在 `operations` 下。可用 `source_drawer_geoms` 和 `source_moving_geoms` 查原始面，用 `inferred_geoms` 和 `contact_only` 查补件和隐藏接触件。
+其他独立设备按空间归属对应 O1 的 ER02、O4 的 ER06、P4 的 ER11B 和 D3 的 WORF 相机支架。部分设备沿用源层级，与柜位是平级 body。以设备名查找关节，以 `_grasp` site 查询操作位置。MELFI 每个圆舱的门、锁柄和四个托盘共用一个名称前缀。
 
 ## 可操作范围
 
@@ -52,7 +52,7 @@ ER07 质量参考同类空抽屉，S1 采用估计质量。惯量、质心、阻
 
 ## MJCF 属性与几何分工
 
-在 `worldbody` 中用 `iva_visual` 识别视觉件。碰撞件使用 `iva_collision` 或其 MELFI 子类。287 对共用尺寸和位姿的几何各自输出视觉件和碰撞件。原名用于接触查询，视觉件加 `_visual` 后缀。可查 `racks.json` 的 `operations.paired_visuals`。扶手等一对多关系由所属 body 表达。
+在 `worldbody` 中用 `iva_visual` 识别视觉件。碰撞件使用 `iva_collision` 或其 MELFI 子类。287 对共用尺寸和位姿的几何各自输出视觉件和碰撞件。原名用于接触查询，视觉件加 `_visual` 后缀。扶手等一对多关系由所属 body 表达。
 
 关节和接触模板见 [mjcf_defaults.py](../../../scripts/mjcf_defaults.py)。质量、质心和惯量由活动 body 的 `inertial` 单独给出，编译选项 `inertiafromgeom="false"`。接入其他 MJCF 时应保留模板和编译选项。
 
@@ -117,4 +117,4 @@ destiny
 
 ## 分割标签
 
-实例数据见 `handrails.json`。后部扶手 ID 为 1–30，前部为 31–57。运行 `python scripts/segment_rails.py --module destiny`，输出位于 `build/iss_e/destiny_masks/`。详见[分割与坐标查询](../../../docs/iss-catalog.md)。
+视觉 geom 的 `user[0]` 标记实例编号。后部扶手 ID 为 1–30，前部为 31–57。运行 `python scripts/segment_rails.py --module destiny`，输出位于 `build/iss_e/destiny_masks/`。详见[分割与坐标查询](../../../docs/iss-catalog.md)。

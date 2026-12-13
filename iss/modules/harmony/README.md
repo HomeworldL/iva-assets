@@ -2,7 +2,7 @@
 
 本地生成的 `harmony.xml` 源自 NASA ISS E 的 `Node2`，31 个原始网格，47 个可视几何，共 45,847 个三角面。源对象 Node2_Int_Rack.PRT 有两个退化三角面，保留原位置，6 个零法线角点使用备用方向。模型使用零重力，含 73 个固定碰撞件。
 
-本舱有 10 个独立扶手 body 和对应的透明中心 site。整站实例 ID 为 73–82，见本地生成的 `handrails.json`。
+本舱有 10 个独立扶手 body 和对应的透明中心 site。整站实例 ID 为 73–82，存于视觉 geom 的 `user[0]`。
 
 ~~~sh
 python scripts/view_iss.py --module harmony

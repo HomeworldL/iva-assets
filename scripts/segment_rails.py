@@ -9,20 +9,18 @@ import os
 import mujoco as mj
 import numpy as np
 from PIL import Image
-from rail_meshes import COUNTS, label_path
+from rail_meshes import COUNTS
 from station import CACHE, ROOT, VIEWS, model_path
 
 
-def instance_lut(model, rails):
-    """Compile once for each loaded model. Zero denotes background or other objects."""
-    lut = np.zeros(model.ngeom, dtype=np.uint8)
-    for rail in rails.values():
-        for geom in rail["geoms"]:
-            gid = model.geom(geom).id
-            if lut[gid] or not 1 <= rail["instance_id"] <= 255:
-                raise ValueError(geom)
-            lut[gid] = rail["instance_id"]
-    return lut
+def instance_lut(model):
+    """By convention geom user[0] is the station rail ID, zero for background."""
+    if not model.nuser_geom:
+        return np.zeros(model.ngeom, dtype=np.uint8)
+    values = model.geom_user[:, 0]
+    if not np.array_equal(values, values.astype(np.uint8)):
+        raise ValueError("Expected integral handrail IDs in [0,255]")
+    return values.astype(np.uint8)
 
 
 def instance_mask(segmentation, lut):
@@ -67,8 +65,12 @@ def render_module(key):
     model = mj.MjModel.from_xml_path(model_path(key).relative_to(ROOT).as_posix())
     data = mj.MjData(model)
     mj.mj_forward(model, data)
-    rails = json.loads(label_path(key).read_bytes())["handrails"]
-    lut = instance_lut(model, rails)
+    lut = instance_lut(model)
+    rails = {}
+    for gid in np.flatnonzero(lut):
+        name = model.body(model.geom_bodyid[gid]).name
+        rails[name] = int(lut[gid])
+    assert len(rails) == len(set(rails.values())) == COUNTS[key]
     # MSAA blends encoded object IDs at edges. On the same geometry this can
     # introduce unrelated instance labels when body ordering changes geom IDs.
     model.vis.quality.offsamples = 0
@@ -114,17 +116,17 @@ def render_module(key):
             )
             print(name, np.unique(seg).tolist(), flush=True)
         # Observe every label from inside the real cabin. Do not hide occluders.
-        for name, rail in rails.items():
-            center = np.array(rail["center_m"])
+        for name, instance_id in rails.items():
+            center = data.site(name + "_center").xpos.copy()
             best = -1
             for eye in observers(key, center):
                 seg = mask(eye, center)
-                pixels = int(np.count_nonzero(seg == rail["instance_id"]))
+                pixels = int(np.count_nonzero(seg == instance_id))
                 if pixels > best:
                     best = pixels
                     Image.fromarray(seg).save(output / "instances" / f"{name}_id.png")
                     report[name] = {
-                        "id": rail["instance_id"],
+                        "id": instance_id,
                         "pixels": pixels,
                         "eye_m": eye.tolist(),
                         "target_m": center.tolist(),

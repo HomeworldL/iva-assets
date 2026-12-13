@@ -33,7 +33,7 @@ from station_contacts import add_static_modules, save_operations
 DIR = directory("destiny")
 MODULE = model_path("destiny")
 STATION = model_path()
-MANIFEST = DIR / "racks.json"
+MANIFEST = CACHE / "racks.json"
 PIVOT = np.array([-0.004, 0.194, 0.002])
 
 # Tray-local positions and full dimensions shared by visuals and contact hull.

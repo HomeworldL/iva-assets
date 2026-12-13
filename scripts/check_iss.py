@@ -15,7 +15,7 @@ from catalog import CATALOG, HIERARCHY, SOURCE_ROOT, body_names, catalog
 from frames import RINGS, measure_frames
 from handrails import identify
 from mjcf_defaults import check_defaults
-from rail_meshes import COUNTS, label_path, split_rails, unpack
+from rail_meshes import COUNTS, split_rails, unpack
 from station import (
     CACHE,
     FBX_SHA256,
@@ -591,9 +591,7 @@ def main():
         expected = catalog(scene, origins)
         identify(expected, ref)
         ref = dict(ref)
-        labels = split_rails(ref, expected)
-        for key, local in labels.items():
-            assert local == json.loads(label_path(key).read_bytes())
+        split_rails(ref, expected)
         assert expected == json.loads(CATALOG.read_bytes())
         check_partition(expected, ref)
         index = check_catalog(scene, ref, origins, expected)

@@ -16,7 +16,7 @@ from catalog import CATALOG, HIERARCHY, SOURCE_ROOT, body_names, catalog
 from frames import measure_frames
 from handrails import identify
 from mjcf_defaults import VISUAL, write_defaults
-from rail_meshes import label_path, rail_frame, split_rails
+from rail_meshes import rail_frame, split_rails
 from scipy.spatial.transform import Rotation
 from station import CACHE, GROUPS, ISS, ROOT, directory, model_path, reference_path
 
@@ -210,6 +210,7 @@ def build_module(key, scene, arrays, origin, sites, names, index, rack_visuals):
                 material=mat,
             )
             if rail:
+                geom.set("user", str(rail["instance_id"]))
                 geom.attrib.update(pose(np.linalg.inv(frame) @ mesh_frame))
             if geom.get("name") in rack_geoms:
                 # Standalone previews retain module-local poses for comparison.
@@ -344,7 +345,7 @@ def build_references():
         index = catalog(scene, origins)
         identify(index, arrays)
         arrays = dict(arrays)
-        labels = split_rails(arrays, index)
+        split_rails(arrays, index)
         rack_visuals = {}
         subtrees = {
             key: build_module(
@@ -355,10 +356,6 @@ def build_references():
     del arrays  # Release the FBX corner arrays before compiling the models.
     assemble(scene, origins, subtrees)
     export_racks(index, rack_visuals)
-    for key, local in labels.items():
-        label_path(key).write_text(
-            json.dumps(local, indent=2, allow_nan=False) + "\n", encoding="utf-8"
-        )
     CATALOG.write_text(
         json.dumps(index, indent=2, allow_nan=False) + "\n", encoding="utf-8"
     )

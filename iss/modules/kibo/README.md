@@ -2,7 +2,7 @@
 
 本地生成的 `kibo.xml` 源自 NASA ISS E 的 `JPM`，41 个原始网格，95 个可视几何，共 27,789 个三角面。模型使用零重力，含 124 个固定碰撞件。
 
-本舱有 34 个独立扶手 body 和对应的透明中心 site。整站实例 ID 为 83–116，见本地生成的 `handrails.json`。
+本舱有 34 个独立扶手 body 和对应的透明中心 site。整站实例 ID 为 83–116，存于视觉 geom 的 `user[0]`。
 
 ~~~sh
 python scripts/view_iss.py --module kibo
