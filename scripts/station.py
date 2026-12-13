@@ -5,6 +5,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+ISS = ROOT / "iss"
 CACHE = ROOT / "build/iss_e"
 SOURCE_DIR = ROOT / "raw/nasa/iss_e"
 # Project calibration for this FBX revision, applied once after Blender import.
@@ -55,16 +56,15 @@ def safe(name):
 
 
 def directory(key):
-    return ROOT / ("shared" if key == "connectors" else "modules") / key
+    return ISS / key if key == "connectors" else ISS / "modules" / key
 
 
 def model_path(key=None):
-    return directory(key) / f"{key}.xml" if key else ROOT / "iss_e.xml"
+    return directory(key) / f"{key}.xml" if key else ISS / "interior.xml"
 
 
-def operations_path(key=None):
-    path = model_path(key)
-    return path.with_stem(path.stem + "_operations")
+def reference_path(key=None):
+    return CACHE / ("reference_" + model_path(key).name)
 
 
 # Viewer-only poses in the corresponding group frame, in metres.

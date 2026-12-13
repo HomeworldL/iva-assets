@@ -12,7 +12,7 @@ from destiny import MANIFEST, MODULE, STATION
 from destiny_parts import DRAWERS, ER, PART
 from mjcf_defaults import VISUAL, check_defaults
 from rail_meshes import unpack
-from station import CACHE, FBX_SHA256, ROOT, model_path
+from station import CACHE, FBX_SHA256, ROOT, reference_path
 
 QUADS = ("tl", "tr", "bl", "br")
 
@@ -430,7 +430,7 @@ def check(path, ref, meta, origin, slots, index):
     assembled = path == STATION
     xml = ET.parse(path)
     check_defaults(xml)
-    orig = ET.parse(model_path(None if assembled else "destiny"))
+    orig = ET.parse(reference_path(None if assembled else "destiny"))
     new = {g.get("name"): g.attrib for g in xml.find("worldbody").iter("geom")}
     for g in orig.find("worldbody").iter("geom"):
         if g.get("name") not in meta["cabin"]["replaced"]:

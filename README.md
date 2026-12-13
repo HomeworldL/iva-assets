@@ -1,13 +1,6 @@
 # iva-assets
 
-Build the [NASA ISS E interior](https://science.nasa.gov/3d-resources/international-space-station-iss-e-internal/) locally as MuJoCo models. The station includes 12 modules, nine connector rings and 248 labeled handrails. Use the reference models for geometry and segmentation, or the operations models for contact and manipulation.
-
-| Model | Visual geoms | Collision geoms | Passive joints | Gravity (m/s²) |
-|---|---:|---:|---:|---|
-| `iss_e.xml` | 594 | 0 | 0 | MuJoCo default, (0, 0, −9.81) |
-| `iss_e_operations.xml` | 1,530 | 1,602 | 68 | (0, 0, 0) |
-
-Both models use metres and a fixed station frame. Only Destiny has moving equipment. Collisions, joint axes, masses and friction are simulation approximations. Some hatches are closed. See [passage limits](docs/station-contacts.md) and [Destiny mechanisms](modules/destiny/README.md).
+Build the [NASA ISS E interior](https://science.nasa.gov/3d-resources/international-space-station-iss-e-internal/) locally as MuJoCo models. The station includes 12 modules, nine connector rings and 248 labeled handrails. [The assembled model](iss/README.md) uses metres, zero gravity and a fixed station frame. It has 1,530 visual geoms, 1,602 collision geoms and 68 passive joints, all in Destiny. Contact shapes, mechanics and inertial properties are simulation approximations. See [passage limits](docs/station-contacts.md) and [Destiny mechanisms](iss/modules/destiny/README.md).
 
 ## Build
 
@@ -26,26 +19,35 @@ The downloader reuses a valid FBX or ZIP in `raw/nasa/iss_e/`. Otherwise it fetc
 - **Checksum mismatch** — Move the mismatched file out of the cache before retrying. The downloader leaves existing files intact.
 - **Blender outside PATH** — Set `BLENDER_EXE` or pass `--blender /path/to/blender` to the builder.
 
-The build validates both model families. Keep the generated XML and asset directories together. A source checkout contains the scripts and documentation. Downloads, derived models and reports stay local.
+The build checks the FBX before validating the assembled cabin and all 13 standalone models. Keep the generated XML and asset directories together. A source checkout contains the scripts and documentation. Downloads, derived models and reports stay local.
 
 ## Load
 
 ~~~python
 import mujoco as mj
 
-model = mj.MjModel.from_xml_path("iss_e_operations.xml")
+model = mj.MjModel.from_xml_path("iss/interior.xml")
 data = mj.MjData(model)
 mj.mj_forward(model, data)
 print(model.opt.gravity, data.site("destiny_handrail_aft_029_center").xpos)
 ~~~
 
-| Local output | Contents |
-|---|---|
-| `modules/<name>/<name>.xml` and `<name>_operations.xml` | Standalone reference and contact models in the [module frame](docs/iss-e.md#局部坐标与接口) |
-| `shared/connectors/` | Both ring models in the station frame |
-| `iss_e.json`, `modules/<name>/handrails.json` | [Source names, visual geom mappings, instance IDs and grasp references](docs/iss-catalog.md) |
-| `modules/destiny/racks.json` | 24 rack locations, source faces, inferred parts and joint ranges |
-| `build/iss_e/` | Extraction cache, inspection hierarchy, 34 rack views and validation reports |
+Copy the entire `iss/` directory for the station or just one module folder for standalone use. Each module includes its own textures. The models have no Python package dependency. To pin this repository under another project, run `git submodule add https://github.com/HomeworldL/iva-assets.git assets/iva_assets` and build inside that directory.
+
+## Select mechanisms
+
+The optional [loader](scripts/load_model.py) compiles a copy of the model. By default it keeps all joints and fuses static bodies. Pass `fuse=False` to preserve body names. Use site and geom names after fusion.
+
+~~~python
+from scripts.load_model import load_model
+
+path = "iss/interior.xml"
+navigation = load_model(path, joints=[])
+one_drawer = load_model(path, joints=["destiny_express_07_drawer_02_slide"])
+one_dewar = load_model(path, joints=["destiny_melfi_tl_*"])
+~~~
+
+Omitted mechanisms stay at their initial pose. Keep interlocked parts together so the latch, door and trays can move in sequence. Unknown patterns raise an error.
 
 ## Inspect
 

@@ -8,7 +8,7 @@ import mujoco as mj
 import numpy as np
 from frames import RINGS
 from mjcf_defaults import COLLISION, VISUAL, check_defaults
-from station import GROUPS, ROOT, model_path, operations_path
+from station import GROUPS, ROOT, model_path, reference_path
 
 # Points inside each hull in module coordinates. Branch passages are tested
 # separately; these sections should be enclosed on all sides.
@@ -37,10 +37,10 @@ def verify_modules(xml, model, index):
     for key in GROUPS:
         if key == "destiny":
             continue
-        path = operations_path(key)
+        path = model_path(key)
         tree = ET.parse(path)
         check_defaults(tree)
-        source = ET.parse(model_path(key))
+        source = ET.parse(reference_path(key))
         body = tree.find("worldbody/body")
         assembled = xml.find(f"worldbody/body/body[@name='{key}']")
         original = copy.deepcopy(body)
@@ -169,7 +169,7 @@ def verify_enclosure(touch, origins, ray):
                     name,
                 )
                 rays += 1
-    _, rings, ring_touch = probe_model(ET.parse(operations_path("connectors")), 0.1)
+    _, rings, ring_touch = probe_model(ET.parse(model_path("connectors")), 0.1)
     for i in range(len(RINGS)):
         prefix = f"connectors_ring_{i:03}"
         a, b = [rings.site(prefix + "_" + side).xpos.copy() for side in ("neg", "pos")]

@@ -8,13 +8,14 @@ import xml.etree.ElementTree as ET
 import mujoco as mj
 import numpy as np
 from catalog import CATALOG, HIERARCHY
-from station import CACHE, ROOT, model_path
+from station import CACHE, ROOT, reference_path
 
 
 def compile_case(case, index):
     if case == "hierarchy":
         return mj.MjModel.from_xml_path(HIERARCHY.relative_to(ROOT).as_posix())
-    tree = ET.parse(model_path())
+    tree = ET.parse(reference_path())
+    tree.find("compiler").set("assetdir", "iss")
     bodies = {b.get("name"): b for b in tree.iter("body")}
     if case == "no_rail_sites":
         for rail in index["handrails"].values():

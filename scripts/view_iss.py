@@ -10,8 +10,9 @@ import glfw
 import mujoco as mj
 import numpy as np
 from catalog import CATALOG
+from load_model import prepare_model
 from OpenGL import GL
-from station import CACHE, GROUPS, ROOT, VIEWS, model_path, operations_path
+from station import CACHE, GROUPS, ROOT, VIEWS, model_path
 
 
 class View(NamedTuple):
@@ -24,7 +25,7 @@ class View(NamedTuple):
 
 def load_fused(path, module=None, operations=False):
     """Capture group metadata before MuJoCo removes the fixed body tree."""
-    spec = mj.MjSpec.from_file(path)
+    spec = prepare_model(path, joints=None if operations else [])
     origins = {
         name: spec.body(name).pos.copy() for name in ([module] if module else GROUPS)
     }
@@ -36,7 +37,6 @@ def load_fused(path, module=None, operations=False):
                 raise ValueError(f"No module for {geom.name}")
             parent = parent.parent
         owners[geom.name] = parent.name
-    spec.compiler.fusestatic = True
     model = spec.compile()
     if model.nbody != (1 + model.njnt if operations else 1) or model.ngeom != len(
         owners
@@ -602,11 +602,7 @@ def main():
     os.chdir(ROOT)
     if args.operations:
         args.module = "destiny"
-    path = (
-        operations_path(args.module)
-        if args.operations or args.collisions
-        else model_path(args.module)
-    )
+    path = model_path(args.module)
     if args.rack:
         racks = json.loads(CATALOG.read_bytes())["racks"]
         if args.rack not in racks:

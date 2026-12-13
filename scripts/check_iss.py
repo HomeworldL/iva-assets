@@ -20,10 +20,11 @@ from station import (
     CACHE,
     FBX_SHA256,
     GROUPS,
+    ISS,
     METERS_PER_IMPORT_UNIT,
     ROOT,
     directory,
-    model_path,
+    reference_path,
     verified_source,
 )
 
@@ -223,8 +224,17 @@ def check_model(
     scene, ref, origins, sites, index, key=None, render=False, detailed=False
 ):
     assembled = key is None
-    path = HIERARCHY if detailed else model_path(key)
-    model = mj.MjModel.from_xml_path(path.relative_to(ROOT).as_posix())
+    path = HIERARCHY if detailed else reference_path(key)
+    if detailed:
+        model = mj.MjModel.from_xml_path(path.relative_to(ROOT).as_posix())
+    else:
+        tree = ET.parse(path)
+        tree.find("compiler").set(
+            "assetdir", (directory(key) if key else ISS).relative_to(ROOT).as_posix()
+        )
+        model = mj.MjModel.from_xml_string(
+            ET.tostring(tree.getroot(), encoding="unicode")
+        )
     data = mj.MjData(model)
     mj.mj_forward(model, data)
     assert not (
@@ -497,7 +507,7 @@ def check_catalog(scene, ref, origins, index):
     assert sum(len(r["drawers"]) for r in express) == 13
     station = {
         g.get("name"): g.attrib
-        for g in ET.parse(model_path()).find("worldbody").iter("geom")
+        for g in ET.parse(reference_path()).find("worldbody").iter("geom")
     }
     assert station.keys() == index["geoms"].keys()
     rack_geoms = set()
@@ -570,7 +580,7 @@ def main():
             if isinstance(p, str) and p in scene["images"]
         }
         for file in files:
-            path = directory(k) / "assets/textures" / file
+            path = directory(k) / "textures" / file
             assert (
                 hashlib.sha256(path.read_bytes()).hexdigest() == scene["images"][file]
             )

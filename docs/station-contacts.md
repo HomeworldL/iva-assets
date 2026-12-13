@@ -1,13 +1,6 @@
 # ISS E 舱内碰撞模型
 
-从仓库根目录运行 `python scripts/build_iss.py`。已有完整的静态导出和 FBX 缓存时，可用 `python scripts/destiny.py` 重建所有操作版，再运行 `python scripts/check_destiny.py` 验收单舱与整站。
-
-| 文件 | 用途 |
-|---|---|
-| `iss_e.xml`、各舱段同名 XML | 原始视觉参考，保留 FBX 层级，关闭碰撞 |
-| `iss_e_operations.xml` | 12 个舱段、9 个连接环、1,530 个视觉件、1,602 个碰撞件。仅 Destiny 有 68 个被动关节 |
-| `modules/<name>/<name>_operations.xml` | 含碰撞的单舱，局部原点与参考版相同 |
-| `shared/connectors/connectors_operations.xml` | 9 个连接环，使用整站坐标 |
+从仓库根目录运行 `python scripts/build_iss.py`。整站、单舱与连接环使用同一套接触定义。见[入口文件与坐标系](../iss/README.md)。
 
 ## 分舱覆盖
 
@@ -15,7 +8,7 @@
 
 | 分组 | 扶手 | 主要接触面 | 碰撞件总数 |
 |---|---:|---|---:|
-| Destiny | 57 | [舱壁、柜位、可操作设备、互锁](../modules/destiny/README.md) | 638 |
+| Destiny | 57 | [舱壁、柜位、可操作设备、互锁](../iss/modules/destiny/README.md) | 638 |
 | Unity | 15 | 轴向通道、分支、斜角、关闭的舱门 | 84 |
 | Harmony | 10 | 节点舱、四个突出舱室、关闭的舱门 | 73 |
 | Tranquility | 14 | 节点舱、COLBERT、卫生区隔板、关闭的舱门 | 84 |

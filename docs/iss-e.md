@@ -1,16 +1,14 @@
 # ISS E 米制装配
 
-本文描述 `iss_e.xml` 及其分组参考版。[安装与下载](../README.md) · [零重力操作版及碰撞](station-contacts.md) · [语义索引](iss-catalog.md)
+整站入口为 `iss/interior.xml`。[安装与下载](../README.md) · [碰撞](station-contacts.md) · [语义索引](iss-catalog.md)
 
 ## 保真约定
 
-- 整站 `iss_e.xml` 和各单组 XML 都保留各自的 FBX 节点、父级和原始同级顺序。整站以 `iss_e` 为根，下接 13 个分组。默认 `fusestatic="false"`。
-- 整站有 322 个原始节点（265 个 Mesh、35 个 Null、22 个 LimbNode）和 248 个新增扶手 body，合计 570 个显式 body，含 world 为 571 个。每根扶手有独立中心 site。Cupola 的 10 根各有两个不同材质的视觉 geom，其余 238 根各有一个。
-- `build/iss_e/hierarchy.xml` 用于核对 322 个原始节点。该核对版沿用相同的 OBJ、贴图与 geom 名称。每个 geom 挂在对应源节点下，扶手 site 挂在杆件的源节点下。
-- `iss_e.json` 记录 FBX ID、原名、规范名和所属对象。OBJ 文件名、mesh 资源名及材质槽保留源映射。
+构建时先核对 322 个 FBX 节点、248 个扶手子 body 及 594 个原始视觉件，再生成最终机构。下表和包围盒描述这一步的源几何。最终整站含 world 在内共有 664 个 body、359 个 site。根 body 仍为 `iss_e`。Cupola 的每根扶手都有两个不同材质的视觉件。
+
 - Cupola_Int_Glass 的源父级为 Cupola，采用 Blender 读取的蒙皮绑定姿态保持玻璃原位。骨骼按静态变换保留。未导出可播放的骨骼蒙皮或 BlendShape 动画。
 - FBX 的 UnitScaleFactor 为 1，根节点缩放为 100。Blender 导入后，项目对所有舱段和连接件统一应用一次长度换算。
-- 静态资产不声明灯光、头灯、相机、重力选项、关节或任务对象。禁用接触与惯量推断，保留静态层级。模型加载后仍有 MuJoCo 的引擎默认设置。光照、传感器、场景尺度适配及动力学应由下游环境决定。
+- 最终模型使用零重力、显式惯量和独立碰撞几何。灯光和相机由查看器提供。
 - [PBR 和材质转换范围](pbr-and-bodies.md)单独记录。渲染图不作为逐像素一致的证明。
 
 ## 尺度约定
@@ -65,7 +63,7 @@
 | `←` / `→` | 从全景进入当前预设，之后按顺序切换预设 |
 | `Esc` | 退出 |
 
-查看器在内存中合并静态 body。参考版只剩 world，含 Destiny 机构的操作版保留 world 和 68 个可动 body。XML 保留完整层级。
+查看器在内存中合并静态 body。导航模式只剩 world，开放所有关节时保留 world 和 68 个可动 body。XML 保留完整层级。
 
 ## 组成
 
@@ -73,19 +71,19 @@
 
 | MJCF 根名称 | FBX 组 | 原网格 | 可视几何 | 三角面 |
 |---|---|---:|---:|---:|
-| [destiny](../modules/destiny/README.md) | US_Lab | 66 | 137 | 67,138 |
-| [unity](../modules/unity/README.md) | Node1 | 16 | 33 | 52,877 |
-| [harmony](../modules/harmony/README.md) | Node2 | 31 | 47 | 45,847 |
-| [kibo](../modules/kibo/README.md) | JPM | 41 | 95 | 27,789 |
-| [columbus](../modules/columbus/README.md) | Columbus | 38 | 88 | 25,470 |
-| [tranquility](../modules/tranquility/README.md) | Node3 | 22 | 40 | 46,685 |
-| [cupola](../modules/cupola/README.md) | Cupola | 11 | 30 | 31,102 |
-| [airlock](../modules/airlock/README.md) | Airlock_Int_Sys | 11 | 37 | 32,789 |
-| [jlp](../modules/jlp/README.md) | JLP | 6 | 15 | 10,374 |
-| [pmm](../modules/pmm/README.md) | PMM | 11 | 60 | 23,355 |
-| [bishop](../modules/bishop/README.md) | Bishop Empty | 2 | 2 | 57,278 |
-| [beam](../modules/beam/README.md) | BEAM_Empty | 1 | 1 | 53,247 |
-| [connectors](../shared/connectors/README.md) | Module_Connectors | 9 | 9 | 576 |
+| [destiny](../iss/modules/destiny/README.md) | US_Lab | 66 | 137 | 67,138 |
+| [unity](../iss/modules/unity/README.md) | Node1 | 16 | 33 | 52,877 |
+| [harmony](../iss/modules/harmony/README.md) | Node2 | 31 | 47 | 45,847 |
+| [kibo](../iss/modules/kibo/README.md) | JPM | 41 | 95 | 27,789 |
+| [columbus](../iss/modules/columbus/README.md) | Columbus | 38 | 88 | 25,470 |
+| [tranquility](../iss/modules/tranquility/README.md) | Node3 | 22 | 40 | 46,685 |
+| [cupola](../iss/modules/cupola/README.md) | Cupola | 11 | 30 | 31,102 |
+| [airlock](../iss/modules/airlock/README.md) | Airlock_Int_Sys | 11 | 37 | 32,789 |
+| [jlp](../iss/modules/jlp/README.md) | JLP | 6 | 15 | 10,374 |
+| [pmm](../iss/modules/pmm/README.md) | PMM | 11 | 60 | 23,355 |
+| [bishop](../iss/modules/bishop/README.md) | Bishop Empty | 2 | 2 | 57,278 |
+| [beam](../iss/modules/beam/README.md) | BEAM_Empty | 1 | 1 | 53,247 |
+| [connectors](../iss/connectors/README.md) | Module_Connectors | 9 | 9 | 576 |
 | iss_e（整站） | ISS_Assembled_Interior | 265 | 594 | 474,527 |
 
 ## 重新生成与验收

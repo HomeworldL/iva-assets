@@ -27,12 +27,12 @@ from destiny_parts import (
 )
 from handrails import components, spans
 from mjcf_defaults import COLLISION, DEWARS, VISUAL
-from station import CACHE, FBX_SHA256, directory, model_path, operations_path
+from station import CACHE, FBX_SHA256, directory, model_path, reference_path
 from station_contacts import add_static_modules, save_operations
 
 DIR = directory("destiny")
-MODULE = operations_path("destiny")
-STATION = operations_path()
+MODULE = model_path("destiny")
+STATION = model_path()
 MANIFEST = DIR / "racks.json"
 PIVOT = np.array([-0.004, 0.194, 0.002])
 
@@ -512,7 +512,7 @@ def build_destiny(index, scene, ref):
     slots = positions(index, ref, origin)
     raw = ref[PART]
     groups, keep, sheets, cut = split_s1(raw, origin)
-    root = ET.parse(model_path("destiny")).getroot()
+    root = ET.parse(reference_path("destiny")).getroot()
     asset = root.find("asset")
     original_assets = set(asset)
     add_materials(asset)
@@ -561,7 +561,7 @@ def build_destiny(index, scene, ref):
 
 def assemble_station(root, original_assets):
     """Replace Destiny in place, preserving group order and station translation."""
-    station = ET.parse(model_path()).getroot()
+    station = ET.parse(reference_path()).getroot()
     station_asset = station.find("asset")
     asset = root.find("asset")
     for item in original_assets - set(asset):

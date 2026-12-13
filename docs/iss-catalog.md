@@ -2,18 +2,7 @@
 
 [构建与原点定义](iss-e.md) · [名称规则](../scripts/catalog.py) · [扶手识别](../scripts/handrails.py) · [验收](../scripts/check_iss.py)
 
-本页说明静态参考版的名称与索引。操作版沿用扶手名称和实例 ID，另有[接触几何](station-contacts.md)及 [Destiny 机构](../modules/destiny/README.md)。
-
-## 使用哪份模型
-
-| 文件 | 显式 body 数 | 用途 |
-|---|---:|---|
-| `iss_e.xml` | 570 | 正式装配，完整源层级和 248 个新增扶手子 body |
-| `modules/<key>/<key>.xml`、`shared/connectors/connectors.xml` | Destiny 128，其他组 2–77 | 与整站中该分组使用同一子树，根节点平移回局部原点 |
-| `build/iss_e/hierarchy.xml` | 322 | 只保留 FBX 原有 body，用于核对节点、骨骼和同级顺序 |
-| `build/iss_e/racks/*.xml` | 各 1 | 独立检查指定机柜或区段，位姿使用所属舱段的局部坐标 |
-
-MuJoCo 会另外添加 world。表中模型静态、无关节、无接触、无人工灯光。两套整站共享 594 个可视 geom、474,527 个三角面、38 个透明连接参考 site 和 248 个扶手中心 site。共拆分 25 个源材质槽，生成 258 个扶手网格和 22 个剩余网格。所有材质名称保持不变。单独复制 XML 时还需要保留其相对路径引用的共享资产。
+[整站与单舱](../iss/README.md) 均包含接触几何，只有 [Destiny](../iss/modules/destiny/README.md) 含活动机构。加载时可以按任务冻结关节。
 
 ## 名称
 
@@ -36,7 +25,7 @@ MuJoCo 会另外添加 world。表中模型静态、无关节、无接触、无�
 
 | 舱段 | 根数 | 整站实例 ID |
 |---|---:|---:|
-| [Destiny](../modules/destiny/README.md) | 57 | 1–57 |
+| [Destiny](../iss/modules/destiny/README.md) | 57 | 1–57 |
 | Unity | 15 | 58–72 |
 | Harmony | 10 | 73–82 |
 | Kibo | 34 | 83–116 |

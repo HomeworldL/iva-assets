@@ -18,7 +18,7 @@ from handrails import identify
 from mjcf_defaults import VISUAL, write_defaults
 from rail_meshes import label_path, rail_frame, split_rails
 from scipy.spatial.transform import Rotation
-from station import CACHE, GROUPS, ROOT, directory, model_path
+from station import CACHE, GROUPS, ISS, ROOT, directory, model_path, reference_path
 
 add = ET.SubElement
 
@@ -57,7 +57,7 @@ def export_obj(key, part, transform, module):
         normal[length > 0] /= length[length > 0, None]
         normal[length == 0] = (0, 0, 1)
         nrm[invalid] = np.repeat(normal, 3, axis=0)[invalid]
-    path = module / "assets/meshes" / (key + ".obj")
+    path = module / "meshes" / (key + ".obj")
     with path.open("w", encoding="ascii", newline="\n") as file:
         indices = []
         for tag, values in [("v", xyz), ("vt", a[:, 6:]), ("vn", nrm)]:
@@ -98,7 +98,7 @@ def make_materials(asset, scene, module, used):
             if maps.get("Alpha") == filename:
                 channels = 4
             if identifier not in textures:
-                dest = module / "assets/textures" / filename
+                dest = module / "textures" / filename
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 if (
                     not dest.exists()
@@ -163,7 +163,7 @@ def add_rail_bodies(root, key, index):
 def build_module(key, scene, arrays, origin, sites, names, index, rack_visuals):
     group = scene["groups"][key]
     module = directory(key)
-    (module / "assets/meshes").mkdir(exist_ok=True, parents=True)
+    (module / "meshes").mkdir(exist_ok=True, parents=True)
     top, asset, world = model(key)
     used = {
         m for rec in group["objects"].values() for m in rec.get("parts", {}).values()
@@ -235,7 +235,7 @@ def build_module(key, scene, arrays, origin, sites, names, index, rack_visuals):
         )
     assert len(list(world.iter("body"))) == len(records)
     audit = add_rail_bodies(root, key, index)
-    save(top, model_path(key))
+    save(top, reference_path(key))
     return audit
 
 
@@ -250,7 +250,7 @@ def assemble(scene, origins, subtrees):
         if record["parent"] != SOURCE_ROOT:
             continue
         key = slugs[group]
-        child = ET.parse(model_path(key))
+        child = ET.parse(reference_path(key))
         for element in child.find("asset"):
             kind, name = element.tag, element.get("name")
             ident = (kind, name)
@@ -262,7 +262,7 @@ def assemble(scene, origins, subtrees):
                 continue
             definitions[ident] = signature
             if "file" in element.attrib:
-                path = directory(key).relative_to(ROOT) / element.get("file")
+                path = directory(key).relative_to(ISS) / element.get("file")
                 element.set("file", path.as_posix())
             asset.append(element)
         root = child.find("worldbody/body")
@@ -271,7 +271,7 @@ def assemble(scene, origins, subtrees):
         subtree = subtrees[key]
         subtree.set("pos", fmt(origins[key]))
         hierarchy.append(subtree)
-    save(top, model_path())
+    save(top, reference_path())
     world.clear()
     world.append(hierarchy)
     relocate(asset, HIERARCHY.parent)
@@ -281,13 +281,13 @@ def assemble(scene, origins, subtrees):
 def relocate(asset, folder):
     for entry in asset:
         if "file" in entry.attrib:
-            path = ROOT / entry.get("file")
+            path = ISS / entry.get("file")
             entry.set("file", Path(os.path.relpath(path, folder)).as_posix())
 
 
 def export_racks(index, rack_visuals):
     # Generate standalone views using the same meshes, in the owning module frame.
-    station = ET.parse(model_path())
+    station = ET.parse(reference_path())
     for label, rack in index["racks"].items():
         path = ROOT / rack["xml"]
         path.parent.mkdir(exist_ok=True, parents=True)
@@ -405,7 +405,7 @@ def main():
     subprocess.run([sys.executable, "scripts/destiny.py"], cwd=ROOT, check=True)
     subprocess.run([sys.executable, "scripts/check_destiny.py"], cwd=ROOT, check=True)
     print(
-        f"Verified {len(GROUPS) + 1} reference models and their operations variants, hierarchy and {rack_count} rack views. Assembly: {model_path()}"
+        f"Verified {len(GROUPS) + 1} runtime models against FBX references, hierarchy and {rack_count} rack views. Assembly: {model_path()}"
     )
 
 

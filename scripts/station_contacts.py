@@ -10,7 +10,7 @@ from frames import RINGS
 from mjcf_defaults import COLLISION
 from rail_meshes import unpack
 from scipy.spatial.transform import Rotation
-from station import GROUPS, model_path, operations_path
+from station import GROUPS, model_path, reference_path
 
 X, Y, Z = range(3)
 BASIS = np.eye(3)
@@ -18,9 +18,8 @@ BASIS = np.eye(3)
 
 def save_operations(xml, key=None):
     """Apply the same zero-gravity setting to every standalone and assembled model."""
-    xml.set("model", xml.get("model") + "_operations")
     xml.insert(1, ET.Element("option", gravity="0 0 0"))
-    save(xml, operations_path(key))
+    save(xml, model_path(key))
 
 
 def primitive(body, tag, pos, dims, rotation=None, kind="box"):
@@ -280,7 +279,7 @@ def add_static_modules(station, index, ref, scene):
     for key in GROUPS:
         if key == "destiny":
             continue
-        xml = ET.parse(model_path(key)).getroot()
+        xml = ET.parse(reference_path(key)).getroot()
         module = xml.find("worldbody/body")
         if key == "connectors":
             connectors(module, ref)

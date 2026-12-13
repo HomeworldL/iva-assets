@@ -19,3 +19,9 @@ __pycache__/
 /shared/connectors/assets/
 /shared/connectors/*.xml
 /iss_e_pbr.xml
+
+# Generated cabin models and per-module resources.
+/iss/**/*.xml
+/iss/**/*.json
+/iss/**/meshes/
+/iss/**/textures/
