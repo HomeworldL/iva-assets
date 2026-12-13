@@ -1,0 +1,22 @@
+IVA Assets | License scope and attribution
+
+The MIT License in LICENSE covers the contributors' original source code,
+configuration, documentation text and passage diagram. It also covers their
+original simulation definitions, including those emitted by the builder,
+to the extent the contributors hold rights in those definitions.
+
+NASA is the source of International Space Station (ISS) (E) (Internal).
+https://science.nasa.gov/3d-resources/international-space-station-iss-e-internal/
+https://www.nasa.gov/nasa-brand-center/images-and-media/
+
+The build downloads NASA data separately. Conversion to MJCF, meshes or
+textures does not change the rights in the underlying material. The project
+does not grant an MIT license to NASA or third-party content. The rendered
+views and animations under docs/media/ are outside the MIT grant.
+Check the applicable terms and credits before distributing a built model
+or reusing those images. This is an independent project. No NASA endorsement
+is implied.
+
+The IVA series artwork (docs/media/iva.svg, iva.png and iva-assets.svg)
+is outside the MIT grant. No trademark rights are granted. Third-party
+dependencies retain their own licenses.
