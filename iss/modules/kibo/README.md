@@ -2,15 +2,21 @@
 
 ![Kibo 舱内视角](../../../docs/media/modules/kibo.webp)
 
+Ring 005 opens into Harmony. Both ends of ring 006 to JLP are closed. Collision shapes cover rack edges, the transfer area and the fixed experiment airlock.
+
 经 005 环通向 Harmony。006 环朝向 JLP，两侧舱门关闭。碰撞包含机柜外沿、转运区和固定实验气闸。
 
-- **模型** `kibo.xml` 源自 ISS E 的 `JPM`，含 41 个原始网格、27,789 个三角面、95 个视觉件和 124 个固定碰撞件。
-- **接口** `kibo_port_harmony`、`kibo_port_jlp`。
-- **扶手** 34 根，整站实例 ID 83–116。中心 site 示例为 `kibo_handrail_001_center`。
+| Meshes 原网格 | Triangles 三角面 | Visuals 视觉件 | Colliders 碰撞件 | Rails 扶手 | IDs 实例编号 |
+|---:|---:|---:|---:|---:|---:|
+| 41 | 27,789 | 95 | 124 | 34 | 83–116 |
+
+- **MJCF** `kibo.xml` · **ISS E** `JPM`
+- **Ports / 接口** `kibo_port_harmony`, `kibo_port_jlp`
+- **Rail center / 扶手中心示例** `kibo_handrail_001_center`
 
 ```sh
 python scripts/view.py --module kibo
 python scripts/view.py --module kibo --collisions
 ```
 
-[整站与舱段](../../../README.md#modules) · [连接环与坐标](../../connectors/README.md)
+[Station](../../../README.md#modules) · [整站与舱段](../../../README.zh-CN.md#舱段) · [Connectors / 连接环](../../connectors/README.md)

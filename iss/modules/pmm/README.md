@@ -2,15 +2,21 @@
 
 ![PMM 舱内视角](../../../docs/media/modules/pmm.webp)
 
+Enter from Tranquility through ring 007. The fixed rack layout preserves the empty bay recess and the narrow end of the module.
+
 从 Tranquility 经 007 环进入。碰撞保留空柜位凹室与收窄的舱段末端。机柜固定。
 
-- **模型** `pmm.xml` 源自 ISS E 的 `PMM`，含 11 个原始网格、23,355 个三角面、60 个视觉件和 182 个固定碰撞件。
-- **接口** `pmm_port_tranquility`。
-- **扶手** 40 根，整站实例 ID 199–238。中心 site 示例为 `pmm_handrail_001_center`。
+| Meshes 原网格 | Triangles 三角面 | Visuals 视觉件 | Colliders 碰撞件 | Rails 扶手 | IDs 实例编号 |
+|---:|---:|---:|---:|---:|---:|
+| 11 | 23,355 | 60 | 182 | 40 | 199–238 |
+
+- **MJCF** `pmm.xml` · **ISS E** `PMM`
+- **Ports / 接口** `pmm_port_tranquility`
+- **Rail center / 扶手中心示例** `pmm_handrail_001_center`
 
 ```sh
 python scripts/view.py --module pmm
 python scripts/view.py --module pmm --collisions
 ```
 
-[整站与舱段](../../../README.md#modules) · [连接环与坐标](../../connectors/README.md)
+[Station](../../../README.md#modules) · [整站与舱段](../../../README.zh-CN.md#舱段) · [Connectors / 连接环](../../connectors/README.md)

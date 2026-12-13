@@ -2,17 +2,23 @@
 
 ![Columbus 舱内视角](../../../docs/media/modules/columbus.webp)
 
+Enter from Harmony through ring 004. Contact shapes cover fixed rack edges, overhead equipment and end walls. Face normals replace six zero corner normals on two `Columbus_Patches` triangles.
+
 从 Harmony 经 004 环进入。碰撞覆盖机柜外沿、顶部设备和端壁。机柜固定。
 
-- **模型** `columbus.xml` 源自 ISS E 的 `Columbus`，含 38 个原始网格、25,470 个三角面、88 个视觉件和 121 个固定碰撞件。
-- **接口** `columbus_port_harmony`。
-- **扶手** 37 根，整站实例 ID 117–153。中心 site 示例为 `columbus_handrail_001_center`。
-
 `Columbus_Patches` 的两个三角面使用面法线补齐 6 个零法线角点。
+
+| Meshes 原网格 | Triangles 三角面 | Visuals 视觉件 | Colliders 碰撞件 | Rails 扶手 | IDs 实例编号 |
+|---:|---:|---:|---:|---:|---:|
+| 38 | 25,470 | 88 | 121 | 37 | 117–153 |
+
+- **MJCF** `columbus.xml` · **ISS E** `Columbus`
+- **Ports / 接口** `columbus_port_harmony`
+- **Rail center / 扶手中心示例** `columbus_handrail_001_center`
 
 ```sh
 python scripts/view.py --module columbus
 python scripts/view.py --module columbus --collisions
 ```
 
-[整站与舱段](../../../README.md#modules) · [连接环与坐标](../../connectors/README.md)
+[Station](../../../README.md#modules) · [整站与舱段](../../../README.zh-CN.md#舱段) · [Connectors / 连接环](../../connectors/README.md)
