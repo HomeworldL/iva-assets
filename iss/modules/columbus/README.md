@@ -1,12 +1,18 @@
-# Columbus · ISS E
+# Columbus · 欧洲实验舱
 
-本地生成的 `columbus.xml` 源自 NASA ISS E 的 `Columbus`，38 个原始网格，88 个可视几何，共 25,470 个三角面。源对象 Columbus_Patches 的两个三角面有 6 个零法线角点，用各面几何法线补齐。模型使用零重力，含 121 个固定碰撞件。
+![Columbus 舱内视角](../../../docs/media/modules/columbus.webp)
 
-本舱有 37 个独立扶手 body 和对应的透明中心 site。整站实例 ID 为 117–153，存于视觉 geom 的 `user[0]`。
+从 Harmony 经 004 环进入。碰撞覆盖机柜外沿、顶部设备和端壁。机柜固定。
 
-~~~sh
+- **模型** `columbus.xml` 源自 ISS E 的 `Columbus`，含 38 个原始网格、25,470 个三角面、88 个视觉件和 121 个固定碰撞件。
+- **接口** `columbus_port_harmony`。
+- **扶手** 37 根，整站实例 ID 117–153。中心 site 示例为 `columbus_handrail_001_center`。
+
+`Columbus_Patches` 的两个三角面使用面法线补齐 6 个零法线角点。
+
+```sh
 python scripts/view.py --module columbus
 python scripts/view.py --module columbus --collisions
-~~~
+```
 
-[坐标与接口](../../../docs/iss-e.md) · [碰撞覆盖](../../../docs/station-contacts.md) · [语义索引](../../../docs/iss-catalog.md)
+[整站与舱段](../../../README.md#modules) · [连接环与坐标](../../connectors/README.md)

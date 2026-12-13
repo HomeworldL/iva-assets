@@ -1,12 +1,18 @@
-# Harmony · ISS E
+# Harmony · 节点舱 2
 
-本地生成的 `harmony.xml` 源自 NASA ISS E 的 `Node2`，31 个原始网格，47 个可视几何，共 45,847 个三角面。源对象 Node2_Int_Rack.PRT 有两个退化三角面，保留原位置，6 个零法线角点使用备用方向。模型使用零重力，含 73 个固定碰撞件。
+![Harmony 舱内视角](../../../docs/media/modules/harmony.webp)
 
-本舱有 10 个独立扶手 body 和对应的透明中心 site。整站实例 ID 为 73–82，存于视觉 geom 的 `user[0]`。
+经 003、004、005 环分别通向 Destiny、Columbus 和 Kibo。008 环在本舱一侧关闭，另一端没有配对舱段。碰撞包含四处突出舱室。
 
-~~~sh
+- **模型** `harmony.xml` 源自 ISS E 的 `Node2`，含 31 个原始网格、45,847 个三角面、47 个视觉件和 73 个固定碰撞件。
+- **接口** `harmony_port_destiny`、`harmony_port_columbus`、`harmony_port_kibo`、`harmony_port_unpaired_008`。
+- **扶手** 10 根，整站实例 ID 73–82。中心 site 示例为 `harmony_handrail_001_center`。
+
+`Node2_Int_Rack.PRT` 的两个退化三角面保持原位，6 个零法线角点使用备用方向。
+
+```sh
 python scripts/view.py --module harmony
 python scripts/view.py --module harmony --collisions
-~~~
+```
 
-[坐标与接口](../../../docs/iss-e.md) · [碰撞覆盖](../../../docs/station-contacts.md) · [语义索引](../../../docs/iss-catalog.md)
+[整站与舱段](../../../README.md#modules) · [连接环与坐标](../../connectors/README.md)

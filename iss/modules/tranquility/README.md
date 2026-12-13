@@ -1,12 +1,18 @@
-# Tranquility · ISS E
+# Tranquility · 节点舱 3
 
-本地生成的 `tranquility.xml` 源自 NASA ISS E 的 `Node3`，22 个原始网格，40 个可视几何，共 46,685 个三角面。模型使用零重力，含 84 个固定碰撞件。
+![Tranquility 舱内视角](../../../docs/media/modules/tranquility.webp)
 
-本舱有 14 个独立扶手 body 和对应的透明中心 site。整站实例 ID 为 154–167，存于视觉 geom 的 `user[0]`。
+经 001 环通向 Unity，007 环通向 PMM。Cupola 与 BEAM 的入口开放，Bishop 侧关闭。经过舱内分支时需绕开 COLBERT 和卫生区隔板。
 
-~~~sh
+- **模型** `tranquility.xml` 源自 ISS E 的 `Node3`，含 22 个原始网格、46,685 个三角面、40 个视觉件和 84 个固定碰撞件。
+- **接口** `tranquility_port_unity`、`tranquility_port_pmm`。
+- **扶手** 14 根，整站实例 ID 154–167。中心 site 示例为 `tranquility_handrail_001_center`。
+
+三个无环接口的候选点分别挂在 Cupola、BEAM 和 Bishop 下。
+
+```sh
 python scripts/view.py --module tranquility
 python scripts/view.py --module tranquility --collisions
-~~~
+```
 
-[坐标与接口](../../../docs/iss-e.md) · [碰撞覆盖](../../../docs/station-contacts.md) · [语义索引](../../../docs/iss-catalog.md)
+[整站与舱段](../../../README.md#modules) · [连接环与坐标](../../connectors/README.md)

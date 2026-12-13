@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="418" viewBox="0 0 1280 418" role="img" aria-labelledby="title">
+<title id="title">ISS E passages — ring 006 blocked, ring 008 unpaired, Bishop blocked</title>
+<rect width="1280" height="418" rx="22" fill="#091a2e"/>
+<text x="39" y="46" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" letter-spacing="2" fill="#f2faff" text-anchor="start">ISS E    /    PASSAGE MAP</text>
+<text x="1240" y="46" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" letter-spacing="2" fill="#99b9d0" text-anchor="end">SCHEMATIC     •     NOT TO SCALE</text>
+<path d="M555 103L555 207" stroke="#67f5d1" stroke-width="4" fill="none"/>
+<rect x="530.0" y="141.0" width="50" height="28" fill="#08182c" rx="7" stroke="#67f5d1"/><text x="555.0" y="161.0" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" letter-spacing="0" fill="#67f5d1" text-anchor="middle">000</text>
+<path d="M555 207L310 207" stroke="#67f5d1" stroke-width="4" fill="none"/>
+<rect x="407.5" y="193.0" width="50" height="28" fill="#08182c" rx="7" stroke="#67f5d1"/><text x="432.5" y="213.0" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" letter-spacing="0" fill="#67f5d1" text-anchor="middle">001</text>
+<path d="M555 207L782 207" stroke="#67f5d1" stroke-width="4" fill="none"/>
+<rect x="643.5" y="193.0" width="50" height="28" fill="#08182c" rx="7" stroke="#67f5d1"/><text x="668.5" y="213.0" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" letter-spacing="0" fill="#67f5d1" text-anchor="middle">002</text>
+<path d="M782 207L1004 207" stroke="#67f5d1" stroke-width="4" fill="none"/>
+<rect x="868.0" y="193.0" width="50" height="28" fill="#08182c" rx="7" stroke="#67f5d1"/><text x="893.0" y="213.0" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" letter-spacing="0" fill="#67f5d1" text-anchor="middle">003</text>
+<path d="M1004 314L1004 207" stroke="#67f5d1" stroke-width="4" fill="none"/>
+<rect x="979.0" y="246.5" width="50" height="28" fill="#08182c" rx="7" stroke="#67f5d1"/><text x="1004.0" y="266.5" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" letter-spacing="0" fill="#67f5d1" text-anchor="middle">004</text>
+<path d="M1004 207L1004 103" stroke="#67f5d1" stroke-width="4" fill="none"/>
+<rect x="979.0" y="141.0" width="50" height="28" fill="#08182c" rx="7" stroke="#67f5d1"/><text x="1004.0" y="161.0" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" letter-spacing="0" fill="#67f5d1" text-anchor="middle">005</text>
+<path d="M1004 103L1200 103" stroke="#ff8b44" stroke-width="4" fill="none"/>
+<rect x="1077.0" y="89.0" width="50" height="28" fill="#08182c" rx="7" stroke="#ff8b44"/><text x="1102.0" y="109.0" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" letter-spacing="0" fill="#ff8b44" text-anchor="middle">006</text>
+<path d="M310 207L310 103" stroke="#67f5d1" stroke-width="4" fill="none"/>
+<rect x="285.0" y="141.0" width="50" height="28" fill="#08182c" rx="7" stroke="#67f5d1"/><text x="310.0" y="161.0" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" letter-spacing="0" fill="#67f5d1" text-anchor="middle">007</text>
+<path d="M1149 207L1004 207" stroke="#ff8b44" stroke-width="4" fill="none"/>
+<rect x="1083" y="193.0" width="50" height="28" fill="#08182c" rx="7" stroke="#ff8b44"/><text x="1108" y="213.0" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" letter-spacing="0" fill="#ff8b44" text-anchor="middle">008</text>
+<path d="M310 207L104 207" stroke="#67f5d1" stroke-width="4" fill="none" stroke-dasharray="7 6"/>
+<path d="M310 207L195 314H104" stroke="#67f5d1" stroke-width="4" fill="none" stroke-dasharray="7 6"/>
+<path d="M310 207L310 314" stroke="#ff8b44" stroke-width="4" fill="none" stroke-dasharray="7 6"/>
+<path d="M300 251l20 20m0-20-20 20" stroke="#ff8b44" stroke-width="4"/><rect x="55.0" y="184" width="98" height="46" rx="12" fill="#17344d" stroke="#598ba2"/><text x="104" y="214" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" letter-spacing="0" fill="#f2faff" text-anchor="middle">Cupola</text>
+<rect x="55.0" y="291" width="98" height="46" rx="12" fill="#17344d" stroke="#598ba2"/><text x="104" y="321" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" letter-spacing="0" fill="#f2faff" text-anchor="middle">BEAM</text>
+<rect x="261.0" y="291" width="98" height="46" rx="12" fill="#17344d" stroke="#598ba2"/><text x="310" y="321" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" letter-spacing="0" fill="#f2faff" text-anchor="middle">Bishop</text>
+<rect x="261.0" y="80" width="98" height="46" rx="12" fill="#17344d" stroke="#598ba2"/><text x="310" y="110" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" letter-spacing="0" fill="#f2faff" text-anchor="middle">PMM</text>
+<rect x="236.5" y="184" width="147" height="46" rx="12" fill="#17344d" stroke="#598ba2"/><text x="310" y="214" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" letter-spacing="0" fill="#f2faff" text-anchor="middle">Tranquility</text>
+<rect x="506.0" y="184" width="98" height="46" rx="12" fill="#17344d" stroke="#598ba2"/><text x="555" y="214" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" letter-spacing="0" fill="#f2faff" text-anchor="middle">Unity</text>
+<rect x="503.5" y="80" width="103" height="46" rx="12" fill="#17344d" stroke="#598ba2"/><text x="555" y="110" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" letter-spacing="0" fill="#f2faff" text-anchor="middle">Airlock</text>
+<rect x="730.5" y="184" width="103" height="46" rx="12" fill="#67f5d1" stroke="#598ba2"/><text x="782" y="214" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" letter-spacing="0" fill="#08182c" text-anchor="middle">Destiny</text>
+<rect x="952.5" y="184" width="103" height="46" rx="12" fill="#17344d" stroke="#598ba2"/><text x="1004" y="214" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" letter-spacing="0" fill="#f2faff" text-anchor="middle">Harmony</text>
+<rect x="955.0" y="80" width="98" height="46" rx="12" fill="#17344d" stroke="#598ba2"/><text x="1004" y="110" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" letter-spacing="0" fill="#f2faff" text-anchor="middle">Kibo</text>
+<rect x="1151.0" y="80" width="98" height="46" rx="12" fill="#17344d" stroke="#598ba2"/><text x="1200" y="110" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" letter-spacing="0" fill="#f2faff" text-anchor="middle">JLP</text>
+<rect x="947.0" y="291" width="114" height="46" rx="12" fill="#17344d" stroke="#598ba2"/><text x="1004" y="321" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" letter-spacing="0" fill="#f2faff" text-anchor="middle">Columbus</text>
+<text x="1202" y="214" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" letter-spacing="0" fill="#ff8b44" text-anchor="middle">Unpaired</text>
+<path d="M46 382h42" stroke="#67f5d1" stroke-width="4"/><text x="101" y="389" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" letter-spacing="0" fill="#f2faff" text-anchor="start">Open</text>
+<path d="M227 382h42" stroke="#ff8b44" stroke-width="4"/><text x="282" y="389" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" letter-spacing="0" fill="#f2faff" text-anchor="start">Blocked</text>
+<path d="M432 382h42" stroke="#99b9d0" stroke-width="4" stroke-dasharray="7 6"/><text x="487" y="389" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" letter-spacing="0" fill="#f2faff" text-anchor="start">Candidate interface</text>
+<text x="1238" y="389" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" letter-spacing="0" fill="#99b9d0" text-anchor="end">000–008    Connector ring IDs</text>
+
+</svg>

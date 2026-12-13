@@ -1,12 +1,16 @@
-# PMM · ISS E
+# PMM · 永久多用途舱
 
-本地生成的 `pmm.xml` 源自 NASA ISS E 的 `PMM`，11 个原始网格，60 个可视几何，共 23,355 个三角面。模型使用零重力，含 182 个固定碰撞件。
+![PMM 舱内视角](../../../docs/media/modules/pmm.webp)
 
-本舱有 40 个独立扶手 body 和对应的透明中心 site。整站实例 ID 为 199–238，存于视觉 geom 的 `user[0]`。机柜独立预览包含区段内的扶手几何。
+从 Tranquility 经 007 环进入。碰撞保留空柜位凹室与收窄的舱段末端。机柜固定。
 
-~~~sh
+- **模型** `pmm.xml` 源自 ISS E 的 `PMM`，含 11 个原始网格、23,355 个三角面、60 个视觉件和 182 个固定碰撞件。
+- **接口** `pmm_port_tranquility`。
+- **扶手** 40 根，整站实例 ID 199–238。中心 site 示例为 `pmm_handrail_001_center`。
+
+```sh
 python scripts/view.py --module pmm
 python scripts/view.py --module pmm --collisions
-~~~
+```
 
-[坐标与接口](../../../docs/iss-e.md) · [碰撞覆盖](../../../docs/station-contacts.md) · [语义索引](../../../docs/iss-catalog.md)
+[整站与舱段](../../../README.md#modules) · [连接环与坐标](../../connectors/README.md)

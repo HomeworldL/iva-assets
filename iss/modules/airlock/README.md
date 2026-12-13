@@ -1,12 +1,16 @@
-# Airlock · ISS E
+# Airlock · 气闸舱
 
-本地生成的 `airlock.xml` 源自 NASA ISS E 的 `Airlock_Int_Sys`，11 个原始网格，37 个可视几何，共 32,789 个三角面。模型使用零重力，含 92 个固定碰撞件。
+![Airlock 舱内视角](../../../docs/media/modules/airlock.webp)
 
-本舱有 22 个独立扶手 body 和对应的透明中心 site。整站实例 ID 为 168–189，存于视觉 geom 的 `user[0]`。
+经 000 环通向 Unity。设备区、过渡段和乘员气闸均有接触面。出舱口固定关闭，无法从本舱进入舱外。
 
-~~~sh
+- **模型** `airlock.xml` 源自 ISS E 的 `Airlock_Int_Sys`，含 11 个原始网格、32,789 个三角面、37 个视觉件和 92 个固定碰撞件。
+- **接口** `airlock_port_unity`。
+- **扶手** 22 根，整站实例 ID 168–189。中心 site 示例为 `airlock_handrail_001_center`。
+
+```sh
 python scripts/view.py --module airlock
 python scripts/view.py --module airlock --collisions
-~~~
+```
 
-[坐标与接口](../../../docs/iss-e.md) · [碰撞覆盖](../../../docs/station-contacts.md) · [语义索引](../../../docs/iss-catalog.md)
+[整站与舱段](../../../README.md#modules) · [连接环与坐标](../../connectors/README.md)

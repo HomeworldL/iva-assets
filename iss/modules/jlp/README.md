@@ -1,12 +1,16 @@
-# JLP · ISS E
+# JLP · 日本实验后勤舱
 
-本地生成的 `jlp.xml` 源自 NASA ISS E 的 `JLP`，6 个原始网格，15 个可视几何，共 10,374 个三角面。模型使用零重力，含 37 个固定碰撞件。
+![JLP 舱内视角](../../../docs/media/modules/jlp.webp)
 
-本舱有 9 个独立扶手 body 和对应的透明中心 site。整站实例 ID 为 190–198，存于视觉 geom 的 `user[0]`。
+006 环连接 Kibo。两侧固定舱门都关闭，整站中无法从 Kibo 进入。单舱可以查看入口、机柜外沿与端壁。
 
-~~~sh
+- **模型** `jlp.xml` 源自 ISS E 的 `JLP`，含 6 个原始网格、10,374 个三角面、15 个视觉件和 37 个固定碰撞件。
+- **接口** `jlp_port_kibo`。
+- **扶手** 9 根，整站实例 ID 190–198。中心 site 示例为 `jlp_handrail_001_center`。
+
+```sh
 python scripts/view.py --module jlp
 python scripts/view.py --module jlp --collisions
-~~~
+```
 
-[坐标与接口](../../../docs/iss-e.md) · [碰撞覆盖](../../../docs/station-contacts.md) · [语义索引](../../../docs/iss-catalog.md)
+[整站与舱段](../../../README.md#modules) · [连接环与坐标](../../connectors/README.md)

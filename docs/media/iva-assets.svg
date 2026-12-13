@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="280" viewBox="0 29 1280 280" role="img" aria-labelledby="title">
+<title id="title">IVA Assets — ISS interiors for robot simulation</title>
+<defs>
+<radialGradient id="space" cx="78%" cy="50%" r="78%"><stop stop-color="#12475a"/><stop offset=".55" stop-color="#0a223a"/><stop offset="1" stop-color="#071529"/></radialGradient>
+<clipPath id="frame"><rect x="0" y="29" width="1280" height="280" rx="24"/></clipPath>
+</defs>
+<g clip-path="url(#frame)">
+<rect width="1280" height="338" fill="url(#space)"/>
+<g fill="none" stroke="#5edac8" stroke-opacity=".19"><path d="M922.64 17H1053.36L1140 103.64V234.36L1053.36 321H922.64L836 234.36V103.64Z"/>
+<path d="M916.62 3H1059.38L1154 97.62V240.38L1059.38 335H916.62L822 240.38V97.62Z"/>
+<path d="M895.12 -47H1080.88L1204 76.12V261.88L1080.88 385H895.12L772 261.88V76.12Z"/>
+<path d="M868.89 -108H1107.11L1265 49.89V288.11L1107.11 446H868.89L711 288.11V49.89Z"/>
+<path d="M865.02 -117H1110.98L1274 46.019999999999996V291.98L1110.98 455H865.02L702 291.98V46.019999999999996Z"/>
+<path d="M829.33 -200H1146.67L1357 10.330000000000013V327.66999999999996L1146.67 538H829.33L619 327.66999999999996V10.330000000000013Z"/>
+<path d="M785.9 -301H1190.1L1458 -33.099999999999994V371.1L1190.1 639H785.9L518 371.1V-33.099999999999994Z"/>
+<path d="M1131 230.49l390 167.7"/><path d="M1131 107.50999999999999l390 -167.7"/><path d="M845 230.49l-390 167.7"/><path d="M845 107.50999999999999l-390 -167.7"/></g>
+<ellipse cx="988" cy="169" rx="322" ry="79" transform="rotate(-18 988 169)" fill="none" stroke="#72ddcf" stroke-dasharray="4 8" opacity=".65"/>
+<circle cx="713" cy="288" r="6" fill="#ff8b44"/>
+<circle cx="713" cy="288" r="12" fill="none" stroke="#ff8b44" opacity=".6"/>
+<path transform="translate(657 79) scale(0.7)" d="M0-12Q1-1 10 0Q1 1 0 12Q-1 1-10 0Q-1-1 0-12Z" fill="#f2faff"/><path transform="translate(811 120) scale(1.2)" d="M0-12Q1-1 10 0Q1 1 0 12Q-1 1-10 0Q-1-1 0-12Z" fill="#67f5d1"/><path transform="translate(1176 256) scale(0.9)" d="M0-12Q1-1 10 0Q1 1 0 12Q-1 1-10 0Q-1-1 0-12Z" fill="#67f5d1"/><path transform="translate(1214 96) scale(0.4)" d="M0-12Q1-1 10 0Q1 1 0 12Q-1 1-10 0Q-1-1 0-12Z" fill="#f2faff"/><path transform="translate(1111 43) scale(0.6)" d="M0-12Q1-1 10 0Q1 1 0 12Q-1 1-10 0Q-1-1 0-12Z" fill="#f2faff"/><path transform="translate(754 187) scale(0.4)" d="M0-12Q1-1 10 0Q1 1 0 12Q-1 1-10 0Q-1-1 0-12Z" fill="#f2faff"/><path transform="translate(628 255) scale(0.4)" d="M0-12Q1-1 10 0Q1 1 0 12Q-1 1-10 0Q-1-1 0-12Z" fill="#f2faff"/><path transform="translate(835 288) scale(0.5)" d="M0-12Q1-1 10 0Q1 1 0 12Q-1 1-10 0Q-1-1 0-12Z" fill="#f2faff"/><path transform="translate(1155 175) scale(0.4)" d="M0-12Q1-1 10 0Q1 1 0 12Q-1 1-10 0Q-1-1 0-12Z" fill="#f2faff"/><g transform="translate(876 57) scale(.875)"><g id="iva" stroke-linejoin="round">
+<path d="M76.83 9H179.17000000000002L247 76.83V179.17000000000002L179.17000000000002 247H76.83L9 179.17000000000002V76.83Z" fill="#08182c" stroke="#08182c" stroke-width="16"/>
+<path d="M80.27000000000001 17H175.73L239 80.27000000000001V175.73L175.73 239H80.27000000000001L17 175.73V80.27000000000001Z" stroke="#67f5d1" stroke-width="9" fill="none"/>
+<path transform="translate(195 54) scale(1.4)" d="M0-12Q1-1 10 0Q1 1 0 12Q-1 1-10 0Q-1-1 0-12Z" fill="#67f5d1"/><path transform="translate(49 89) scale(0.6)" d="M0-12Q1-1 10 0Q1 1 0 12Q-1 1-10 0Q-1-1 0-12Z" fill="#f2faff"/>
+<path fill="#bdd6ec" d="M119 56h11v32h-11z"/>
+<circle cx="124.5" cy="52" r="11" fill="#ff8b44"/>
+<rect x="39" y="101" width="178" height="43" rx="15" fill="#b4d0e7"/>
+<rect x="54" y="73" width="148" height="101" rx="46" fill="#adcee6"/>
+<rect x="54" y="70" width="148" height="96" rx="44" fill="#f2faff"/>
+<rect x="67" y="88" width="122" height="68" rx="32" fill="#08182c"/>
+<g fill="#67f5d1"><rect x="94" y="105" width="16" height="33" rx="8"/><rect x="146" y="105" width="16" height="33" rx="8"/></g>
+<path d="M35 193H221" stroke="#08182c" stroke-width="34" stroke-linecap="round"/>
+<path d="M35 193H221" stroke="#ff8b44" stroke-width="20" stroke-linecap="round"/>
+<path d="M38 189H218" stroke="#ffbd72" stroke-width="4" stroke-linecap="round"/>
+<g fill="#f2faff" stroke="#08182c" stroke-width="6"><rect x="58" y="168" width="43" height="44" rx="16"/><rect x="155" y="168" width="43" height="44" rx="16"/></g>
+<path d="M75 185v11m10-11v11m86-11v11m10-11v11" stroke="#9abed8" stroke-width="4" stroke-linecap="round"/>
+</g></g>
+<g font-family="Arial, Helvetica, sans-serif" text-anchor="start">
+<text x="85" y="181" font-size="112" font-weight="700" letter-spacing="-4" fill="#f2faff">IVA<tspan dx="30" fill="#67f5d1">Assets</tspan></text>
+<text x="92" y="238" font-size="35" fill="#f2faff">ISS interiors for robot simulation</text>
+</g>
+</g>
+</svg>

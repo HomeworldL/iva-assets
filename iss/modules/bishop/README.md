@@ -1,12 +1,17 @@
-# Bishop · ISS E
+# Bishop · 商业气闸舱
 
-本地生成的 `bishop.xml` 源自 NASA ISS E 的 `Bishop Empty`，2 个原始网格，2 个可视几何，共 57,278 个三角面。模型使用零重力，含 21 个固定碰撞件。
+![Bishop 舱内视角](../../../docs/media/modules/bishop.webp)
 
-当前识别规则未检出具备成对支座的扶手。
+入口朝向 Tranquility 的固定关闭舱门，整站中无法穿过。可单独加载本舱查看入口、内壁和端壁。
 
-~~~sh
+- **模型** `bishop.xml` 源自 ISS E 的 `Bishop Empty`，含 2 个原始网格、57,278 个三角面、2 个视觉件和 21 个固定碰撞件。
+- **接口** `bishop_port_tranquility_candidate`。
+
+未识别出具有成对支座的扶手，本舱没有扶手实例标签。
+
+```sh
 python scripts/view.py --module bishop
 python scripts/view.py --module bishop --collisions
-~~~
+```
 
-[坐标与接口](../../../docs/iss-e.md) · [碰撞覆盖](../../../docs/station-contacts.md) · [语义索引](../../../docs/iss-catalog.md)
+[整站与舱段](../../../README.md#modules) · [连接环与坐标](../../connectors/README.md)

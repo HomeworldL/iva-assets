@@ -1,12 +1,17 @@
-# BEAM · ISS E
+# BEAM · 扩展舱
 
-本地生成的 `beam.xml` 源自 NASA ISS E 的 `BEAM_Empty`，1 个原始网格，1 个可视几何，共 53,247 个三角面。模型使用零重力，含 22 个固定碰撞件。
+![BEAM 舱内视角](../../../docs/media/modules/beam.webp)
 
-7 个带状候选保留在原网格，未分配刚性扶手 ID。
+从 Tranquility 可进入储物区域。碰撞覆盖入口、内衬、储物区和端壁。与 Tranquility 之间没有独立连接环。
 
-~~~sh
+- **模型** `beam.xml` 源自 ISS E 的 `BEAM_Empty`，含 1 个原始网格、53,247 个三角面、1 个视觉件和 22 个固定碰撞件。
+- **接口** `beam_port_tranquility_candidate`。
+
+原网格中的 7 处带状结构保留原貌，未分配刚性扶手 ID。
+
+```sh
 python scripts/view.py --module beam
 python scripts/view.py --module beam --collisions
-~~~
+```
 
-[坐标与接口](../../../docs/iss-e.md) · [碰撞覆盖](../../../docs/station-contacts.md) · [语义索引](../../../docs/iss-catalog.md)
+[整站与舱段](../../../README.md#modules) · [连接环与坐标](../../connectors/README.md)

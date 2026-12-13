@@ -1,12 +1,16 @@
-# Kibo · ISS E
+# Kibo · 日本实验舱
 
-本地生成的 `kibo.xml` 源自 NASA ISS E 的 `JPM`，41 个原始网格，95 个可视几何，共 27,789 个三角面。模型使用零重力，含 124 个固定碰撞件。
+![Kibo 舱内视角](../../../docs/media/modules/kibo.webp)
 
-本舱有 34 个独立扶手 body 和对应的透明中心 site。整站实例 ID 为 83–116，存于视觉 geom 的 `user[0]`。
+经 005 环通向 Harmony。006 环朝向 JLP，两侧舱门关闭。碰撞包含机柜外沿、转运区和固定实验气闸。
 
-~~~sh
+- **模型** `kibo.xml` 源自 ISS E 的 `JPM`，含 41 个原始网格、27,789 个三角面、95 个视觉件和 124 个固定碰撞件。
+- **接口** `kibo_port_harmony`、`kibo_port_jlp`。
+- **扶手** 34 根，整站实例 ID 83–116。中心 site 示例为 `kibo_handrail_001_center`。
+
+```sh
 python scripts/view.py --module kibo
 python scripts/view.py --module kibo --collisions
-~~~
+```
 
-[坐标与接口](../../../docs/iss-e.md) · [碰撞覆盖](../../../docs/station-contacts.md) · [语义索引](../../../docs/iss-catalog.md)
+[整站与舱段](../../../README.md#modules) · [连接环与坐标](../../connectors/README.md)

@@ -1,120 +1,45 @@
-# Destiny · FBX 层级、扶手和机柜
+# Destiny · 美国实验舱
 
-`destiny.xml` 基于 66 个源网格，含 57 根扶手、1,073 个视觉件、638 个碰撞件和 68 个被动关节。整站入口为 `iss/interior.xml`。
+![从 Destiny 过道朝 Harmony 方向看](../../../docs/media/modules/destiny.webp)
 
-## 查看机构
+整站的 **68 个被动关节** 都在本舱。`destiny.xml` 含 1,073 个视觉件、638 个碰撞件和 57 根扶手（实例 ID 1–57）。通道两端为 `destiny_port_unity` 和 `destiny_port_harmony`。单舱原点在 Unity 侧的 002 环正端。
 
-从仓库根目录运行 `python scripts/view.py --operations`。
+| EXPRESS 07 · 抽屉伸缩 | MELFI · 解锁、翻门与抽拉托盘 |
+|:---:|:---:|
+| [![ER07 抽屉沿导轨拉出并收回](../../../docs/media/er07.webp)](../../../docs/media/er07.webp) | [![MELFI 依次转动锁柄、翻开圆门、拉出托盘](../../../docs/media/melfi.webp)](../../../docs/media/melfi.webp) |
 
-`1` 选择 ER07 右抽屉 02，`2` 选择左抽屉 01。`3` 到 `6` 依次选择从过道看向 S1 时的左上、右上、左下和右下圆门。`7` 到 `9` 选择 ER01、ER02 和 ER06 抽屉。左右方向键轮换全部 48 个预设，包括 ER11B 和普通柜位。空格推进一步，退格键逆序收回。圆门操作依次是转锁柄、向下翻门和抽出托盘。托盘收回时按 `T` 循环切换所选托盘。切换工位会复位所有关节。预览直接设置关节位姿并执行前向计算，力学验证由检查脚本另外执行。
+## 先试一个抽屉
 
-## 柜位和 body
+```sh
+python scripts/view.py --operations
+```
 
-构建时将 6 个 FBX 区段的 12,268 个三角面归入 24 个柜位。方向 O、P、D、S 依次为舱顶、左舷、舱底、右舷。位置编号和设备关联是项目对原模型的空间判读，可对照 [NASA 舱内布置图](https://ntrs.nasa.gov/api/citations/20240004178/downloads/20240004178%20Final.pdf#page=7)。构建时将原始面按方位分到 24 个固定 body，例为 `destiny_lab1o3`。各柜位局部 +X 指向 Harmony，+Y 指向柜内，+Z 由右手定则确定。静态 body 仅在查看器加载时折叠。
+按 **1** 选择 EXPRESS 07 右抽屉，按 **Space** 拉出，按 **Backspace** 收回。按 **3** 切到 MELFI 左上圆门，连续按 **Space** 可依次解锁、翻门、拉出托盘。托盘收回后按 **T** 换一个。
 
-| 柜位 | 原始区段 | 另有独立 body 的设备 |
-|---|---|---|
-| LAB1O2 | `destiny_racks_002` | `destiny_express_01` |
-| LAB1P2 | `destiny_racks_002` | `destiny_express_07` |
-| LAB1S1 | `destiny_racks_001` | 新增 `destiny_melfi` |
+- **1 / 2** 选 ER07 右、左抽屉。**3–6** 选 MELFI 左上、右上、左下、右下圆门。**7–9** 选 ER01、ER02、ER06。
+- **← / →** 轮换 48 个预设。切换工位会复位关节。加 `--collisions` 查看接触面。
+- 预览直接写入 `qpos`，会绕过接触阻挡。运行 `python scripts/check.py` 检验互锁与行程。
 
-其他独立设备按空间归属对应 O1 的 ER02、O4 的 ER06、P4 的 ER11B 和 D3 的 WORF 相机支架。部分设备沿用源层级，与柜位是平级 body。以设备名查找关节，以 `_grasp` site 查询操作位置。MELFI 每个圆舱的门、锁柄和四个托盘共用一个名称前缀。
+## 柜位与关节
 
-## 可操作范围
+ISS E 的 6 个 `US_Lab_Int_Racks` 网格区段跨越多个柜位。构建时按空间位置划分为 24 个固定柜位。O、P、D、S 分别表示舱顶、左舷、舱底、右舷。柜位局部 +X 朝 Harmony，+Y 朝柜内。[NASA 布置图](https://ntrs.nasa.gov/api/citations/20240004178/downloads/20240004178%20Final.pdf#page=7)用于参考，编号只描述本模型。
 
-`scripts/builder/destiny_cabin.py` 根据原表面的位置和纹理分界裁出面板，插值 UV 和法线。固定部分和活动部分分别导出，原材质保持不变。关门时按源网格校验总面积、面积加权位置和 UV。柜内衬板、把手、活动方向、轴心和行程属于项目推定。原始 FBX 没有提供普通柜门的运动约束，柜位编号也不代表在轨配置。
-
-| 柜位 | 建模 | 依据与限制 |
-|---|---|---|
-| O1、O2、O4、P2 | ER02、ER01、ER06、ER07 共 5 个抽屉 | 复用 FBX 命名抽屉和前板，沿局部 −Y 拉出。除 ER07 的 01 外，行程均为 360 mm。O2 的两个无门柜盒保持开口 |
-| P4 | ER11B 的 8 扇门 | 从每个原柜盒的 10 个三角面拆出前面 2 个。侧壁固定，门从外侧铰链向过道旋转 |
-| O3、P1、P6、S6、D6 | 11 扇侧开检修门 | 按面板或贴图划分，D6 只开一侧。保留外框及中间支架 |
-| D1、D2、D5、S3、S4 | 10 块翻盖 | 舱底沿中缝翻开，侧面沿外缘翻开，避让邻近扶手 |
-| O5、S2 | 10 个抽拉盒 | O5 两列各四个，S2 取避开屏幕支臂的两格。行程 230 mm。内部按封闭箱体近似 |
-| S1 | 4 扇门、4 个锁柄、16 个托盘 | 按下文的机械互锁建模 |
-| O6、P3、P5、S5、D3、D4 | 固定面板、工作站和观察窗等 | 保留表面和接触，D3 包含观察窗凹腔。没有足够依据设置活动件 |
-
-普通门和翻盖限位为 80°。用每个活动件的 `_grasp` site 标注抓取位置。新门板与抽拉盒没有额外锁扣。原始面来源可查 `operations.cabin.source_visuals`。局部开合的验证假设其他机柜在关闭位置。
-
-## EXPRESS 和 MELFI 的来源与近似
-
-采用无重力环境。68 个关节全部被动，无执行器。手抓点为透明 site。XML 和清单中的铰链角度使用度，编译后 MuJoCo 使用弧度。
-
-| 部位 | 原始数据或工程参考 | 项目补建与假设 |
-|---|---|---|
-| ER07 | 沿用两个抽屉的原始 body、位姿和各 2 个三角面的贴图前板。[NASA ISIS 抽屉图，第 6 页](https://ntrs.nasa.gov/api/citations/20140011636/downloads/20140011636.pdf#page=6) 提供双把手、导轨、连接器及 26 lb 空重参考 | 按带盖设备箱补建，前板后有箱体、盖、两侧导轨、固定双把手和后部接口外形。沿局部 −Y 抽拉，01 限 200 mm，02 限 360 mm。左侧为 CEVIS 及把手留余量。接口无插接物理，未模拟独立锁扣 |
-| S1 门与锁柄 | 从原始 `US_Lab_Int_Racks_001__0` 拆出 812 个三角面，包括门、通气件、斜条及下部两侧附件。按 [MELFI 手册 §6.9.1](https://www.ibiblio.org/apollo/Shuttle/Payload/STS-121%20MELFI%20User%20Manual.pdf#page=167) 采用 120° 锁柄和底部 90° 铰链 | 每扇门一个转轴，锁柄为子 body，增加可握杆、门内衬和接触限位。锁柄转向、轴心与接触结构为近似。用隐藏凸点与挡块近似卡口锁，未复刻齿轮、密封压缩或开位保持机构 |
-| S1 内部 | [NASA 冷藏设备手册 H.5.6.2.1](https://ntrs.nasa.gov/api/citations/20190001390/downloads/20190001390.pdf#page=326) 说明每个圆舱有四个可抽出托盘 | 原网格有两层遮挡面。对 14 个三角面重新裁剪，保留孔外插值 UV 和法线。补建十字隔板、16 个独立托盘、隔热块和刚性拉带。每个托盘沿舱内方向平移 280 mm，保留在导轨内，未模拟取下、软带形变或温度变化 |
-
-`destiny_melfi_tl_door_hinge`、`destiny_melfi_tl_latch_hinge` 和 `destiny_melfi_tl_tray_tl_slide` 分别控制左上门、其锁柄和该门内的左上托盘。托盘与门同属一个固定圆舱，开门不会带着托盘翻转。后缀 `tl/tr/bl/br` 为本项目按正面视角分配的位置名。每个圆舱局部 +X 向右、+Y 向上、+Z 朝过道。
-
-ER07 质量参考同类空抽屉，S1 采用估计质量。惯量、质心、阻尼、摩擦和滑动行程均为仿真假设。全站各舱均有碰撞，只有 Destiny 有活动机构。电线、小型紧固件及贴花未各自建碰撞体。屏幕、支臂、CEVIS 和工作站按主要外形近似。接触互锁允许少量柔顺和间隙，直接改写 qpos 会绕过物理阻挡。
-
-## MJCF 属性与几何分工
-
-在 `worldbody` 中用 `iva_visual` 识别视觉件。碰撞件使用 `iva_collision` 或其 MELFI 子类。287 对共用尺寸和位姿的几何各自输出视觉件和碰撞件。原名用于接触查询，视觉件加 `_visual` 后缀。扶手等一对多关系由所属 body 表达。
-
-关节和接触模板见 [mjcf.py](../../../scripts/builder/mjcf.py)。质量、质心和惯量由活动 body 的 `inertial` 单独给出，编译选项 `inertiafromgeom="false"`。接入其他 MJCF 时应保留模板和编译选项。
-
-| 机构 | 数量 | 质量 (kg) | 阻尼 | 干摩擦损失 |
-|---|---:|---:|---:|---:|
-| EXPRESS 抽屉 | 5 | 11.79 | 9 | 2 |
-| 检修门及翻盖 | 29 | 0.57–3.42 | 0.38 | 0.08 |
-| 抽拉盒 | 10 | 2.4 | 5 | 1.1 |
-| MELFI 圆门 | 4 | 3 | 0.27 | 0.09 |
-| MELFI 锁柄 | 4 | 0.16 | 0.06 | 0.025 |
-| MELFI 托盘 | 16 | 1.25 | 3 | 1 |
-
-滑动关节阻尼和干摩擦分别使用 N·s/m 和 N，转动关节使用 N·m·s/rad 和 N·m。数值是仿真假设。
-
-## 碰撞与配对
-
-Destiny 在单舱和整站中均有 **638 个参与接触的 geom**，包括 436 个盒、158 个胶囊、8 个圆柱、4 个球和 32 个凸网格。清单 `operations.contact_geoms` 只列 Destiny 的接触件。所有碰撞件均透明，兼容字段 `operations.contact_only` 与该列表相同。质量与惯量由运动 body 的 `inertial` 单独提供。
-
-| 部位 | 简化方式 | 数量 |
+| 柜位 | 可动件 | 关节数 |
 |---|---|---:|
-| 5 个 EXPRESS 抽屉 | 每个保留箱体、前板、双把手和四根支柱 | 40 |
-| MELFI | 每舱 8 个本体接触件及 4 个托盘，每盘 4 件 | 96 |
-| 29 扇新门或翻盖、10 个抽拉盒 | 每件一个主体盒、握杆及两根支柱 | 156 |
-| 24 个柜位的固定部分 | 深框同时充当侧壁，按开口与分隔共用背板和隔板 | 120 |
-| 57 根扶手 | 每根一个矩形杆体和两端支撑。尺寸从源网格在扶手局部坐标系内测得 | 171 |
-| 两端通道和四角 | 各 8 块凸体围成开口，另有 4 条纵向角梁 | 20 |
-| 主要突出设备 | 屏幕有向盒、支臂胶囊和设备分块盒 | 35 |
+| O1、O2、O4、P2 | ER02、ER01、ER06、ER07 抽屉 | 5 |
+| P4 | ER11B 柜门 | 8 |
+| O3、P1、P6、S6、D6 | 侧开检修门 | 11 |
+| D1、D2、D5、S3、S4 | 翻盖 | 10 |
+| O5、S2 | 抽拉盒，行程 230 mm | 10 |
+| S1 | MELFI 的 4 扇门、4 个锁柄、16 个托盘 | 24 |
+| O6、P3、P5、S5、D3、D4 | 固定面板、工作站及观察窗 | 0 |
 
-所有托盘共用 `destiny_melfi_tray_hull` 网格。构建脚本从隔热块、底板、加强筋和五个分格的顶点生成凸包，保留手指穿入拉环的空间。凸包会填平主体凹槽，暂不支持向分格内放置样品的精细接触。
+## 原始几何与仿真假设
 
-在 Destiny 内，默认外部物体使用 `contype="1" conaffinity="1"`，能接触除 8 个互锁件外的 630 个碰撞体。接入自定义机器人时，需保留外部物体的 `contype` 最低位，避免占用机构内部的第 1 至 8 位（从 0 起算）。按 `tl/tr/bl/br` 顺序，每个圆舱独占两位，分别用于凸轮和固定挡块之间的接触、门与锁柄对本舱托盘的接触。抽屉行程由滑动关节约束。除了 MELFI 同一圆舱内的门与托盘、凸轮与挡块，固定设施与其他机构之间不求解内部接触。外部机器人仍能与指定表面接触。
+**ER07** 沿用 ISS E 的抽屉前板和位姿，参考 [NASA 抽屉示意图](https://ntrs.nasa.gov/api/citations/20140011636/downloads/20140011636.pdf#page=6)补建箱体、双把手、导轨、盖板和后部接口。01 为避让 CEVIS 限位至 200 mm，02 可拉出 360 mm。后部接口只有外形。试用 `destiny_express_07_drawer_02_slide` 单独加载右抽屉关节。
 
-[检查脚本](../../../scripts/checks/mechanisms.py) 在单舱与整站分别验证柜位、原始面、碰撞配对、机械互锁、回程限位和 48 组关门间隙。单舱还逐关节扫掠，以小球探测 57 根握杆、拉动 44 个机构，检查两端通道和 216 条舱壁路径。
+**MELFI** 从原始机柜拆出圆门，参考[操作手册](https://www.ibiblio.org/apollo/Shuttle/Payload/STS-121%20MELFI%20User%20Manual.pdf#page=167)和 [NASA 冷藏设备资料](https://ntrs.nasa.gov/api/citations/20190001390/downloads/20190001390.pdf#page=326)补建锁柄、挡块、隔板和每门四个托盘。锁柄转动 120° 后凸轮让开挡块，门可向下翻转 90°。托盘可抽出 280 mm，始终留在导轨内。用 `destiny_melfi_tl_*` 一起保留左上圆舱的六个关节。
 
-## 层级
+**接触与标注** 可抓取位置用 `_grasp` 标记，扶手中心如 `destiny_handrail_aft_029_center`。外部物体用 `1/1` 接触掩码，可接触 630 个碰撞件。另 8 个仅用于内部互锁。自定义掩码时保留最低位，避开第 1–8 位（从 0 计）。质量、惯量、摩擦、转轴和行程均为仿真近似。
 
-静态单舱有 128 个显式 body，包括原始 66 个网格节点和 5 个空节点，以及项目新增的 57 个扶手。MuJoCo 另加 world。保留 `destiny` 的局部原点和两个连接口 site。
-
-| 节点 | FBX 对象和用途 |
-|---|---|
-| `destiny_structure` | `US_Lab_Int_Structure`，结构分组，包含框架、舱壁、灯具、金属件、CEVIS 支架和机柜区段 |
-| `destiny_metals_aft`、`destiny_metals_fwd` | `US_Lab_Int_Metals_AFT`、`US_Lab_Int_Metals_FWD`，后部和前部金属件。每个节点保留一份剩余网格，分别新增 30 和 27 个扶手子 body |
-| `destiny_racks` | `US_Lab_Int_Racks`，6 个原始机柜区段，可能跨柜位。`destiny_worf_camera_mount` 属于第 003 区段 |
-| `destiny_express_*` | 5 个 EXPRESS 机柜直接挂在 `destiny` 下，保留 5 块抽屉正面和 31 个其他设备子节点 |
-| `destiny_cevis_mount` → `destiny_cevis_bike` | `Cevis.Mount` → `CEVIS.Bike`，[带隔振和稳定装置的健身自行车](https://www.nasa.gov/directorates/esdmd/hhp/muscle-risk/)支架和车体 |
-| `destiny_details` | `US_Lab_Int_Details`，包含 Elbows、Elbow Screens、MSS_AV 设备和线缆分组，与 `destiny_structure` 平级 |
-| `destiny_patches` | `USLab_Patches`，使用 `Patches1` 材质的徽章贴片网格，直接挂在 `destiny` 下 |
-
-脚本扫描整个模型。Destiny 通过两端支座筛选的 57 根杆件恰好都来自两个 Metals 网格。父级表达 FBX 几何来源，不代表实物安装对象。其他舱段也按杆件实际来源选择父节点。
-
-~~~text
-destiny
-└── destiny_structure
-    └── destiny_metals_aft
-        ├── geom: destiny_metals_aft_visual  (mesh: destiny_metals_aft_remainder)
-        └── body: destiny_handrail_aft_029
-            ├── geom: destiny_handrail_aft_029_visual
-            └── site: destiny_handrail_aft_029_center
-~~~
-
-每根扶手的 body 位姿相对于源金属节点。其原点在杆件中心，visual 和 site 的 MJCF 局部位姿均为单位变换。读取世界坐标使用 `data.body(name).xpos` 或 `data.site(name + "_center").xpos`，避免把子节点的局部坐标当成舱段坐标。
-
-## 分割标签
-
-视觉 geom 的 `user[0]` 标记实例编号。后部扶手 ID 为 1–30，前部为 31–57。运行 `python scripts/segment_rails.py --module destiny`，输出位于 `reports/destiny_masks/`。详见[分割与坐标查询](../../../docs/iss-catalog.md)。
+[整站与加载示例](../../../README.md#integration) · [连接环](../../connectors/README.md) · [机构检查](../../../scripts/checks/mechanisms.py)

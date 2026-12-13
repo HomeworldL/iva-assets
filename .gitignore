@@ -26,3 +26,6 @@ __pycache__/
 /iss/**/textures/
 /reports/
 /.iss-*/
+
+# Local research, registration data and archived notes.
+/docs/local/

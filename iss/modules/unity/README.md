@@ -1,12 +1,16 @@
-# Unity · ISS E
+# Unity · 节点舱 1
 
-本地生成的 `unity.xml` 源自 NASA ISS E 的 `Node1`，16 个原始网格，33 个可视几何，共 52,877 个三角面。模型使用零重力，含 84 个固定碰撞件。
+![Unity 舱内视角](../../../docs/media/modules/unity.webp)
 
-本舱有 15 个独立扶手 body 和对应的透明中心 site。整站实例 ID 为 58–72，存于视觉 geom 的 `user[0]`。
+经 000、001、002 环分别通向 Airlock、Tranquility 和 Destiny。碰撞保留轴向通道、分支开口、转角和其余关闭的舱门。
 
-~~~sh
+- **模型** `unity.xml` 源自 ISS E 的 `Node1`，含 16 个原始网格、52,877 个三角面、33 个视觉件和 84 个固定碰撞件。
+- **接口** `unity_port_airlock`、`unity_port_tranquility`、`unity_port_destiny`。
+- **扶手** 15 根，整站实例 ID 58–72。中心 site 示例为 `unity_handrail_001_center`。
+
+```sh
 python scripts/view.py --module unity
 python scripts/view.py --module unity --collisions
-~~~
+```
 
-[坐标与接口](../../../docs/iss-e.md) · [碰撞覆盖](../../../docs/station-contacts.md) · [语义索引](../../../docs/iss-catalog.md)
+[整站与舱段](../../../README.md#modules) · [连接环与坐标](../../connectors/README.md)
