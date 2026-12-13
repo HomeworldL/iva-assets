@@ -17,7 +17,7 @@ from destiny import (
     point,
 )
 from handrails import components
-from mjcf_defaults import COLLISION, EXTERNAL, VISUAL
+from mjcf_defaults import COLLISION, VISUAL
 from rail_meshes import unpack
 
 # Right-handed rack axes: +X toward Harmony, +Y into the rack, +Z along the face.
@@ -95,7 +95,7 @@ def split_faces(triangles, center, rotation, rect):
 
 def proxy(body, tag, pos, dims, **kw):
     assert np.min(dims) > 0, (tag, dims)
-    return box(body, tag, pos, dims, None, EXTERNAL, **kw)
+    box(body, tag, pos, dims, None, COLLISION, **kw)
 
 
 def compartment(
@@ -132,7 +132,7 @@ def compartment(
         [(a + b) / 2, depth + 0.006, (c + d) / 2],
         [b - a, 0.012, d - c],
         color,
-        EXTERNAL,
+        COLLISION,
     )
     # Deep fascia boxes already provide the outer walls. Only the internal
     # dividers need separate contact. Keep visible liners in the moving bays.
@@ -145,7 +145,7 @@ def compartment(
             [x, depth / 2 + 0.008, (c + d) / 2],
             [divider if 0 < j < cols else 0.006, depth, d - c],
             color,
-            EXTERNAL if 0 < j < cols else VISUAL,
+            COLLISION if 0 < j < cols else None,
         )
     for j, z in enumerate(np.linspace(c, d, rows + 1)):
         if not visible and j in (0, rows):
@@ -156,7 +156,7 @@ def compartment(
             [(a + b) / 2, depth / 2 + 0.008, z],
             [b - a, depth, 0.006],
             color,
-            EXTERNAL if 0 < j < rows else VISUAL,
+            COLLISION if 0 < j < rows else None,
         )
 
 
@@ -197,7 +197,7 @@ def panel(parent, name, rect, kind, side, offset=0):
             pivot=pivot,
             joint_class="iva_panel",
         )
-    box(body, "case", com, size, "alloy", EXTERNAL)
+    box(body, "case", com, size, "alloy", COLLISION)
     # An open U-grip. Its two posts are also contact geometry.
     grip = np.array([0.0, -0.056, 0.0])
     tangent = np.array([0.064, 0, 0])
@@ -206,9 +206,9 @@ def panel(parent, name, rect, kind, side, offset=0):
     elif not slide:
         grip[0] = -side * (width / 2 - 0.067)
         tangent = np.array([0, 0, 0.064])
-    bar(body, "grip", grip - tangent, grip + tangent, 0.009, contact=EXTERNAL)
+    bar(body, "grip", grip - tangent, grip + tangent, 0.009, contact=COLLISION)
     for k, p in enumerate((grip - tangent, grip + tangent)):
-        bar(body, f"post_{k}", p, p + [0, 0.056, 0], 0.007, "steel", EXTERNAL)
+        bar(body, f"post_{k}", p, p + [0, 0.056, 0], 0.007, "steel", COLLISION)
     point(body, "grasp", grip)
     return body, center
 
@@ -350,7 +350,7 @@ def shell(root, asset, index, ref, origin):
                     center + half,
                     0.0195,
                     None,
-                    EXTERNAL,
+                    COLLISION,
                 )
             elif "screens" in key or "visual_01" in key:
                 v = part.reshape(-1, 3)

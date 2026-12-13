@@ -60,23 +60,31 @@ ER07 质量参考同类空抽屉，S1 采用估计质量。惯量、质心、阻
 
 ## MJCF 属性与几何分工
 
-构建器从 [mjcf_defaults.py](../../scripts/mjcf_defaults.py) 选出每个文件实际用到的命名类，写在本文件的 `<default>` 中。基础几何有三类。
+构建器从 [mjcf_defaults.py](../../scripts/mjcf_defaults.py) 选出每个文件实际用到的命名类，写在本文件的 `<default>` 中。每个 geom 只承担一种职责。
 
 | 类 | 显示 | 接触 | 例子 |
 |---|---|---|---|
-| `iva_visual` | 是 | 否 | 原始纹理网格、盖板装饰 |
-| `iva_collision` | 否 | 是 | 扶手的简化杆体和两端支撑、舱口凸体 |
-| `iva_contact` | 是 | 是 | 同时用作外形和接触面的抽屉把手胶囊 |
+| `iva_visual` | 是 | 否 | 原始纹理网格、盖板装饰、把手外观 |
+| `iva_collision` 及其子类 | 否 | 是 | 扶手的简化杆体和两端支撑、舱口凸体、把手碰撞面、互锁件 |
 
-当可见形状本身就适合接触时，一个 geom 同时承担两种用途。需要改变接触形状或独立管理显示时，分别使用视觉件和隐藏碰撞件，并关闭视觉件自身的碰撞。MELFI 的特殊配对按圆舱和用途使用 `iva_melfi_tl_door`、`iva_melfi_tl_hull` 等专用类。
+操作版中，287 个原先兼作碰撞体的可见部件各拆成两个 geom。它们由同一份尺寸和位姿生成，挂在同一 body 下。原名继续用于接触查询，新增的视觉件加 `_visual` 后缀。以 ER07 为例，`destiny_express_07_drawer_02_left_handle` 用于碰撞，`destiny_express_07_drawer_02_left_handle_visual` 用于渲染和分割。可用 `racks.json` 中的 `operations.paired_visuals` 从原名查找新视觉件。此映射只覆盖这 287 对，扶手等原本就有独立碰撞形状的部件仍可对应多个碰撞件。
+
+MELFI 专用类继承 `iva_collision` 的透明外观和 group 3，仅覆盖需要改变的接触掩码。每个圆舱的托盘凸包与拉环共用同一托盘子类。
 
 接口和扶手中心使用 `iva_marker`，抓取与操作点使用 `iva_target`。同类关节共享阻尼、摩擦和限位求解参数，轴向、范围和枢轴保留在关节实例上。构建器设置 `inertiafromgeom="false"`，每个可动刚体的质量、质心和惯量均由 `<inertial>` 提供。组合到其他 MJCF 时需一并保留这些设置和类定义。
 
-读取 XML 时只遍历 `worldbody` 下的实例，避免把默认类模板计作零件。需要有效碰撞属性时，读取编译后的 `model.geom_contype` 和 `model.geom_conaffinity`。仅筛选 `iva_visual` 会漏掉兼作碰撞体的可见部件。
+读取 XML 时只遍历 `worldbody` 下的实例。筛选 `class="iva_visual"` 可得到全部视觉件。碰撞件包含 MELFI 子类，可用编译后的 `(model.geom_contype | model.geom_conaffinity) != 0` 筛选。重新编译后请按名称解析 ID。
+
+| 操作版 | 视觉件 | 碰撞件 | geom 总数 |
+|---|---:|---:|---:|
+| Destiny | 1073 | 638 | 1711 |
+| 整站 | 1530 | 638 | 2168 |
+
+运行 `python scripts/bench_operations.py` 可在内存中将这 287 对恢复为共用几何，与分离版交替计时。两版都开启静态合并，在静止、ER07 抽屉、MELFI 锁门、P4 柜门、O5 滑箱五种工况下逐步核对 250 步关节位置、速度和接触数量。每种工况测量 20 组，每组重复 4 次 250 步，报告 CPU 物理步进中位数，排除重置、渲染、机器人和策略。原始数据写入 `build/iss_e/operations-benchmark.json`。
 
 ## 操作版碰撞与配对
 
-单舱和整站各有 **638 个参与接触的 geom**，包括 436 个盒、158 个胶囊、8 个圆柱、4 个球和 32 个凸网格。清单 `operations.contact_geoms` 列出全部接触件，其中 351 个透明碰撞件另列于 `operations.contact_only`。质量与惯量由运动 body 的 `inertial` 单独提供。
+单舱和整站各有 **638 个参与接触的 geom**，包括 436 个盒、158 个胶囊、8 个圆柱、4 个球和 32 个凸网格。清单 `operations.contact_geoms` 列出全部接触件。所有碰撞件均透明，兼容字段 `operations.contact_only` 与该列表相同。质量与惯量由运动 body 的 `inertial` 单独提供。
 
 | 部位 | 简化方式 | 数量 |
 |---|---|---:|

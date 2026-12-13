@@ -3,35 +3,26 @@
 import xml.etree.ElementTree as ET
 
 VISUAL = "iva_visual"
-EXTERNAL = "iva_contact"
 COLLISION = "iva_collision"
 DEWARS = ("tl", "tr", "bl", "br")
 
 
-def geom(kind, affinity, hidden=False):
-    attrs = {"contype": str(kind), "conaffinity": str(affinity)}
-    if hidden:
-        attrs.update(group="3", rgba="0 0 0 0")
-    return attrs
-
-
 GEOMS = {
-    VISUAL: geom(0, 0),
-    EXTERNAL: geom(0, 1),
-    COLLISION: geom(0, 1, hidden=True),
+    VISUAL: {"contype": "0", "conaffinity": "0"},
+    COLLISION: {"contype": "0", "conaffinity": "1", "group": "3", "rgba": "0 0 0 0"},
 }
 
 # Bit 0 accepts external objects. Each Dewar has separate bits for the hidden
 # interlock and for contact between its door hardware and its own trays.
+MELFI = {}
 for i, quadrant in enumerate(DEWARS):
     lock = 2 << (2 * i)
     door = lock << 1
     prefix = f"iva_melfi_{quadrant}_"
-    GEOMS[prefix + "door"] = geom(door, 1)
-    GEOMS[prefix + "tray"] = geom(0, 1 | door)
-    GEOMS[prefix + "hull"] = geom(0, 1 | door, hidden=True)
-    GEOMS[prefix + "cam"] = geom(lock, 0, hidden=True)
-    GEOMS[prefix + "keeper"] = geom(0, lock, hidden=True)
+    MELFI[prefix + "door"] = {"contype": str(door)}
+    MELFI[prefix + "tray"] = {"conaffinity": str(1 | door)}
+    MELFI[prefix + "cam"] = {"contype": str(lock), "conaffinity": "0"}
+    MELFI[prefix + "keeper"] = {"conaffinity": str(lock)}
 
 SITES = {
     "iva_marker": {"type": "sphere", "size": "0.005", "rgba": "0 0 0 0"},
@@ -64,6 +55,9 @@ def write_defaults(root):
     defaults = ET.Element("default")
     for tag, definitions in (("geom", GEOMS), ("site", SITES), ("joint", JOINTS)):
         used = {element.get("class") for element in world.iter(tag)}
+        special = used.intersection(MELFI) if tag == "geom" else set()
+        if special:
+            used = (used - special) | {COLLISION}
         if not used <= definitions.keys():
             raise ValueError(
                 f"Unclassified {tag} or stale assets. Run scripts/build_iss.py"
@@ -72,6 +66,10 @@ def write_defaults(root):
             if name in used:
                 child = ET.SubElement(defaults, "default", {"class": name})
                 ET.SubElement(child, tag, attrs)
+                if name == COLLISION:
+                    for sub in sorted(special):
+                        mask = ET.SubElement(child, "default", {"class": sub})
+                        ET.SubElement(mask, "geom", MELFI[sub])
     # The operations builder starts with an already generated visual XML.
     old = root.find("default")
     if old is not None:
@@ -83,7 +81,9 @@ def write_defaults(root):
 def check_defaults(tree):
     """Check generated classes and prevent inline overrides of shared fields."""
     assert tree.find("compiler").get("inertiafromgeom") == "false"
-    declared = {c.get("class"): c[0] for c in tree.findall("default/default")}
+    declared = {c.get("class"): c[0] for c in tree.findall("default//default")}
+    nested = tree.findall(f"default/default[@class='{COLLISION}']/default")
+    assert {c.get("class") for c in nested} == declared.keys() & MELFI.keys()
     used = set()
     for tag in ("geom", "site", "joint"):
         for instance in tree.find("worldbody").iter(tag):
@@ -91,9 +91,11 @@ def check_defaults(tree):
             used.add(name)
             template = declared[name]
             assert template.tag == tag
-            assert not template.attrib.keys() & instance.attrib.keys(), instance.get(
-                "name"
-            )
+            fields = set(template.attrib)
+            if name in MELFI:
+                fields.update(declared[COLLISION].attrib)
+                used.add(COLLISION)
+            assert not fields & instance.attrib.keys(), instance.get("name")
             if tag == "geom":
                 assert "mass" not in instance.attrib and "mass" not in template.attrib
     assert used == declared.keys()

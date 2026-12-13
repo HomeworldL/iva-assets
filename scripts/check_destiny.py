@@ -8,7 +8,7 @@ import mujoco as mj
 import numpy as np
 from catalog import CATALOG
 from destiny import DRAWERS, ER, MANIFEST, MODULE, PART, STATION
-from mjcf_defaults import check_defaults
+from mjcf_defaults import VISUAL, check_defaults
 from rail_meshes import unpack
 from station import CACHE, FBX_SHA256, ROOT, model_path
 
@@ -128,6 +128,27 @@ def forward(m, d):
     ][:4]
 
 
+def check_separation(m, meta, geoms, assembled):
+    """Verify the visual and collision sets partition the compiled scene."""
+    active = (m.geom_contype | m.geom_conaffinity) != 0
+    visible = np.array(
+        [geoms[m.geom(i).name]["class"] == VISUAL for i in range(m.ngeom)]
+    )
+    assert visible.sum() == (1530 if assembled else 1073)
+    assert np.array_equal(visible, ~active)
+    assert np.array_equal(m.geom_group == 3, active)
+    assert np.all(m.geom_matid[active] == -1) and np.all(m.geom_rgba[active, 3] == 0)
+    assert np.all(m.geom_matid[visible] >= 0)
+    assert meta["contact_only"] == meta["contact_geoms"]
+    pairs = meta["paired_visuals"]
+    assert len(pairs) == len(set(pairs.values())) == 287
+    for collision, visual in pairs.items():
+        a, b = m.geom(collision).id, m.geom(visual).id
+        assert active[a] and visible[b]
+        for field in (m.geom_bodyid, m.geom_type, m.geom_pos, m.geom_quat, m.geom_size):
+            assert np.array_equal(field[a], field[b]), collision
+
+
 def contact_layout(m, meta):
     """Check compiled masks by the contacts they permit, independent of bit order."""
     ids = np.flatnonzero(m.geom_contype | m.geom_conaffinity)
@@ -190,13 +211,7 @@ def contact_layout(m, meta):
         for i, j in zip(*np.where(np.triu(directed | directed.T)))
     }
     assert actual == pairs, actual ^ pairs
-    assert locks | hulls <= set(meta["contact_only"])
-    assert set(meta["contact_only"]) == {
-        n for i, n in zip(ids, names) if m.geom_group[i] == 3
-    }
-    for name in meta["contact_only"]:
-        g = m.geom(name).id
-        assert m.geom_group[g] == 3 and m.geom_rgba[g, 3] == 0
+    assert not (locks | hulls) & meta["paired_visuals"].keys()
     assert {int(m.geom_dataid[m.geom(n).id]) for n in hulls} == {
         m.mesh("destiny_melfi_tray_hull").id
     }
@@ -452,6 +467,7 @@ def check(path, ref, meta, origin, slots):
     m = mj.MjModel.from_xml_path(path.relative_to(ROOT).as_posix())
     d = mj.MjData(m)
     assert m.njnt == m.nv == m.nq == 68 and m.nu == 0
+    check_separation(m, meta, new, assembled)
     contact_layout(m, meta)
     assert not m.opt.gravity.any() and not (m.ncam or m.nlight)
     assert np.all(m.body_mass[m.jnt_bodyid] > 0) and np.all(

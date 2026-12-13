@@ -21,7 +21,7 @@ The build invokes Blender, exports the meshes and original textures, writes 14 r
 | `iss_e.xml` | Entire ISS E interior assembly |
 | `iss_e_operations.xml` | Whole station with 68 passive joints and 638 contact geoms in Destiny. Other modules remain visual only |
 | `modules/destiny/destiny_operations.xml` | Standalone Destiny with 24 rack bays, 57 contact-enabled rails, open end ports and the same mechanisms |
-| `modules/destiny/racks.json` | 24 rack positions, original face ranges, source changes and inferred parts |
+| `modules/destiny/racks.json` | 24 rack positions, original face ranges, inferred parts and the 287 collision-to-visual name mappings in `operations.paired_visuals` |
 | `modules/<name>/<name>.xml` | 12 individually loadable modules or facility groups |
 | `shared/connectors/connectors.xml` | Nine independent connector rings |
 | `modules/<name>/handrails.json` | Station-wide instance IDs, meshes, visual geoms, bodies, center sites, source faces and candidates awaiting review |
@@ -46,6 +46,7 @@ python scripts/check_iss.py --render
 python scripts/segment_rails.py
 python scripts/segment_rails.py --module destiny
 python scripts/bench_static.py
+python scripts/bench_operations.py
 ```
 
 The segmentation script writes a [local gallery](build/iss_e/handrails.html) and 8-bit ID masks. Zero denotes background.

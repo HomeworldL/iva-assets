@@ -10,7 +10,7 @@ import numpy as np
 from build_iss import export_obj, fmt, pose, rigid, save
 from catalog import CATALOG
 from handrails import components, spans
-from mjcf_defaults import COLLISION, DEWARS, EXTERNAL, GEOMS, VISUAL
+from mjcf_defaults import COLLISION, DEWARS, VISUAL
 from station import CACHE, FBX_SHA256, ROOT, directory, model_path
 
 DIR = directory("destiny")
@@ -198,31 +198,32 @@ def split_s1(raw, origin):
     return groups, keep, np.array(sheets), cut
 
 
-def solid(body, tag, shape, pos, size, color, contact=VISUAL, **kwargs):
-    if color is None and contact == EXTERNAL:
-        contact = COLLISION
-    assert (color is None) == (GEOMS[contact].get("group") == "3")
-    attrs = {
-        "name": body.get("name") + "_" + tag,
-        "class": contact,
-        "type": shape,
-        "pos": fmt(pos),
-        "size": fmt(np.atleast_1d(size)),
-    }
+def solid(body, tag, shape, pos, size, color, contact=None, **kwargs):
+    """Emit a visual, a collision primitive, or both from one shape definition."""
+    assert color is not None or contact is not None
+    name = body.get("name") + "_" + tag
+    attrs = dict(type=shape, size=fmt(np.atleast_1d(size)), **kwargs)
+    if pos is not None:
+        attrs["pos"] = fmt(pos)
     if color is not None:
-        attrs["material"] = "destiny_ops_" + color
-    return ADD(body, "geom", attrs, **kwargs)
+        ADD(
+            body,
+            "geom",
+            {"class": VISUAL},
+            name=name + "_visual" if contact else name,
+            material="destiny_ops_" + color,
+            **attrs,
+        )
+    if contact is not None:
+        ADD(body, "geom", {"class": contact}, name=name, **attrs)
 
 
-def box(body, tag, pos, dims, color="alloy", contact=VISUAL, **kw):
-    return solid(body, tag, "box", pos, np.array(dims) * 0.5, color, contact, **kw)
+def box(body, tag, pos, dims, color="alloy", contact=None, **kw):
+    solid(body, tag, "box", pos, np.array(dims) * 0.5, color, contact, **kw)
 
 
-def bar(body, tag, start, end, r, color="grip", contact=VISUAL):
-    a = solid(
-        body, tag, "capsule", [0, 0, 0], r, color, contact, fromto=fmt([*start, *end])
-    )
-    del a.attrib["pos"]
+def bar(body, tag, start, end, r, color="grip", contact=None):
+    solid(body, tag, "capsule", None, r, color, contact, fromto=fmt([*start, *end]))
 
 
 def point(body, tag, pos):
@@ -282,9 +283,14 @@ def express(root):
         )
         # Original textured quad remains the only visible front surface.
         box(
-            body, "faceplate", [0, 0.0012, 0], [0.478, 0.002, 0.215], "enamel", EXTERNAL
+            body,
+            "faceplate",
+            [0, 0.0012, 0],
+            [0.478, 0.002, 0.215],
+            "enamel",
+            COLLISION,
         )
-        box(body, "enclosure", [0, 0.307, 0], [0.422, 0.606, 0.165], contact=EXTERNAL)
+        box(body, "enclosure", [0, 0.307, 0], [0.422, 0.606, 0.165], contact=COLLISION)
         box(body, "lid", [0, 0.304, 0.0838], [0.41, 0.589, 0.002], "enamel")
         for row in range(4):
             for col in range(3):
@@ -326,7 +332,7 @@ def express(root):
                     [x, -0.056, z],
                     0.0085,
                     "alloy",
-                    EXTERNAL,
+                    COLLISION,
                 )
             bar(
                 body,
@@ -334,7 +340,7 @@ def express(root):
                 [x, -0.056, -0.064],
                 [x, -0.056, 0.064],
                 0.010,
-                contact=EXTERNAL,
+                contact=COLLISION,
             )
             point(body, side + "_grasp", [x, -0.056, 0])
         for j in range(6):
@@ -442,7 +448,7 @@ def tray(parent, label, angle, prefix):
     ADD(
         b,
         "geom",
-        {"class": prefix + "hull"},
+        {"class": contact},
         name=name + "_hull",
         type="mesh",
         mesh="destiny_melfi_tray_hull",
@@ -550,7 +556,7 @@ def dewar(parent, center, suffix):
             euler=fmt([0, 0, i * 15]),
         )
     for j, dims in enumerate([[0.36, 0.006, 0.538], [0.006, 0.36, 0.538]]):
-        box(base, f"divider_{j}", [0, 0, -0.312], dims, "alloy", EXTERNAL)
+        box(base, f"divider_{j}", [0, 0, -0.312], dims, "alloy", COLLISION)
     for label, angle in [("tl", 90), ("tr", 0), ("bl", 180), ("br", 270)]:
         tray(base, label, angle, prefix)
     return door, latch
@@ -654,6 +660,7 @@ def build():
         for g in root.find("worldbody").iter("geom")
         if g.get("name") not in index["geoms"]
     }
+    contacts = [name for name, g in added.items() if g.get("class") != VISUAL]
     manifest = {
         "fbx_sha256": FBX_SHA256,
         "frame": "destiny",
@@ -680,14 +687,11 @@ def build():
                 if name not in cabin["source_visuals"]
                 and not name.endswith("_source_visual")
             ],
-            "contact_geoms": [
-                name for name, g in added.items() if g.get("class") != VISUAL
-            ],
-            "contact_only": [
-                name
-                for name, g in added.items()
-                if GEOMS[g.get("class")].get("group") == "3"
-            ],
+            "contact_geoms": contacts,
+            "contact_only": contacts,  # Keep the original manifest key for readers.
+            "paired_visuals": {
+                name: name + "_visual" for name in contacts if name + "_visual" in added
+            },
             "quadrants": "tl/tr/bl/br as viewed from aisle, not flight IDs",
             "inferred": "Added geometry, contact, sites, mass distribution, axes and slide ranges are proxies. See modules/destiny/README.md.",
             "references": {

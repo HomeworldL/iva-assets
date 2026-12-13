@@ -1,0 +1,117 @@
+"""Paired CPU step timings for shared vs separate visual and collision geoms."""
+
+import json
+import time
+import xml.etree.ElementTree as ET
+from contextlib import chdir
+
+import mujoco as mj
+import numpy as np
+from destiny import MANIFEST, MODULE, STATION
+from station import CACHE
+
+CASES = {
+    "rest": (None, 0),
+    "ER07": ("destiny_express_07_drawer_02_slide", 15),
+    "MELFI": ("destiny_melfi_tl_door_hinge", 1),
+    "P4": ("destiny_express_11b_generic_locker_03_door_hinge", 0.5),
+    "O5": ("destiny_lab1o5_bin_07_slide", 4),
+}
+STEPS, REPEATS, SAMPLES = 250, 4, 20
+
+
+def compile_pair(path, pairs):
+    """Reconstruct the dual-use baseline in memory, keeping all contact masks."""
+    tree = ET.parse(path)
+    tree.find("compiler").set("fusestatic", "true")
+
+    def compile_xml():
+        with chdir(path.parent):
+            return mj.MjModel.from_xml_string(
+                ET.tostring(tree.getroot(), encoding="unicode")
+            )
+
+    split = compile_xml()
+    for body in tree.iter("body"):
+        geoms = {g.get("name"): g for g in body.findall("geom")}
+        for name in pairs.keys() & geoms.keys():
+            collision = geoms[name]
+            visual = geoms[pairs[name]]
+            # Keep the material and shape, taking the effective masks from MuJoCo.
+            mask = split.geom(name)
+            visual.set("name", name)
+            visual.set("contype", str(mask.contype[0]))
+            visual.set("conaffinity", str(mask.conaffinity[0]))
+            body.remove(collision)
+    shared = compile_xml()
+    assert split.ngeom - shared.ngeom == len(pairs) == 287
+    assert shared.nbody == split.nbody == 69
+    for model in (shared, split):
+        assert np.count_nonzero(model.geom_contype | model.geom_conaffinity) == 638
+    return shared, split
+
+
+def reset(model, data, case):
+    mj.mj_resetData(model, data)
+    joint, force = CASES[case]
+    if joint:
+        data.joint(joint).qfrc_applied[0] = force
+
+
+def measure(models, case):
+    runs = [(m, mj.MjData(m)) for m in models]
+    for m, d in runs:
+        reset(m, d, case)
+    # Warm up and check the full trajectory outside the timed section.
+    for _ in range(STEPS):
+        for m, d in runs:
+            mj.mj_step(m, d)
+        a, b = (d for _, d in runs)
+        assert np.array_equal(a.qpos, b.qpos) and np.array_equal(a.qvel, b.qvel)
+        assert a.ncon == b.ncon
+    us = np.empty((SAMPLES, 2))
+    for i in range(SAMPLES):
+        for j in (1, 0) if i % 2 else (0, 1):
+            m, d = runs[j]
+            elapsed = 0
+            for _ in range(REPEATS):
+                reset(m, d, case)
+                start = time.perf_counter_ns()
+                mj.mj_step(m, d, nstep=STEPS)
+                elapsed += time.perf_counter_ns() - start
+                assert not d.warning.number.any()
+            us[i, j] = elapsed / (1000 * STEPS * REPEATS)
+    shared, split = np.median(us, axis=0)
+    delta = 100 * (split / shared - 1)
+    print(f"{case:6} {shared:.2f} -> {split:.2f} us/step ({delta:+.1f}%)", flush=True)
+    return {
+        "shared_us": float(shared),
+        "split_us": float(split),
+        "change_pct": float(delta),
+        "paired_samples_us": us.tolist(),
+    }
+
+
+def main():
+    if not __debug__:
+        raise ValueError("Run without -O")
+    pairs = json.loads(MANIFEST.read_bytes())["operations"]["paired_visuals"]
+    report = {
+        "mujoco": mj.__version__,
+        "fusestatic": True,
+        "steps": STEPS,
+        "repeats": REPEATS,
+        "samples": SAMPLES,
+    }
+    for path in (MODULE, STATION):
+        models = compile_pair(path, pairs)
+        print(path.name, models[0].ngeom, "->", models[1].ngeom, flush=True)
+        report[path.name] = {case: measure(models, case) for case in CASES}
+        del models
+    (CACHE / "operations-benchmark.json").write_text(
+        json.dumps(report, indent=2), encoding="utf8"
+    )
+
+
+if __name__ == "__main__":
+    main()
