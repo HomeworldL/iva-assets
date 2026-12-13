@@ -2,13 +2,15 @@
 
 本地生成入口为 `iss_e.xml`，使用 MuJoCo 4.1 的 Filament PBR 材质。原始 FBX 放在 `raw/nasa/iss_e/`，该目录只放一个解压后的 FBX 文件。
 
-唯一装配来源为 [NASA ISS E Internal](https://science.nasa.gov/3d-resources/international-space-station-iss-e-internal/) 的 FBX。保留源文件所有群组、重复对象、空节点和静态骨骼。整站沿用 FBX 原点和轴向，单舱只平移原点，统一按米表示长度。分组根节点使用所在目录名。
+唯一装配来源为 [NASA ISS E Internal](https://science.nasa.gov/3d-resources/international-space-station-iss-e-internal/) 的 FBX。整站沿用 FBX 原点和轴向，单舱只平移原点，统一按米表示长度。分组根节点使用所在目录名。参见[命名、扶手索引与机柜加载](iss-catalog.md)。
 
 ## 保真约定
 
-- 直接解析 FBX 的 Model 和 Connections，保留父子关系与同级顺序。322 个显式 body 对应 265 个 Mesh、35 个 Null 和 22 个 LimbNode。MuJoCo 自带 world 使编译后计数为 323。单舱直接取原子树，省略整站根。
-- 只改 12 个舱段或设施组和 1 个连接件组的根节点名称。其余 309 个对象保留原名，包括整站根 `ISS_Assembled_Interior`。内部名称保留原有空格、大小写、标点和下划线，不追加舱段前缀。MuJoCo 网格文件及 geom 的名称仍由源对象名和材质槽生成。一个对象使用多个材质时只增加 geom。
-- 保持 Cupola_Int_Glass 的源父级 Cupola，采用 Blender 读取的蒙皮绑定姿态保持玻璃原位。骨骼按静态变换保留。未导出可播放的骨骼蒙皮或 BlendShape 动画。
+- 整站 `iss_e.xml` 和各单组 XML 都保留各自的 FBX 节点、父级和原始同级顺序。整站以 `iss_e` 为根，下接 13 个分组。默认 `fusestatic="false"`。
+- 整站有 322 个原始节点（265 个 Mesh、35 个 Null、22 个 LimbNode）和 248 个新增扶手 body，合计 570 个显式 body，含 world 为 571 个。每根扶手有独立中心 site。Cupola 的 10 根各有两个不同材质的视觉 geom，其余 238 根各有一个。
+- `build/iss_e/hierarchy.xml` 用于核对 322 个原始节点。该核对版沿用相同的 OBJ、贴图与 geom 名称。每个 geom 挂在对应源节点下，扶手 site 挂在杆件的源节点下。
+- `iss_e.json` 记录 FBX ID、原名、规范名和所属对象。OBJ 文件名、mesh 资源名及材质槽保留源映射。
+- Cupola_Int_Glass 的源父级为 Cupola，采用 Blender 读取的蒙皮绑定姿态保持玻璃原位。骨骼按静态变换保留。未导出可播放的骨骼蒙皮或 BlendShape 动画。
 - FBX 的 UnitScaleFactor 为 1，根节点缩放为 100。Blender 导入后，项目对所有舱段和连接件统一应用一次长度换算。
 - 静态资产不声明灯光、头灯、相机、重力选项、关节或任务对象。禁用接触与惯量推断，保留静态层级。模型加载后仍有 MuJoCo 的引擎默认设置。光照、传感器、场景尺度适配及动力学应由下游环境决定。
 - [PBR 和材质转换范围](pbr-and-bodies.md)单独记录。渲染图不作为逐像素一致的证明。
@@ -40,7 +42,7 @@
 | Cupola、BEAM、Bishop | 朝 Tranquility 一侧的候选边缘中心 |
 | connectors | 整站原点 |
 
-整站含 38 个透明 `site`，均挂在所属分组的根 body 上。9 个连接环各有两个端面，共 18 个。17 个端面各有一个对应舱侧 site，另有 3 个单侧候选。它们没有碰撞、约束或动力学作用。
+整站的 286 个透明 site 包含 248 个 扶手中心点和 38 个连接参考点。以下仅列连接参考点，均挂在所属分组的根 body 上。9 个连接环各有两个端面，共 18 个。17 个端面各有一个对应舱侧 site，另有 3 个单侧候选。它们没有碰撞、约束或动力学作用。
 
 | 连接环 | 负端所属舱段 | 正端所属舱段 |
 |---|---|---|
@@ -74,12 +76,15 @@
 | `←` / `→` | 从全景进入当前预设，之后按顺序切换预设 |
 | `Esc` | 退出 |
 
+`view_iss.py` 先读取分组根位置和各 geom 的归属，再在内存中启用 `fusestatic`。整站、单组与机柜预览均编译成仅含 world 的模型。正式 XML 不变。
+
 整站启动时默认选中 Destiny。按 `I`，再用 `Tab` 或 `Shift+Tab` 可逐舱看全景。隔离目标跟随选中的分组，鼠标移动不改变选择。连接环单独归入 `connectors`。使用 `--module` 时只加载该组，禁用隔离与跨组切换。
 
 ~~~powershell
 conda activate iva
 python scripts/view_iss.py
 python scripts/view_iss.py --module destiny
+python scripts/view_iss.py --rack destiny_express_01
 ~~~
 
 ## 组成
@@ -88,20 +93,20 @@ python scripts/view_iss.py --module destiny
 
 | MJCF 根名称 | FBX 组 | 原网格 | 可视几何 | 三角面 |
 |---|---|---:|---:|---:|
-| [destiny](../modules/destiny/README.md) | US_Lab | 66 | 80 | 67,138 |
-| [unity](../modules/unity/README.md) | Node1 | 16 | 18 | 52,877 |
-| [harmony](../modules/harmony/README.md) | Node2 | 31 | 37 | 45,847 |
-| [kibo](../modules/kibo/README.md) | JPM | 41 | 62 | 27,789 |
-| [columbus](../modules/columbus/README.md) | Columbus | 38 | 52 | 25,470 |
-| [tranquility](../modules/tranquility/README.md) | Node3 | 22 | 26 | 46,685 |
-| [cupola](../modules/cupola/README.md) | Cupola | 11 | 11 | 31,102 |
-| [airlock](../modules/airlock/README.md) | Airlock_Int_Sys | 11 | 15 | 32,789 |
-| [jlp](../modules/jlp/README.md) | JLP | 6 | 6 | 10,374 |
-| [pmm](../modules/pmm/README.md) | PMM | 11 | 20 | 23,355 |
+| [destiny](../modules/destiny/README.md) | US_Lab | 66 | 137 | 67,138 |
+| [unity](../modules/unity/README.md) | Node1 | 16 | 33 | 52,877 |
+| [harmony](../modules/harmony/README.md) | Node2 | 31 | 47 | 45,847 |
+| [kibo](../modules/kibo/README.md) | JPM | 41 | 95 | 27,789 |
+| [columbus](../modules/columbus/README.md) | Columbus | 38 | 88 | 25,470 |
+| [tranquility](../modules/tranquility/README.md) | Node3 | 22 | 40 | 46,685 |
+| [cupola](../modules/cupola/README.md) | Cupola | 11 | 30 | 31,102 |
+| [airlock](../modules/airlock/README.md) | Airlock_Int_Sys | 11 | 37 | 32,789 |
+| [jlp](../modules/jlp/README.md) | JLP | 6 | 15 | 10,374 |
+| [pmm](../modules/pmm/README.md) | PMM | 11 | 60 | 23,355 |
 | [bishop](../modules/bishop/README.md) | Bishop Empty | 2 | 2 | 57,278 |
 | [beam](../modules/beam/README.md) | BEAM_Empty | 1 | 1 | 53,247 |
 | [connectors](../shared/connectors/README.md) | Module_Connectors | 9 | 9 | 576 |
-| ISS_Assembled_Interior（整站） | ISS_Assembled_Interior | 265 | 339 | 474,527 |
+| iss_e（整站） | ISS_Assembled_Interior | 265 | 594 | 474,527 |
 
 ## 重新生成与验收
 
@@ -120,11 +125,11 @@ python scripts/build_iss.py
 
 | 文件 | 核验内容 |
 |---|---|
-| `hierarchy.csv` | 源 FBX ID、类型、原名、父级及 MJCF 对应节点 |
+| `hierarchy.csv` | 源 FBX ID、类型、原名、父级及核对版 MJCF 对应节点 |
 | `source-check.json` | 直接解析 FBX 连接表、逐网格三角面、材质归属和内嵌图片指纹，核对整站输出，列出分组根改名映射 |
-| `verification.json` | 13 个独立分组与整站的 MuJoCo 编译结果，包含换算系数、当前模型坐标下的包围盒、整站原点偏移、接口名称、尺寸、位姿、位置、有效法线、UV、PBR 材质及贴图绑定 |
+| `verification.json` | 13 个独立分组、两种整站层级、机柜及索引的验收结果，包含换算系数、当前模型坐标下的包围盒、整站原点偏移、接口名称、尺寸、位姿、位置、有效法线、UV、PBR 材质及贴图绑定 |
 | `renders/` | 仅在启用 `--render` 后生成的 15 个检查视角 |
 
 整站检查 1,423,581 个三角面角点，相对换算后 Blender 导入数据的最大位置偏差必须小于 0.000004 m。原件中有 12 个无效角点法线。Columbus 的两片贴章按几何法线补齐，Harmony 的两片零面积三角面使用备用方向。所有面保留，无效法线不计入有效法线比较。
 
-原始输入、派生 XML、OBJ、PNG 和 build 目录均由 Git 忽略。
+原始输入、派生 XML、iss_e.json、OBJ、PNG 和 build 目录均由 Git 忽略。

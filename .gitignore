@@ -8,6 +8,8 @@ __pycache__/
 *.blend[0-9]*
 
 # Local derived NASA geometry and embedded textures. Review before redistribution.
+/iss_e.json
+/modules/*/handrails.json
 /iss_e.xml
 /MUJOCO_LOG.TXT
 /modules/*/assets/

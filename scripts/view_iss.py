@@ -1,6 +1,7 @@
 """Inspect the static MJCF in MuJoCo with an orbit camera and interior presets."""
 
 import argparse
+import json
 import math
 import os
 from typing import NamedTuple
@@ -8,6 +9,7 @@ from typing import NamedTuple
 import glfw
 import mujoco as mj
 import numpy as np
+from catalog import CATALOG
 from OpenGL import GL
 from station import CACHE, GROUPS, ROOT, VIEWS, model_path
 
@@ -20,10 +22,35 @@ class View(NamedTuple):
     group: str
 
 
-def presets(data, key=None):
+def load_fused(path, module=None):
+    """Capture group metadata before MuJoCo removes the fixed body tree."""
+    spec = mj.MjSpec.from_file(path)
+    origins = {
+        name: spec.body(name).pos.copy() for name in ([module] if module else GROUPS)
+    }
+    owners = {}
+    for geom in spec.geoms:
+        parent = geom.parent
+        while parent.name not in origins:
+            if parent.name == "world":
+                raise ValueError(f"No module for {geom.name}")
+            parent = parent.parent
+        owners[geom.name] = parent.name
+    spec.compiler.fusestatic = True
+    model = spec.compile()
+    if model.nbody != 1 or model.ngeom != len(owners):
+        raise ValueError("Expected a fully fused static ISS model")
+    return model, origins, owners
+
+
+def presets(data, key=None, origins=None):
     return [
         View(
-            name if key else slug + "_" + name, data.body(slug).xpos + pos, np.array(fwd), up, slug
+            name if key else slug + "_" + name,
+            (data.body(slug).xpos if origins is None else origins[slug]) + pos,
+            np.array(fwd),
+            up,
+            slug,
         )
         for slug in ([key] if key else GROUPS)
         for name, pos, fwd, up in VIEWS[slug]
@@ -53,7 +80,9 @@ def overview(model, data, geoms, aspect):
     cam = free_camera(model, 42)
     cam.azimuth, cam.elevation = 68, -49
     a, b = map(math.radians, (cam.azimuth, cam.elevation))
-    forward = np.array([math.cos(a) * math.cos(b), math.sin(a) * math.cos(b), math.sin(b)])
+    forward = np.array(
+        [math.cos(a) * math.cos(b), math.sin(a) * math.cos(b), math.sin(b)]
+    )
     right = np.array([math.sin(a), -math.cos(a), 0])
     basis = np.column_stack((right, np.cross(right, forward), forward))
     points = []
@@ -66,7 +95,11 @@ def overview(model, data, geoms, aspect):
     xyz = np.concatenate(points)
     z = xyz[:, 2]
     center = (z.min() + z.max()) / 2
-    slopes = np.array([aspect, 1.0]) * math.tan(math.radians(model.vis.global_.fovy / 2)) * 0.89
+    slopes = (
+        np.array([aspect, 1.0])
+        * math.tan(math.radians(model.vis.global_.fovy / 2))
+        * 0.89
+    )
     # Near vertices need more room than far ones. Fit each pair of frustum planes.
     depth = (z - center)[:, None] * slopes
     lower = (xyz[:, :2] + depth).min(axis=0)
@@ -79,7 +112,7 @@ def overview(model, data, geoms, aspect):
 class Filament:
     """Retain the static station on the GPU across views."""
 
-    def __init__(self, model, data):
+    def __init__(self, model, data, geom_groups=None):
         from mujoco import mjrf
         from mujoco.rendering.filament import model_scene, renderer
 
@@ -87,10 +120,14 @@ class Filament:
         config.graphics_api = mjrf.GraphicsApi.GRAPHICS_API_OPENGL
         self.context = mjrf.Context(config)
         self.renderer = renderer.Renderer(self.context)
-        self.scene = model_scene.ModelScene(self.context, model, self.renderer.scene("station"))
+        self.scene = model_scene.ModelScene(
+            self.context, model, self.renderer.scene("station")
+        )
         self.scene.update(data)
         self.frame = None
-        self.view = renderer.View(scene="station", target="rgb", headlight=True, skybox=False)
+        self.view = renderer.View(
+            scene="station", target="rgb", headlight=True, skybox=False
+        )
         self.isolated = None
         self.groups = {}
         owners = {0: None}
@@ -99,8 +136,14 @@ class Filament:
             owners[bid] = name if name in GROUPS else owners[model.body_parentid[bid]]
         for gid, mid in enumerate(model.geom_matid):
             obj = self.scene.get_renderable(mj.mjtObj.mjOBJ_GEOM, gid)
-            owner = owners[model.geom_bodyid[gid]]
-            assert owner in GROUPS
+            owner = (
+                geom_groups[model.geom(gid).name]
+                if geom_groups is not None
+                else owners[model.geom_bodyid[gid]]
+            )
+            if owner is None and model.nbody == 2:
+                owner = model.body(1).name
+            assert owner is not None
             self.groups.setdefault(owner, {})[gid] = obj
             mat = obj.get_material()
             assert abs(mat.roughness - model.mat_roughness[mid]) < 1e-5
@@ -154,12 +197,17 @@ def render_views(m, d):
 
 
 def run(window, path, smoke, module=None):
-    model = mj.MjModel.from_xml_path(path)
+    model, origins, owners = load_fused(path, module)
+    print(
+        f"Viewer: {model.nbody} body (world), {model.ngeom} geoms, {model.nsite} sites",
+        flush=True,
+    )
     data = mj.MjData(model)
     mj.mj_forward(model, data)
-    views = presets(data, module)
+    views = presets(data, module, origins) if module is None or module in GROUPS else []
     scene = mj.MjvScene(model, maxgeom=2000)
-    engine = Filament(model, data)
+    engine = Filament(model, data, owners)
+    assert set(engine.groups) == set(origins)
     glfw.make_context_current(window)
     GL.glPixelStorei(GL.GL_UNPACK_ALIGNMENT, 1)
     opt = mj.MjvOption()
@@ -171,18 +219,22 @@ def run(window, path, smoke, module=None):
     def title():
         mode = module or (f"Solo {engine.isolated}" if engine.isolated else "Station")
         controls = "" if module else "I: solo/all   Tab: group   "
-        label = f"Overview ({views[index].group})" if wide else views[index].name
+        group = module or views[index].group
+        label = f"Overview ({group})" if wide else views[index].name
+        shortcuts = "Left/Right: views   " if views else ""
         glfw.set_window_title(
             window,
             f"ISS E PBR   |   {mode}   |   {label}   |   {controls}Home: overview   "
-            "Left/Right: views   LMB: orbit   RMB: pan   MMB/wheel: zoom",
+            f"{shortcuts}LMB: orbit   RMB: pan   MMB/wheel: zoom",
         )
 
     def fit():
         nonlocal camera, wide, fitted_aspect
         width, height = glfw.get_framebuffer_size(window)
         fitted_aspect = width / height if min(width, height) else 1.6
-        geoms = engine.groups[engine.isolated] if engine.isolated else range(model.ngeom)
+        geoms = (
+            engine.groups[engine.isolated] if engine.isolated else range(model.ngeom)
+        )
         camera = overview(model, data, geoms, fitted_aspect)
         wide = True
         title()
@@ -218,7 +270,7 @@ def run(window, path, smoke, module=None):
             target = groups[(groups.index(views[index].group) + step) % len(groups)]
             first = next(i for i, view in enumerate(views) if view.group == target)
             preset(first, keep_overview=wide and engine.isolated is not None)
-        elif code in (glfw.KEY_RIGHT, glfw.KEY_LEFT):
+        elif views and code in (glfw.KEY_RIGHT, glfw.KEY_LEFT):
             preset(index if wide else index + (1 if code == glfw.KEY_RIGHT else -1))
         elif glfw.KEY_1 <= code <= glfw.KEY_9 and code - glfw.KEY_1 < len(views):
             preset(code - glfw.KEY_1)
@@ -251,7 +303,11 @@ def run(window, path, smoke, module=None):
         height = glfw.get_window_size(win)[1]
         if not height:
             return
-        for button in (glfw.MOUSE_BUTTON_RIGHT, glfw.MOUSE_BUTTON_LEFT, glfw.MOUSE_BUTTON_MIDDLE):
+        for button in (
+            glfw.MOUSE_BUTTON_RIGHT,
+            glfw.MOUSE_BUTTON_LEFT,
+            glfw.MOUSE_BUTTON_MIDDLE,
+        ):
             if glfw.get_mouse_button(win, button):
                 shift = glfw.get_key(win, glfw.KEY_LEFT_SHIFT) or glfw.get_key(
                     win, glfw.KEY_RIGHT_SHIFT
@@ -272,7 +328,9 @@ def run(window, path, smoke, module=None):
             continue
         if fitted_aspect is not None and fitted_aspect != size[0] / size[1]:
             fit()
-        mj.mjv_updateScene(model, data, opt, None, camera, mj.mjtCatBit.mjCAT_ALL, scene)
+        mj.mjv_updateScene(
+            model, data, opt, None, camera, mj.mjtCatBit.mjCAT_ALL, scene
+        )
         gl_camera = mj.mjv_averageCamera(scene.camera[0], scene.camera[1])
         frame = engine.render(gl_camera, *size)
         GL.glViewport(0, 0, *size)
@@ -297,12 +355,17 @@ def run(window, path, smoke, module=None):
                 assert not np.allclose(target, camera.lookat)
                 target = camera.lookat.copy()
                 drag(glfw.MOUSE_BUTTON_RIGHT, True, 0.05, 0.02)
-                assert target[2] == camera.lookat[2] and not np.allclose(target, camera.lookat)
+                assert target[2] == camera.lookat[2] and not np.allclose(
+                    target, camera.lookat
+                )
                 zoomed = camera.distance
                 drag(glfw.MOUSE_BUTTON_MIDDLE, False, 0, -0.02)
                 assert camera.distance > zoomed
                 select(window, glfw.KEY_HOME, 0, glfw.PRESS, 0)
                 assert camera.distance == distance
+                if not views:
+                    print("Rack viewer OK", module)
+                    break
                 if not module:
                     select(window, glfw.KEY_I, 0, glfw.PRESS, 0)
                     assert engine.isolated == "destiny" and camera.distance < distance
@@ -344,15 +407,29 @@ def run(window, path, smoke, module=None):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument(
-        "--module", nargs="?", const="destiny", choices=list(GROUPS), help="open one module"
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument("--rack", help="open one rack or section from iss_e.json")
+    selection.add_argument(
+        "--module",
+        nargs="?",
+        const="destiny",
+        choices=list(GROUPS),
+        help="open one module",
     )
-    parser.add_argument("--smoke", action="store_true", help="check all presets in a hidden window")
+    parser.add_argument(
+        "--smoke", action="store_true", help="check all presets in a hidden window"
+    )
     parser.add_argument(
         "--pbr", action="store_true", help=argparse.SUPPRESS
     )  # Older local launchers.
     args = parser.parse_args()
     os.chdir(ROOT)
+    path = model_path(args.module)
+    if args.rack:
+        racks = json.loads(CATALOG.read_bytes())["racks"]
+        if args.rack not in racks:
+            parser.error("Available racks: " + ", ".join(sorted(racks)))
+        path = ROOT / racks[args.rack]["xml"]
     if args.smoke and not __debug__:
         parser.error("Run without -O to enable checks")
     if not glfw.init():
@@ -365,8 +442,12 @@ def main():
             raise RuntimeError("OpenGL window unavailable")
         glfw.make_context_current(window)
         glfw.swap_interval(1)
-        path = model_path(args.module)
-        run(window, path.relative_to(ROOT).as_posix(), args.smoke, args.module)
+        run(
+            window,
+            path.relative_to(ROOT).as_posix(),
+            args.smoke,
+            args.module or args.rack,
+        )
     finally:
         glfw.terminate()
 

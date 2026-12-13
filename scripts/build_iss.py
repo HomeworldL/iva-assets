@@ -1,6 +1,7 @@
 """Build and validate the complete ISS E PBR assembly from the original FBX."""
 
 import argparse
+import copy
 import hashlib
 import json
 import os
@@ -11,7 +12,10 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import numpy as np
+from catalog import CATALOG, HIERARCHY, SOURCE_ROOT, body_names, catalog
 from frames import measure_frames
+from handrails import identify
+from rail_meshes import label_path, rail_frame, split_rails
 from scipy.spatial.transform import Rotation
 from station import CACHE, GROUPS, ROOT, directory, model_path
 
@@ -44,7 +48,9 @@ def export_obj(key, part, transform, module):
     invalid = np.linalg.norm(nrm, axis=1) < 0.5
     if invalid.any():
         triangles = xyz.reshape(-1, 3, 3)
-        normal = np.cross(triangles[:, 1] - triangles[:, 0], triangles[:, 2] - triangles[:, 0])
+        normal = np.cross(
+            triangles[:, 1] - triangles[:, 0], triangles[:, 2] - triangles[:, 0]
+        )
         length = np.linalg.norm(normal, axis=1)
         normal[length > 0] /= length[length > 0, None]
         normal[length == 0] = (0, 0, 1)
@@ -55,7 +61,9 @@ def export_obj(key, part, transform, module):
         for tag, values in [("v", xyz), ("vt", a[:, 6:]), ("vn", nrm)]:
             unique, inv = np.unique(values, axis=0, return_inverse=True)
             indices.append(inv.reshape(-1) + 1)
-            np.savetxt(file, unique, fmt=tag + " " + " ".join(["%.10g"] * values.shape[1]))
+            np.savetxt(
+                file, unique, fmt=tag + " " + " ".join(["%.10g"] * values.shape[1])
+            )
         faces = np.stack(indices, axis=1).reshape(-1, 9)
         np.savetxt(file, faces, fmt="f %d/%d/%d %d/%d/%d %d/%d/%d")
     return path.relative_to(module).as_posix()
@@ -92,7 +100,8 @@ def make_materials(asset, scene, module, used):
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 if (
                     not dest.exists()
-                    or hashlib.sha256(dest.read_bytes()).hexdigest() != scene["images"][filename]
+                    or hashlib.sha256(dest.read_bytes()).hexdigest()
+                    != scene["images"][filename]
                 ):
                     shutil.copyfile(CACHE / "textures" / filename, dest)
                 add(
@@ -124,16 +133,55 @@ def pose(matrix):
     }
 
 
-def build_module(key, scene, arrays, origin, sites):
+def add_rail_bodies(root, key, index):
+    """Retain the original owners in the audit copy, including Cupola supports."""
+    audit = copy.deepcopy(root)
+    original = {b.get("name"): b for b in audit.iter("body")}
+    bodies = {b.get("name"): b for b in root.iter("body")}
+    for name, rail in sorted(index["handrails"].items()):
+        if rail["module"] != key:
+            continue
+        attrs = {
+            "name": rail["site"],
+            "type": "sphere",
+            "size": "0.005",
+            "rgba": "0 0 0 0",
+        }
+        parent = bodies[rail["parent"]]
+        bar = parent.find(f"geom[@name='{rail['geom']}']")
+        transform = {k: bar.get(k) for k in ("pos", "quat")}
+        add(original[rail["parent"]], "site", **attrs, **transform)
+        body = add(parent, "body", name=name, **transform)
+        for label in rail["geoms"]:
+            owner = bodies[index["geoms"][label]["node"]]
+            geom = owner.find(f"geom[@name='{label}']")
+            owner.remove(geom)
+            # All parts of an assembly were exported in the same bar frame.
+            del geom.attrib["pos"], geom.attrib["quat"]
+            body.append(geom)
+        add(body, "site", **attrs)
+    return audit
+
+
+def build_module(key, scene, arrays, origin, sites, names, index, rack_visuals):
     group = scene["groups"][key]
     module = directory(key)
     (module / "assets/meshes").mkdir(exist_ok=True, parents=True)
     top, asset, world = model(key)
-    used = {m for rec in group["objects"].values() for m in rec.get("parts", {}).values()}
+    used = {
+        m for rec in group["objects"].values() for m in rec.get("parts", {}).values()
+    }
     make_materials(asset, scene, module, used)
     records = dict(group["objects"])
     for obj in group["objects"].values():
         records.update(obj.get("bones", {}))
+
+    rack_geoms = {
+        geom
+        for rack in index["racks"].values()
+        if rack["module"] == key
+        for geom in rack["geoms"]
+    }
 
     def visit(name, parent, parent_frame):
         rec = records[name]
@@ -143,22 +191,36 @@ def build_module(key, scene, arrays, origin, sites):
         else:
             frame = rigid(rec["world"])
         # Keep FBX keys intact for traversal, mesh references and all descendants.
-        body_name = key if parent is world else name
-        body = add(parent, "body", name=body_name, **pose(np.linalg.inv(parent_frame) @ frame))
-        for part, mat in rec.get("parts", {}).items():
-            file = export_obj(part, arrays[part], frame, module)
+        body_name = names[name]
+        body = add(
+            parent, "body", name=body_name, **pose(np.linalg.inv(parent_frame) @ frame)
+        )
+        for label in index["nodes"][body_name]["geoms"]:
+            item = index["geoms"][label]
+            part = item["mesh"]
+            mat = rec["parts"][item.get("source_mesh", part)]
+            rail = index["handrails"].get(item["body"])
+            mesh_frame = rail_frame(rail) if rail else frame
+            file = export_obj(part, arrays[part], mesh_frame, module)
             add(asset, "mesh", name=part, file=file, inertia="shell")
-            add(
+            geom = add(
                 body,
                 "geom",
                 type="mesh",
-                name=part,
+                name=label,
                 mesh=part,
                 material=mat,
                 contype="0",
                 conaffinity="0",
                 mass="0",
             )
+            if rail:
+                geom.attrib.update(pose(np.linalg.inv(frame) @ mesh_frame))
+            if geom.get("name") in rack_geoms:
+                # Standalone previews retain module-local poses for comparison.
+                visual = copy.deepcopy(geom)
+                visual.attrib.update(pose(np.linalg.inv(local_to_station) @ mesh_frame))
+                rack_visuals[visual.get("name")] = visual
         for child, node in scene["nodes"].items():
             if node["parent"] == name:
                 visit(child, body, frame)
@@ -179,17 +241,20 @@ def build_module(key, scene, arrays, origin, sites):
             **pose(np.linalg.inv(local_to_station) @ frame),
         )
     assert len(list(world.iter("body"))) == len(records)
+    audit = add_rail_bodies(root, key, index)
     save(top, model_path(key))
+    return audit
 
 
-def assemble(scene, origins):
+def assemble(scene, origins, subtrees):
     # Merge the material and texture definitions once for the entire station.
     top, asset, world = model("iss_e")
-    station = add(world, "body", name="ISS_Assembled_Interior")
+    station = add(world, "body", name="iss_e")
+    hierarchy = ET.Element("body", name="iss_e")
     definitions = {}
     slugs = {name: slug for slug, name in GROUPS.items()}
     for group, record in scene["nodes"].items():
-        if record["parent"] != station.get("name"):
+        if record["parent"] != SOURCE_ROOT:
             continue
         key = slugs[group]
         child = ET.parse(model_path(key))
@@ -210,7 +275,47 @@ def assemble(scene, origins):
         root = child.find("worldbody/body")
         root.set("pos", fmt(origins[key]))
         station.append(root)
+        subtree = subtrees[key]
+        subtree.set("pos", fmt(origins[key]))
+        hierarchy.append(subtree)
     save(top, model_path())
+    world.clear()
+    world.append(hierarchy)
+    relocate(asset, HIERARCHY.parent)
+    save(top, HIERARCHY)
+
+
+def relocate(asset, folder):
+    for entry in asset:
+        if "file" in entry.attrib:
+            path = ROOT / entry.get("file")
+            entry.set("file", Path(os.path.relpath(path, folder)).as_posix())
+
+
+def export_racks(index, rack_visuals):
+    # Generate standalone views using the same meshes, in the owning module frame.
+    station = ET.parse(model_path())
+    for label, rack in index["racks"].items():
+        path = ROOT / rack["xml"]
+        path.parent.mkdir(exist_ok=True, parents=True)
+        top, asset, world = model(label)
+        body = add(world, "body", name=label)
+        selected = [rack_visuals[g] for g in rack["geoms"]]
+        meshes = {g.get("mesh") for g in selected}
+        materials = {g.get("material") for g in selected}
+        textures = {
+            layer.get("texture")
+            for mat in station.findall("asset/material")
+            if mat.get("name") in materials
+            for layer in mat
+        }
+        keep = {"mesh": meshes, "texture": textures, "material": materials}
+        for entry in station.find("asset"):
+            if entry.get("name") in keep[entry.tag]:
+                asset.append(copy.deepcopy(entry))
+        relocate(asset, path.parent)
+        body.extend(copy.deepcopy(selected))
+        save(top, path)
 
 
 def blender_executable(explicit):
@@ -224,17 +329,24 @@ def blender_executable(explicit):
     if found:
         return found
     if sys.platform == "win32":
-        for base in (os.environ.get("ProgramFiles"), Path(ROOT.anchor) / "Program Files"):
+        for base in (
+            os.environ.get("ProgramFiles"),
+            Path(ROOT.anchor) / "Program Files",
+        ):
             if base:
                 candidate = Path(base) / "Blender Foundation/Blender 4.5/blender.exe"
                 if candidate.is_file():
                     return str(candidate)
-    raise FileNotFoundError("Install Blender 4.5 or pass --blender PATH to its executable")
+    raise FileNotFoundError(
+        "Install Blender 4.5 or pass --blender PATH to its executable"
+    )
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--blender", help="Blender executable (also BLENDER_EXE or PATH)")
+    parser.add_argument(
+        "--blender", help="Blender executable (also BLENDER_EXE or PATH)"
+    )
     parser.add_argument(
         "--render", action="store_true", help="also check 15 Filament views on a GPU"
     )
@@ -260,15 +372,36 @@ def main():
     scene = json.loads((CACHE / "source.json").read_bytes())
     with np.load(CACHE / "reference.npz") as arrays:
         origins, sites = measure_frames(scene, arrays)
-        for key in GROUPS:
-            build_module(key, scene, arrays, origins[key], sites[key])
-    assemble(scene, origins)
+        names = body_names(scene)
+        index = catalog(scene, origins)
+        identify(index, arrays)
+        arrays = dict(arrays)
+        labels = split_rails(arrays, index)
+        rack_visuals = {}
+        subtrees = {
+            key: build_module(
+                key, scene, arrays, origins[key], sites[key], names, index, rack_visuals
+            )
+            for key in GROUPS
+        }
+    del arrays  # Release the FBX corner arrays before compiling the models.
+    assemble(scene, origins, subtrees)
+    export_racks(index, rack_visuals)
+    for key, local in labels.items():
+        label_path(key).write_text(
+            json.dumps(local, indent=2, allow_nan=False) + "\n", encoding="utf-8"
+        )
+    CATALOG.write_text(
+        json.dumps(index, indent=2, allow_nan=False) + "\n", encoding="utf-8"
+    )
     print("3/3  Validating source, geometry, hierarchy and materials", flush=True)
     cmd = [sys.executable, "scripts/check_iss.py"]
     if args.render:
         cmd.append("--render")
     subprocess.run(cmd, cwd=ROOT, check=True)
-    print(f"Verified {len(GROUPS) + 1} PBR models. Assembly: {model_path()}")
+    print(
+        f"Verified {len(GROUPS) + 1} runtime models, hierarchy and {len(index['racks'])} rack views. Assembly: {model_path()}"
+    )
 
 
 if __name__ == "__main__":
