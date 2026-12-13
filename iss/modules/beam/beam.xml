@@ -1,0 +1,56 @@
+<mujoco model="beam">
+  <compiler inertiafromgeom="false" fusestatic="false" />
+  <option gravity="0 0 0" />
+  <default>
+    <default class="iva_visual">
+      <geom contype="0" conaffinity="0" />
+    </default>
+    <default class="iva_collision">
+      <geom contype="0" conaffinity="1" group="3" rgba="0 0 0 0" />
+    </default>
+    <default class="iva_marker">
+      <site type="sphere" size="0.005" rgba="0 0 0 0" />
+    </default>
+  </default>
+  <asset>
+    <texture type="2d" name="BEAM_Int_Diffuse" file="textures/BEAM_Int_Diffuse.png" nchannel="4" />
+    <texture type="2d" name="BEAM_Int_Normal" file="textures/BEAM_Int_Normal.png" nchannel="3" />
+    <texture type="2d" name="BEAM_Int_Metallic" file="textures/BEAM_Int_Metallic.png" nchannel="1" />
+    <material name="BEAM_Internal.001" metallic="1" roughness="0.5">
+      <layer role="rgb" texture="BEAM_Int_Diffuse" />
+      <layer role="normal" texture="BEAM_Int_Normal" />
+      <layer role="metallic" texture="BEAM_Int_Metallic" />
+    </material>
+    <mesh name="BEAM_Interior__0" file="meshes/BEAM_Interior__0.obj" inertia="shell" />
+  </asset>
+  <worldbody>
+    <body name="beam" pos="0 0 0" quat="1 0 0 0">
+      <body name="beam_interior" pos="-0.1859723550933 -0.0006198823452017 -7.723569869992e-05" quat="1 0 0 0">
+        <geom class="iva_visual" type="mesh" name="beam_interior_visual" mesh="BEAM_Interior__0" material="BEAM_Internal.001" />
+      </body>
+      <site class="iva_marker" name="beam_port_tranquility_candidate" pos="0 0 0" quat="-8.06440480437e-08 0.7071067450656 8.064403980467e-08 0.7071068173075" />
+      <geom class="iva_collision" name="beam_entry_00" type="box" size="0.175 0.4142135623731 0.315" pos="-0.31 0.825 0" quat="0.5 0.5 0.5 0.5" />
+      <geom class="iva_collision" name="beam_entry_01" type="box" size="0.175 0.4142135623731 0.315" pos="-0.31 0.5833630944789 0.5833630944789" quat="0.2705980500731 0.6532814824382 0.2705980500731 0.6532814824382" />
+      <geom class="iva_collision" name="beam_entry_02" type="box" size="0.175 0.4142135623731 0.315" pos="-0.31 5.051668046483e-17 0.825" quat="2.164890140589e-17 0.7071067811865 2.164890140589e-17 0.7071067811865" />
+      <geom class="iva_collision" name="beam_entry_03" type="box" size="0.175 0.4142135623731 0.315" pos="-0.31 -0.5833630944789 0.5833630944789" quat="-0.2705980500731 0.6532814824382 -0.2705980500731 0.6532814824382" />
+      <geom class="iva_collision" name="beam_entry_04" type="box" size="0.175 0.4142135623731 0.315" pos="-0.31 -0.825 1.010333609297e-16" quat="-0.5 0.5 -0.5 0.5" />
+      <geom class="iva_collision" name="beam_entry_05" type="box" size="0.175 0.4142135623731 0.315" pos="-0.31 -0.5833630944789 -0.5833630944789" quat="0.6532814824382 -0.2705980500731 0.6532814824382 -0.2705980500731" />
+      <geom class="iva_collision" name="beam_entry_06" type="box" size="0.175 0.4142135623731 0.315" pos="-0.31 -1.515500413945e-16 -0.825" quat="0.7071067811865 -6.494670421766e-17 0.7071067811865 -6.494670421766e-17" />
+      <geom class="iva_collision" name="beam_entry_07" type="box" size="0.175 0.4142135623731 0.315" pos="-0.31 0.5833630944789 -0.5833630944789" quat="0.6532814824382 0.2705980500731 0.6532814824382 0.2705980500731" />
+      <geom class="iva_collision" name="beam_liner_00" type="box" size="0.045 0.2277568135665 1.52" pos="-2.135 0.805 0" quat="0.5 0.5 0.5 0.5" />
+      <geom class="iva_collision" name="beam_liner_01" type="box" size="0.045 0.2277568135665 1.52" pos="-2.135 0.6971504500465 0.4025" quat="0.3535533905933 0.6123724356958 0.3535533905933 0.6123724356958" />
+      <geom class="iva_collision" name="beam_liner_02" type="box" size="0.045 0.2277568135665 1.52" pos="-2.135 0.4025 0.6971504500465" quat="0.1830127018922 0.6830127018922 0.1830127018922 0.6830127018922" />
+      <geom class="iva_collision" name="beam_liner_03" type="box" size="0.045 0.2277568135665 1.52" pos="-2.135 4.929203366568e-17 0.805" quat="2.164890140589e-17 0.7071067811865 2.164890140589e-17 0.7071067811865" />
+      <geom class="iva_collision" name="beam_liner_04" type="box" size="0.045 0.2277568135665 1.52" pos="-2.135 -0.4025 0.6971504500465" quat="-0.1830127018922 0.6830127018922 -0.1830127018922 0.6830127018922" />
+      <geom class="iva_collision" name="beam_liner_05" type="box" size="0.045 0.2277568135665 1.52" pos="-2.135 -0.6971504500465 0.4025" quat="-0.3535533905933 0.6123724356958 -0.3535533905933 0.6123724356958" />
+      <geom class="iva_collision" name="beam_liner_06" type="box" size="0.045 0.2277568135665 1.52" pos="-2.135 -0.805 9.858406733136e-17" quat="-0.5 0.5 -0.5 0.5" />
+      <geom class="iva_collision" name="beam_liner_07" type="box" size="0.045 0.2277568135665 1.52" pos="-2.135 -0.6971504500465 -0.4025" quat="0.6123724356958 -0.3535533905933 0.6123724356958 -0.3535533905933" />
+      <geom class="iva_collision" name="beam_liner_08" type="box" size="0.045 0.2277568135665 1.52" pos="-2.135 -0.4025 -0.6971504500465" quat="0.6830127018922 -0.1830127018922 0.6830127018922 -0.1830127018922" />
+      <geom class="iva_collision" name="beam_liner_09" type="box" size="0.045 0.2277568135665 1.52" pos="-2.135 -1.47876100997e-16 -0.805" quat="0.7071067811865 -6.494670421766e-17 0.7071067811865 -6.494670421766e-17" />
+      <geom class="iva_collision" name="beam_liner_10" type="box" size="0.045 0.2277568135665 1.52" pos="-2.135 0.4025 -0.6971504500465" quat="0.6830127018922 0.1830127018922 0.6830127018922 0.1830127018922" />
+      <geom class="iva_collision" name="beam_liner_11" type="box" size="0.045 0.2277568135665 1.52" pos="-2.135 0.6971504500465 -0.4025" quat="0.6123724356958 0.3535533905933 0.6123724356958 0.3535533905933" />
+      <geom class="iva_collision" name="beam_stowage" type="box" size="0.935 0.125 0.27" pos="-1.555 0.635 0" />
+      <geom class="iva_collision" name="beam_end" type="box" size="0.06 0.86 0.86" pos="-3.71 0 0" />
+    </body>
+  </worldbody>
+</mujoco>

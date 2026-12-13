@@ -1,0 +1,59 @@
+<mujoco model="bishop">
+  <compiler inertiafromgeom="false" fusestatic="false" />
+  <option gravity="0 0 0" />
+  <default>
+    <default class="iva_visual">
+      <geom contype="0" conaffinity="0" />
+    </default>
+    <default class="iva_collision">
+      <geom contype="0" conaffinity="1" group="3" rgba="0 0 0 0" />
+    </default>
+    <default class="iva_marker">
+      <site type="sphere" size="0.005" rgba="0 0 0 0" />
+    </default>
+  </default>
+  <asset>
+    <texture type="2d" name="Bishop_Diffuse" file="textures/Bishop_Diffuse.png" nchannel="4" />
+    <texture type="2d" name="Bishop_Normal" file="textures/Bishop_Normal.png" nchannel="3" />
+    <texture type="2d" name="Bishop_Metallic" file="textures/Bishop_Metallic.png" nchannel="1" />
+    <material name="BishopMaterial" metallic="1" roughness="0.5">
+      <layer role="rgb" texture="Bishop_Diffuse" />
+      <layer role="normal" texture="Bishop_Normal" />
+      <layer role="metallic" texture="Bishop_Metallic" />
+    </material>
+    <mesh name="Bishop_Airlock__0" file="meshes/Bishop_Airlock__0.obj" inertia="shell" />
+    <mesh name="Bishop_Airlock_Hoses__0" file="meshes/Bishop_Airlock_Hoses__0.obj" inertia="shell" />
+  </asset>
+  <worldbody>
+    <body name="bishop" pos="0 0 0" quat="1 0 0 0">
+      <body name="bishop_airlock" pos="-0.001900970018827 0.9343871061619 -0.002578249802956" quat="1 0 0 0">
+        <geom class="iva_visual" type="mesh" name="bishop_airlock_visual" mesh="Bishop_Airlock__0" material="BishopMaterial" />
+      </body>
+      <body name="bishop_airlock_hoses" pos="-0.001900038882517 0.9343871061619 -0.002578593274722" quat="1 0 0 0">
+        <geom class="iva_visual" type="mesh" name="bishop_airlock_hoses_visual" mesh="Bishop_Airlock_Hoses__0" material="BishopMaterial" />
+      </body>
+      <site class="iva_marker" name="bishop_port_tranquility_candidate" pos="0 0 0" quat="0.4999999416385 0.5000000583615 -0.499999879502 0.500000120498" />
+      <geom class="iva_collision" name="bishop_entry_00" type="box" size="0.175 0.4183556979968 0.165" pos="0 0.16 0.835" quat="-0.5 0.5 0.5 0.5" />
+      <geom class="iva_collision" name="bishop_entry_01" type="box" size="0.175 0.4183556979968 0.165" pos="0.5904341622908 0.16 0.5904341622908" quat="-0.6532814824382 0.6532814824382 0.2705980500731 0.2705980500731" />
+      <geom class="iva_collision" name="bishop_entry_02" type="box" size="0.175 0.4183556979968 0.165" pos="0.835 0.16 5.11290038644e-17" quat="-0.7071067811865 0.7071067811865 2.164890140589e-17 2.164890140589e-17" />
+      <geom class="iva_collision" name="bishop_entry_03" type="box" size="0.175 0.4183556979968 0.165" pos="0.5904341622908 0.16 -0.5904341622908" quat="-0.6532814824382 0.6532814824382 -0.2705980500731 -0.2705980500731" />
+      <geom class="iva_collision" name="bishop_entry_04" type="box" size="0.175 0.4183556979968 0.165" pos="1.022580077288e-16 0.16 -0.835" quat="-0.5 0.5 -0.5 -0.5" />
+      <geom class="iva_collision" name="bishop_entry_05" type="box" size="0.175 0.4183556979968 0.165" pos="-0.5904341622908 0.16 -0.5904341622908" quat="0.2705980500731 -0.2705980500731 0.6532814824382 0.6532814824382" />
+      <geom class="iva_collision" name="bishop_entry_06" type="box" size="0.175 0.4183556979968 0.165" pos="-0.835 0.16 -1.533870115932e-16" quat="6.494670421766e-17 -6.494670421766e-17 0.7071067811865 0.7071067811865" />
+      <geom class="iva_collision" name="bishop_entry_07" type="box" size="0.175 0.4183556979968 0.165" pos="-0.5904341622908 0.16 0.5904341622908" quat="-0.2705980500731 0.2705980500731 0.6532814824382 0.6532814824382" />
+      <geom class="iva_collision" name="bishop_liner_00" type="box" size="0.045 0.2250773216421 0.6" pos="0 0.915 0.795" quat="-0.5 0.5 0.5 0.5" />
+      <geom class="iva_collision" name="bishop_liner_01" type="box" size="0.045 0.2250773216421 0.6" pos="0.3975 0.915 0.6884901960086" quat="-0.6123724356958 0.6123724356958 0.3535533905933 0.3535533905933" />
+      <geom class="iva_collision" name="bishop_liner_02" type="box" size="0.045 0.2250773216421 0.6" pos="0.6884901960086 0.915 0.3975" quat="-0.6830127018922 0.6830127018922 0.1830127018922 0.1830127018922" />
+      <geom class="iva_collision" name="bishop_liner_03" type="box" size="0.045 0.2250773216421 0.6" pos="0.795 0.915 4.867971026611e-17" quat="-0.7071067811865 0.7071067811865 2.164890140589e-17 2.164890140589e-17" />
+      <geom class="iva_collision" name="bishop_liner_04" type="box" size="0.045 0.2250773216421 0.6" pos="0.6884901960086 0.915 -0.3975" quat="-0.6830127018922 0.6830127018922 -0.1830127018922 -0.1830127018922" />
+      <geom class="iva_collision" name="bishop_liner_05" type="box" size="0.045 0.2250773216421 0.6" pos="0.3975 0.915 -0.6884901960086" quat="-0.6123724356958 0.6123724356958 -0.3535533905933 -0.3535533905933" />
+      <geom class="iva_collision" name="bishop_liner_06" type="box" size="0.045 0.2250773216421 0.6" pos="9.735942053221e-17 0.915 -0.795" quat="-0.5 0.5 -0.5 -0.5" />
+      <geom class="iva_collision" name="bishop_liner_07" type="box" size="0.045 0.2250773216421 0.6" pos="-0.3975 0.915 -0.6884901960086" quat="0.3535533905933 -0.3535533905933 0.6123724356958 0.6123724356958" />
+      <geom class="iva_collision" name="bishop_liner_08" type="box" size="0.045 0.2250773216421 0.6" pos="-0.6884901960086 0.915 -0.3975" quat="0.1830127018922 -0.1830127018922 0.6830127018922 0.6830127018922" />
+      <geom class="iva_collision" name="bishop_liner_09" type="box" size="0.045 0.2250773216421 0.6" pos="-0.795 0.915 -1.460391307983e-16" quat="6.494670421766e-17 -6.494670421766e-17 0.7071067811865 0.7071067811865" />
+      <geom class="iva_collision" name="bishop_liner_10" type="box" size="0.045 0.2250773216421 0.6" pos="-0.6884901960086 0.915 0.3975" quat="-0.1830127018922 0.1830127018922 0.6830127018922 0.6830127018922" />
+      <geom class="iva_collision" name="bishop_liner_11" type="box" size="0.045 0.2250773216421 0.6" pos="-0.3975 0.915 0.6884901960086" quat="-0.3535533905933 0.3535533905933 0.6123724356958 0.6123724356958" />
+      <geom class="iva_collision" name="bishop_end" type="box" size="0.85 0.05 0.85" pos="0 1.56 0" />
+    </body>
+  </worldbody>
+</mujoco>

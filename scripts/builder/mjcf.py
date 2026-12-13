@@ -113,7 +113,10 @@ def fmt(v):
 
 def save(root, path):
     ET.indent(root, space="  ")
-    path.write_text(ET.tostring(root, encoding="unicode") + "\n", encoding="utf-8")
+    # Preserve the reference Windows build on all platforms.
+    path.write_text(
+        ET.tostring(root, encoding="unicode") + "\n", encoding="utf-8", newline="\r\n"
+    )
 
 
 def model(name):

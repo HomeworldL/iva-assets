@@ -1,0 +1,257 @@
+<mujoco model="cupola">
+  <compiler inertiafromgeom="false" fusestatic="false" />
+  <option gravity="0 0 0" />
+  <default>
+    <default class="iva_visual">
+      <geom contype="0" conaffinity="0" />
+    </default>
+    <default class="iva_collision">
+      <geom contype="0" conaffinity="1" group="3" rgba="0 0 0 0" />
+    </default>
+    <default class="iva_marker">
+      <site type="sphere" size="0.005" rgba="0 0 0 0" />
+    </default>
+  </default>
+  <asset>
+    <texture type="2d" name="Generic_HubAndMetals_Diffuse" file="textures/Generic_HubAndMetals_Diffuse.png" nchannel="3" />
+    <texture type="2d" name="Generic_HubAndMetals_Normal" file="textures/Generic_HubAndMetals_Normal.png" nchannel="3" />
+    <texture type="2d" name="Generic_HubAndMetals_Metallic" file="textures/Generic_HubAndMetals_Metallic.png" nchannel="1" />
+    <material name="Generic_HubAndMetals" metallic="1" roughness="0.5">
+      <layer role="rgb" texture="Generic_HubAndMetals_Diffuse" />
+      <layer role="normal" texture="Generic_HubAndMetals_Normal" />
+      <layer role="metallic" texture="Generic_HubAndMetals_Metallic" />
+    </material>
+    <material name="Generic_Misc_Details" metallic="0" roughness="0.5" rgba="0.8000000119209 0.8000000119209 0.8000000119209 1" />
+    <material name="Cupola_Glass" metallic="0" roughness="0.05" rgba="0.8000000119209 0.8000000119209 0.8000000119209 0.2000000029802" />
+    <texture type="2d" name="Cupola_Int_Diffuse" file="textures/Cupola_Int_Diffuse.png" nchannel="4" />
+    <texture type="2d" name="Cupola_Int_Normal" file="textures/Cupola_Int_Normal.png" nchannel="3" />
+    <texture type="2d" name="Cupola_Int_Metallic" file="textures/Cupola_Int_Metallic.png" nchannel="1" />
+    <material name="Cupola_Diffuse" metallic="1" roughness="0.5">
+      <layer role="rgb" texture="Cupola_Int_Diffuse" />
+      <layer role="normal" texture="Cupola_Int_Normal" />
+      <layer role="metallic" texture="Cupola_Int_Metallic" />
+    </material>
+    <mesh name="cupola_cabin_remainder" file="meshes/cupola_cabin_remainder.obj" inertia="shell" />
+    <mesh name="cupola_handrail_001_mounts" file="meshes/cupola_handrail_001_mounts.obj" inertia="shell" />
+    <mesh name="cupola_handrail_002_mounts" file="meshes/cupola_handrail_002_mounts.obj" inertia="shell" />
+    <mesh name="cupola_handrail_003_mounts" file="meshes/cupola_handrail_003_mounts.obj" inertia="shell" />
+    <mesh name="cupola_handrail_004_mounts" file="meshes/cupola_handrail_004_mounts.obj" inertia="shell" />
+    <mesh name="cupola_handrail_005_mounts" file="meshes/cupola_handrail_005_mounts.obj" inertia="shell" />
+    <mesh name="cupola_handrail_006_mounts" file="meshes/cupola_handrail_006_mounts.obj" inertia="shell" />
+    <mesh name="cupola_handrail_007_mounts" file="meshes/cupola_handrail_007_mounts.obj" inertia="shell" />
+    <mesh name="cupola_handrail_008_mounts" file="meshes/cupola_handrail_008_mounts.obj" inertia="shell" />
+    <mesh name="cupola_handrail_009_mounts" file="meshes/cupola_handrail_009_mounts.obj" inertia="shell" />
+    <mesh name="cupola_handrail_010_mounts" file="meshes/cupola_handrail_010_mounts.obj" inertia="shell" />
+    <mesh name="cupola_handrail_001" file="meshes/cupola_handrail_001.obj" inertia="shell" />
+    <mesh name="cupola_handrail_002" file="meshes/cupola_handrail_002.obj" inertia="shell" />
+    <mesh name="cupola_handrail_003" file="meshes/cupola_handrail_003.obj" inertia="shell" />
+    <mesh name="cupola_handrail_004" file="meshes/cupola_handrail_004.obj" inertia="shell" />
+    <mesh name="cupola_handrail_005" file="meshes/cupola_handrail_005.obj" inertia="shell" />
+    <mesh name="cupola_handrail_006" file="meshes/cupola_handrail_006.obj" inertia="shell" />
+    <mesh name="cupola_handrail_007" file="meshes/cupola_handrail_007.obj" inertia="shell" />
+    <mesh name="cupola_handrail_008" file="meshes/cupola_handrail_008.obj" inertia="shell" />
+    <mesh name="cupola_handrail_009" file="meshes/cupola_handrail_009.obj" inertia="shell" />
+    <mesh name="cupola_handrail_010" file="meshes/cupola_handrail_010.obj" inertia="shell" />
+    <mesh name="Cupola_Int_MSS_AV__0" file="meshes/Cupola_Int_MSS_AV__0.obj" inertia="shell" />
+    <mesh name="Cupola_WC_01__0" file="meshes/Cupola_WC_01__0.obj" inertia="shell" />
+    <mesh name="Cupola_WC_02__0" file="meshes/Cupola_WC_02__0.obj" inertia="shell" />
+    <mesh name="Cupola_WC_03__0" file="meshes/Cupola_WC_03__0.obj" inertia="shell" />
+    <mesh name="Cupola_WC_04__0" file="meshes/Cupola_WC_04__0.obj" inertia="shell" />
+    <mesh name="Cupola_WC_05__0" file="meshes/Cupola_WC_05__0.obj" inertia="shell" />
+    <mesh name="Cupola_WC_06__0" file="meshes/Cupola_WC_06__0.obj" inertia="shell" />
+    <mesh name="Cupola_WC_07__0" file="meshes/Cupola_WC_07__0.obj" inertia="shell" />
+    <mesh name="Cupola_Int_Glass__0" file="meshes/Cupola_Int_Glass__0.obj" inertia="shell" />
+  </asset>
+  <worldbody>
+    <body name="cupola" pos="0 0 0" quat="1 0 0 0">
+      <body name="cupola_armature_cupola" pos="8.816897350488e-08 -7.645379067611e-07 -3.017542781869e-06" quat="1 -3.178651282578e-08 1.133337108153e-14 1.776351376297e-15">
+        <body name="cupola_bone_root" pos="0 1.7763568394e-15 0" quat="0.7071067235854 0.7071068387877 7.486784533668e-23 7.486784033235e-23">
+          <body name="cupola_bone_position_000" pos="1.175219441382e-14 -0.6970000089133 1.13900000821" quat="0.7071067235854 0.7071068387877 5.338508528761e-08 5.338507658992e-08">
+            <body name="cupola_bone_rotation_000" pos="9.0949470262e-14 0 -4.440892098501e-16" quat="7.586153466509e-08 7.586153898629e-08 0.7071068078791 -0.707106754494">
+              <body name="cupola_bone_rotation_000_end" pos="2.700062393771e-14 0.09999999999999 3.377662594062e-08" quat="1 -1.484429946169e-15 -4.371139976615e-08 -3.356338381093e-15" />
+            </body>
+          </body>
+          <body name="cupola_bone_position_001" pos="-0.9864029896129 -0.6970000654918 0.5695000387277" quat="0.6123732821821 0.612373914356 -0.3535518128903 0.3535509410083">
+            <body name="cupola_bone_rotation_001" pos="4.768395278631e-08 -8.259034434133e-08 -1.907349225228e-07" quat="1.807850176884e-06 -2.970358552527e-06 0.7071067925657 -0.7071067697989">
+              <body name="cupola_bone_rotation_001_end" pos="-4.31494129316e-09 0.1 2.396093812251e-08" quat="1 2.228833067585e-10 -1.29047854753e-08 -2.97343443668e-14" />
+            </body>
+          </body>
+          <body name="cupola_bone_position_002" pos="-0.9864028942455 -0.6970001786488 -0.5694999002371" quat="-0.3535507622615 -0.3535518536262 0.6123740152462 -0.6123732609716">
+            <body name="cupola_bone_rotation_002" pos="-7.442935157087e-13 7.727152251391e-14 -3.814697264737e-07" quat="-3.066436459543e-06 1.803779304536e-06 0.7071068044154 -0.7071067579488">
+              <body name="cupola_bone_rotation_002_end" pos="1.70366920571e-08 0.1 -1.360422885455e-08" quat="1 3.904167483884e-11 -3.19460246726e-17 -2.709213668061e-14" />
+            </body>
+          </body>
+          <body name="cupola_bone_position_003" pos="1.907348831265e-07 -0.6970000444924 -1.13899986972" quat="7.277346380248e-07 -7.277347565878e-07 0.7071068387873 -0.707106723585">
+            <body name="cupola_bone_rotation_003" pos="-9.670950682389e-13 9.947598300641e-14 -3.814697269178e-07" quat="-7.277347247806e-07 -7.277348306095e-07 0.7071068078787 -0.7071067544936">
+              <body name="cupola_bone_rotation_003_end" pos="-2.500404139076e-14 0.1 -1.867704391145e-08" quat="1 -5.176087888672e-17 1.13691205928e-13 1.136868317341e-13" />
+            </body>
+          </body>
+          <body name="cupola_bone_position_004" pos="0.9864030826222 -0.6970001786488 -0.5694999002371" quat="-0.3535520191978 -0.35355065323 -0.6123732611582 0.6123739824162">
+            <body name="cupola_bone_rotation_004" pos="-4.768466865812e-08 8.259032213687e-08 -1.907347519925e-07" quat="-0.7071067224313 0.7071068399327 1.609465718315e-06 -3.18699346949e-06">
+              <body name="cupola_bone_rotation_004_end" pos="1.340310440412e-08 0.1 2.983737701356e-08" quat="1 1.666581338664e-10 -1.290478484773e-08 -4.224178647799e-15" />
+            </body>
+          </body>
+          <body name="cupola_bone_position_005" pos="0.9864027965199 -0.6970000654918 0.5695000387278" quat="0.6123736158594 0.6123736459656 0.3535513715994 -0.3535512692188">
+            <body name="cupola_bone_rotation_005" pos="-6.607223674848e-07 3.81474193123e-07 -1.589839371263e-13" quat="-0.7071067217703 0.7071068405943 -2.386470325398e-06 2.504062411636e-06">
+              <body name="cupola_bone_rotation_005_end" pos="6.641496241855e-09 0.1 1.538903093845e-08" quat="1 1.307606666013e-10 -2.580956893265e-08 4.548493265769e-14" />
+            </body>
+          </body>
+          <body name="cupola_bone_position_006" pos="0.276310299648 -1.398480164773 0.602290483174" quat="0.683012050523 0.683012111147 0.1830151948121 -0.1830148445748">
+            <body name="cupola_bone_rotation_006" pos="-3.608264274035e-07 6.726434120807e-07 -3.81469952071e-07" quat="-0.7071066827508 0.7071068796139 2.616141358932e-06 -2.258964422638e-06">
+              <body name="cupola_bone_rotation_006_end" pos="-1.613030864434e-08 0.1 1.185413900373e-08" quat="1 1.401974001713e-10 1.225753418818e-16 1.770420699268e-13" />
+            </body>
+          </body>
+        </body>
+      </body>
+      <body name="cupola_cabin" pos="8.816897350488e-08 -1.598454701934e-09 -2.826807918632e-06" quat="1 0 0 0">
+        <geom class="iva_visual" type="mesh" name="cupola_cabin_visual" mesh="cupola_cabin_remainder" material="Cupola_Diffuse" />
+        <body name="cupola_metal" pos="-1.818989404181e-13 1.525878905895e-06 3.814697264737e-07" quat="1 0 0 3.552713678801e-15">
+          <body name="cupola_handrail_001" pos="0.659912985128 -0.3810012997051 -0.6367100634399" quat="0.6123701529969 0.6123748195609 0.353554657359 0.3535519485819">
+            <geom class="iva_visual" type="mesh" name="cupola_handrail_001_visual" mesh="cupola_handrail_001" material="Generic_HubAndMetals" user="239" />
+            <geom class="iva_visual" type="mesh" name="cupola_handrail_001_mounts_visual" mesh="cupola_handrail_001_mounts" material="Cupola_Diffuse" user="239" />
+            <site name="cupola_handrail_001_center" class="iva_marker" />
+            <geom class="iva_collision" name="cupola_handrail_001_bar" type="box" size="0.361999944 0.016253601 0.0095801895" pos="0 0 0" />
+            <geom class="iva_collision" name="cupola_handrail_001_support_0" type="box" size="0.01473560949855 0.04601697515417 0.03681403485112" pos="-0.3470172535059 -0.02344805889112 0.02069727954649" />
+            <geom class="iva_collision" name="cupola_handrail_001_support_1" type="box" size="0.01473558664053 0.04601695131161 0.03681400079206" pos="0.3470297756476 -0.02344821072822 0.02106890606792" />
+          </body>
+          <body name="cupola_handrail_002" pos="-0.659912904872 0.3810001052949 -0.6367109704399" quat="0.6123752029705 0.6123697610348 0.3535523501629 0.3535542705884">
+            <geom class="iva_visual" type="mesh" name="cupola_handrail_002_visual" mesh="cupola_handrail_002" material="Generic_HubAndMetals" user="240" />
+            <geom class="iva_visual" type="mesh" name="cupola_handrail_002_mounts_visual" mesh="cupola_handrail_002_mounts" material="Cupola_Diffuse" user="240" />
+            <site name="cupola_handrail_002_center" class="iva_marker" />
+            <geom class="iva_collision" name="cupola_handrail_002_bar" type="box" size="0.361999896 0.0162535755 0.0095801655" pos="0 0 0" />
+            <geom class="iva_collision" name="cupola_handrail_002_support_0" type="box" size="0.01473558248051 0.04601696019249 0.03681396247719" pos="-0.3470323669368 -0.02344805441944 -0.02106732906146" />
+            <geom class="iva_collision" name="cupola_handrail_002_support_1" type="box" size="0.01473559796625 0.04601696019255 0.03681398887132" pos="0.3470146257583 -0.02344792510067 -0.02069572833363" />
+          </body>
+          <body name="cupola_handrail_003" pos="-7.187199685247e-08 0.7620010162949 -0.6367112374399" quat="0.7071112564512 0.7071023058935 1.9304014874e-07 -2.029396486997e-07">
+            <geom class="iva_visual" type="mesh" name="cupola_handrail_003_visual" mesh="cupola_handrail_003" material="Generic_HubAndMetals" user="241" />
+            <geom class="iva_visual" type="mesh" name="cupola_handrail_003_mounts_visual" mesh="cupola_handrail_003_mounts" material="Cupola_Diffuse" user="241" />
+            <site name="cupola_handrail_003_center" class="iva_marker" />
+            <geom class="iva_collision" name="cupola_handrail_003_bar" type="box" size="0.361999976 0.016253577 0.0095801685" pos="0 0 0" />
+            <geom class="iva_collision" name="cupola_handrail_003_support_0" type="box" size="0.01473561414926 0.04601687726254 0.03681411027009" pos="-0.3470311550303 -0.02344801154674 -0.02106672679796" />
+            <geom class="iva_collision" name="cupola_handrail_003_support_1" type="box" size="0.01473559030739 0.04601692494627 0.03681413411255" pos="0.3470159685236 -0.02344786600261 -0.02069497045" />
+          </body>
+          <body name="cupola_handrail_004" pos="0.659912930128 0.3810003102949 -0.6367108944399" quat="0.3535515230685 0.353555380539 0.6123757918949 0.612369008792">
+            <geom class="iva_visual" type="mesh" name="cupola_handrail_004_visual" mesh="cupola_handrail_004" material="Generic_HubAndMetals" user="242" />
+            <geom class="iva_visual" type="mesh" name="cupola_handrail_004_mounts_visual" mesh="cupola_handrail_004_mounts" material="Cupola_Diffuse" user="242" />
+            <site name="cupola_handrail_004_center" class="iva_marker" />
+            <geom class="iva_collision" name="cupola_handrail_004_bar" type="box" size="0.361999942 0.016253585 0.0095801955" pos="0 0 0" />
+            <geom class="iva_collision" name="cupola_handrail_004_support_0" type="box" size="0.01473559652582 0.04601689799564 0.0368141831623" pos="-0.347017304595 -0.02344783628289 0.02069576198039" />
+            <geom class="iva_collision" name="cupola_handrail_004_support_1" type="box" size="0.01473561201156 0.04601689799533 0.03681402776945" pos="0.3470297826496 -0.02344797299675 0.02106736828004" />
+          </body>
+          <body name="cupola_handrail_005" pos="4.112799231884e-08 -0.7620022077051 -0.6367099454399" quat="0.7071042557501 0.7071093066138 -4.055257415105e-07 2.329916818942e-07">
+            <geom class="iva_visual" type="mesh" name="cupola_handrail_005_visual" mesh="cupola_handrail_005" material="Generic_HubAndMetals" user="243" />
+            <geom class="iva_visual" type="mesh" name="cupola_handrail_005_mounts_visual" mesh="cupola_handrail_005_mounts" material="Cupola_Diffuse" user="243" />
+            <site name="cupola_handrail_005_center" class="iva_marker" />
+            <geom class="iva_collision" name="cupola_handrail_005_bar" type="box" size="0.361999989 0.0162535795 0.0095801605" pos="0 0 0" />
+            <geom class="iva_collision" name="cupola_handrail_005_support_0" type="box" size="0.01473559851753 0.04601694420425 0.0368140122747" pos="-0.3470159735577 -0.02344790885077 0.02069788854978" />
+            <geom class="iva_collision" name="cupola_handrail_005_support_1" type="box" size="0.01473559851748 0.04601696804642 0.03681403611656" pos="0.3470311977657 -0.02344803224036 0.02106962831823" />
+          </body>
+          <body name="cupola_handrail_006" pos="-0.659912905872 -0.3810013787051 -0.6367103124399" quat="0.3535552989317 0.3535515621444 0.612370215246 0.6123746100078">
+            <geom class="iva_visual" type="mesh" name="cupola_handrail_006_visual" mesh="cupola_handrail_006" material="Generic_HubAndMetals" user="244" />
+            <geom class="iva_visual" type="mesh" name="cupola_handrail_006_mounts_visual" mesh="cupola_handrail_006_mounts" material="Cupola_Diffuse" user="244" />
+            <site name="cupola_handrail_006_center" class="iva_marker" />
+            <geom class="iva_collision" name="cupola_handrail_006_bar" type="box" size="0.361999927 0.0162535755 0.009580182" pos="0 0 0" />
+            <geom class="iva_collision" name="cupola_handrail_006_support_0" type="box" size="0.01473558375325 0.04601695989006 0.03681400665347" pos="-0.3470324083403 -0.02344803559204 -0.02106878337743" />
+            <geom class="iva_collision" name="cupola_handrail_006_support_1" type="box" size="0.01473557638103 0.04601696211216 0.03681407328094" pos="0.3470145855069 -0.0234479227262 -0.0206971937998" />
+          </body>
+          <body name="cupola_handrail_007" pos="-0.634999900872 -1.337050736794e-07 -0.1130000074399" quat="0.5000001327499 0.4999998222501 0.5000003007498 0.4999997442501">
+            <geom class="iva_visual" type="mesh" name="cupola_handrail_007_visual" mesh="cupola_handrail_007" material="Generic_HubAndMetals" user="245" />
+            <geom class="iva_visual" type="mesh" name="cupola_handrail_007_mounts_visual" mesh="cupola_handrail_007_mounts" material="Cupola_Diffuse" user="245" />
+            <site name="cupola_handrail_007_center" class="iva_marker" />
+            <geom class="iva_collision" name="cupola_handrail_007_bar" type="box" size="0.3099999 0.0174986505 0.009599997" pos="0 0 0" />
+            <geom class="iva_collision" name="cupola_handrail_007_support_0" type="box" size="0.07897304319929 0.04929918126319 0.05220002829917" pos="-0.3017198722497 -0.0297573520819 -0.04980037409645" />
+            <geom class="iva_collision" name="cupola_handrail_007_support_1" type="box" size="0.07897302609349 0.04929916259229 0.05220002106158" pos="0.3017168074564 -0.02975736598197 -0.04980037470835" />
+          </body>
+          <body name="cupola_handrail_008" pos="-3.587199775487e-08 0.6349996112949 -0.1130005204399" quat="0.7071065340528 0.7071070283202 2.227385331051e-08 1.378857490188e-08">
+            <geom class="iva_visual" type="mesh" name="cupola_handrail_008_visual" mesh="cupola_handrail_008" material="Generic_HubAndMetals" user="246" />
+            <geom class="iva_visual" type="mesh" name="cupola_handrail_008_mounts_visual" mesh="cupola_handrail_008_mounts" material="Cupola_Diffuse" user="246" />
+            <site name="cupola_handrail_008_center" class="iva_marker" />
+            <geom class="iva_collision" name="cupola_handrail_008_bar" type="box" size="0.3099999845 0.017498648 0.0096000005" pos="0 0 0" />
+            <geom class="iva_collision" name="cupola_handrail_008_support_0" type="box" size="0.07897307342897 0.04929923429702 0.05220001530173" pos="-0.3017184140194 -0.02975741666474 -0.04979881717135" />
+            <geom class="iva_collision" name="cupola_handrail_008_support_1" type="box" size="0.07897305343249 0.04929922957969 0.05220000029968" pos="0.3017184226941 -0.0297574279571 -0.04979884908191" />
+          </body>
+          <body name="cupola_handrail_009" pos="0.634999956128 -8.670508400144e-08 -0.1129999454399" quat="0.5000002894998 0.4999997040001 0.5000001074999 0.499999899">
+            <geom class="iva_visual" type="mesh" name="cupola_handrail_009_visual" mesh="cupola_handrail_009" material="Generic_HubAndMetals" user="247" />
+            <geom class="iva_visual" type="mesh" name="cupola_handrail_009_mounts_visual" mesh="cupola_handrail_009_mounts" material="Cupola_Diffuse" user="247" />
+            <site name="cupola_handrail_009_center" class="iva_marker" />
+            <geom class="iva_collision" name="cupola_handrail_009_bar" type="box" size="0.3099999215 0.017498643 0.009600022" pos="0 0 0" />
+            <geom class="iva_collision" name="cupola_handrail_009_support_0" type="box" size="0.0789730474767 0.04929917102108 0.05220002714255" pos="-0.3017198835657 -0.02975737374178 0.04980039292871" />
+            <geom class="iva_collision" name="cupola_handrail_009_support_1" type="box" size="0.07897304163849 0.04929918364937 0.05220002749576" pos="0.3017168240016 -0.02975738886352 0.04980035273624" />
+          </body>
+          <body name="cupola_handrail_010" pos="-3.587200677876e-08 -0.6349998097051 -0.1129994384399" quat="0.7071067012835 0.7071068610896 -3.181980406991e-08 2.262741192892e-08">
+            <geom class="iva_visual" type="mesh" name="cupola_handrail_010_visual" mesh="cupola_handrail_010" material="Generic_HubAndMetals" user="248" />
+            <geom class="iva_visual" type="mesh" name="cupola_handrail_010_mounts_visual" mesh="cupola_handrail_010_mounts" material="Cupola_Diffuse" user="248" />
+            <site name="cupola_handrail_010_center" class="iva_marker" />
+            <geom class="iva_collision" name="cupola_handrail_010_bar" type="box" size="0.309999985 0.017498653 0.009599977" pos="0 0 0" />
+            <geom class="iva_collision" name="cupola_handrail_010_support_0" type="box" size="0.07897306521706 0.04929917172919 0.05220004033738" pos="-0.3017184093014 -0.0297572430449 0.04980192938173" />
+            <geom class="iva_collision" name="cupola_handrail_010_support_1" type="box" size="0.07897304706128 0.04929917148827 0.05220001614229" pos="0.3017184419952 -0.02975722990491 0.04980189804845" />
+          </body>
+        </body>
+        <body name="cupola_mss_av" pos="-2.728484105742e-13 7.629394538355e-07 0" quat="1 0 0 3.552713678801e-15">
+          <geom class="iva_visual" type="mesh" name="cupola_mss_av_visual" mesh="Cupola_Int_MSS_AV__0" material="Generic_Misc_Details" />
+        </body>
+        <body name="cupola_wc_01_roll" pos="0.2992103564869 -0.6040603637695 -1.391880607605" quat="0.258132872835 0.9307954047556 0.2494060738884 0.06916606650198">
+          <body name="cupola_wc_01" pos="0.04290616454674 0.1402229745334 -1.539560962309" quat="-0.2581337942033 0.9307952768082 0.2494051814476 0.06916756775273">
+            <geom class="iva_visual" type="mesh" name="cupola_wc_01_visual" mesh="Cupola_WC_01__0" material="Cupola_Diffuse" />
+          </body>
+        </body>
+        <body name="cupola_wc_02_roll" pos="0.02144423754326 1.144976043701 -0.6927783966064" quat="0.7660444127916 -0.6427876458293 4.426807980962e-08 -1.991589359533e-08">
+          <body name="cupola_wc_02" pos="-0.02144416787365 -0.8810757697232 -1.007283332197" quat="0.7660441877019 0.6427879140807 -3.321350335583e-08 3.71030606368e-08">
+            <geom class="iva_visual" type="mesh" name="cupola_wc_02_visual" mesh="Cupola_WC_02__0" material="Cupola_Diffuse" />
+          </body>
+        </body>
+        <body name="cupola_wc_03_roll" pos="-0.9786577236522 0.5905288696289 -0.6927780151367" quat="0.6680606799181 -0.5605697823726 -0.3145433711134 0.3748585262826">
+          <body name="cupola_wc_03" pos="0.005947562400989 -0.8807336121078 -1.005341379127" quat="0.6680600920556 0.5605699441196 0.3145435227541 -0.3748592048301">
+            <geom class="iva_visual" type="mesh" name="cupola_wc_03_visual" mesh="Cupola_WC_03__0" material="Cupola_Diffuse" />
+          </body>
+        </body>
+        <body name="cupola_wc_04_roll" pos="-0.9985430729259 -0.5528099060059 -0.6927772521973" quat="0.4178131708056 -0.2925562952308 -0.493356500394 0.7045866390595">
+          <body name="cupola_wc_04" pos="0.006073634266711 -1.041358758539 -0.835563171293" quat="-0.4178133229629 -0.292556267868 -0.4933564952043 0.704586563827">
+            <geom class="iva_visual" type="mesh" name="cupola_wc_04_visual" mesh="Cupola_WC_04__0" material="Cupola_Diffuse" />
+          </body>
+        </body>
+        <body name="cupola_wc_05_roll" pos="-0.01832650123724 -1.14169921875 -0.6927764892578" quat="0.983541984778 -0.1806438942358 0.001379368405458 0.003323401447124">
+          <body name="cupola_wc_05" pos="0.02250929041278 0.8208697994482 1.053292099316" quat="0.9835420345975 0.180643873702 -0.001382025310192 -0.003308637161537">
+            <geom class="iva_visual" type="mesh" name="cupola_wc_05_visual" mesh="Cupola_WC_05__0" material="Cupola_Diffuse" />
+          </body>
+        </body>
+        <body name="cupola_wc_06_roll" pos="0.9817754733693 -0.5872520446777 -0.6927768707275" quat="-0.3911282626364 0.3281957863513 -0.5526873432498 0.6586675250836">
+          <body name="cupola_wc_06" pos="-0.04573124677552 -0.8807482591734 -1.005425517336" quat="0.3911282713013 0.3281956663953 -0.5526875797138 0.6586673812922">
+            <geom class="iva_visual" type="mesh" name="cupola_wc_06_visual" mesh="Cupola_WC_06__0" material="Cupola_Diffuse" />
+          </body>
+        </body>
+        <body name="cupola_wc_07_roll" pos="0.9877441394459 0.580313873291 -0.692752456665" quat="0.3996012455943 0.2421188179682 0.5203705310252 0.7147809685111">
+          <body name="cupola_wc_07" pos="0.03042974266377 1.045449871148 -0.8357136576582" quat="-0.3996008911729 0.2421188589047 0.5203705349993 0.7147811498921">
+            <geom class="iva_visual" type="mesh" name="cupola_wc_07_visual" mesh="Cupola_WC_07__0" material="Cupola_Diffuse" />
+          </body>
+        </body>
+      </body>
+      <body name="cupola_glass" pos="-1.332196811039e-07 -1.527477360597e-06 -3.017542781869e-06" quat="1 0 -1.058791049468e-24 1.907348412544e-08">
+        <geom class="iva_visual" type="mesh" name="cupola_glass_visual" mesh="Cupola_Int_Glass__0" material="Cupola_Glass" />
+      </body>
+      <site class="iva_marker" name="cupola_port_tranquility_candidate" pos="0 0 0" quat="0.9999999999999 -4.231929270071e-07 -2.165650272888e-08 9.164878778576e-15" />
+      <geom class="iva_collision" name="cupola_entry_00" type="box" size="0.175 0.4432085117392 0.2" pos="0.895 0 -0.195" quat="1 0 0 0" />
+      <geom class="iva_collision" name="cupola_entry_01" type="box" size="0.175 0.4432085117392 0.2" pos="0.632860569162 0.632860569162 -0.195" quat="0.9238795325113 0 0 0.3826834323651" />
+      <geom class="iva_collision" name="cupola_entry_02" type="box" size="0.175 0.4432085117392 0.2" pos="5.480294426184e-17 0.895 -0.195" quat="0.7071067811865 0 0 0.7071067811865" />
+      <geom class="iva_collision" name="cupola_entry_03" type="box" size="0.175 0.4432085117392 0.2" pos="-0.632860569162 0.632860569162 -0.195" quat="0.3826834323651 0 0 0.9238795325113" />
+      <geom class="iva_collision" name="cupola_entry_04" type="box" size="0.175 0.4432085117392 0.2" pos="-0.895 1.096058885237e-16 -0.195" quat="6.123233995737e-17 0 0 1" />
+      <geom class="iva_collision" name="cupola_entry_05" type="box" size="0.175 0.4432085117392 0.2" pos="-0.632860569162 -0.632860569162 -0.195" quat="-0.3826834323651 0 0 0.9238795325113" />
+      <geom class="iva_collision" name="cupola_entry_06" type="box" size="0.175 0.4432085117392 0.2" pos="-1.644088327855e-16 -0.895 -0.195" quat="-0.7071067811865 0 0 0.7071067811865" />
+      <geom class="iva_collision" name="cupola_entry_07" type="box" size="0.175 0.4432085117392 0.2" pos="0.632860569162 -0.632860569162 -0.195" quat="0.9238795325113 -0 0 -0.3826834323651" />
+      <geom class="iva_collision" name="cupola_cabin_00" type="box" size="0.045 0.5652259135366 0.15" pos="0.8088677271347 0.467 -0.535" quat="0.9659258262891 0 0 0.2588190451025" />
+      <geom class="iva_collision" name="cupola_cabin_01" type="box" size="0.045 0.5652259135366 0.15" pos="5.719100552018e-17 0.934 -0.535" quat="0.7071067811865 0 0 0.7071067811865" />
+      <geom class="iva_collision" name="cupola_cabin_02" type="box" size="0.045 0.5652259135366 0.15" pos="-0.8088677271347 0.467 -0.535" quat="0.2588190451025 0 0 0.9659258262891" />
+      <geom class="iva_collision" name="cupola_cabin_03" type="box" size="0.045 0.5652259135366 0.15" pos="-0.8088677271347 -0.467 -0.535" quat="-0.2588190451025 0 0 0.9659258262891" />
+      <geom class="iva_collision" name="cupola_cabin_04" type="box" size="0.045 0.5652259135366 0.15" pos="-1.715730165605e-16 -0.934 -0.535" quat="-0.7071067811865 0 0 0.7071067811865" />
+      <geom class="iva_collision" name="cupola_cabin_05" type="box" size="0.045 0.5652259135366 0.15" pos="0.8088677271347 -0.467 -0.535" quat="0.9659258262891 -0 0 -0.2588190451025" />
+      <geom class="iva_collision" name="cupola_windows_00" type="box" size="0.045 0.5652259135366 0.3753474719773" pos="0.5950717247997 0.3435648205002 -0.9937365266548" quat="0.9085731579456 -0.08785609001767 0.3278833917003 0.2434514439361" />
+      <geom class="iva_collision" name="cupola_windows_01" type="box" size="0.045 0.5652259135366 0.3753474719773" pos="4.207455577252e-17 0.6871296410005 -0.9937365266548" quat="0.6651217140095 -0.2400273016826 0.2400273016826 0.6651217140095" />
+      <geom class="iva_collision" name="cupola_windows_02" type="box" size="0.045 0.5652259135366 0.3753474719773" pos="-0.5950717247997 0.3435648205002 -0.9937365266548" quat="0.2434514439361 -0.3278833917003 0.08785609001767 0.9085731579456" />
+      <geom class="iva_collision" name="cupola_windows_03" type="box" size="0.045 0.5652259135366 0.3753474719773" pos="-0.5950717247997 -0.3435648205002 -0.9937365266548" quat="-0.2434514439361 -0.3278833917003 -0.08785609001767 0.9085731579456" />
+      <geom class="iva_collision" name="cupola_windows_04" type="box" size="0.045 0.5652259135366 0.3753474719773" pos="-1.262236673176e-16 -0.6871296410005 -0.9937365266548" quat="-0.6651217140095 -0.2400273016826 -0.2400273016826 0.6651217140095" />
+      <geom class="iva_collision" name="cupola_windows_05" type="box" size="0.045 0.5652259135366 0.3753474719773" pos="0.5950717247997 -0.3435648205002 -0.9937365266548" quat="0.9085731579456 0.08785609001767 0.3278833917003 -0.2434514439361" />
+      <geom class="iva_collision" name="cupola_central_window" type="box" size="0.54 0.54 0.035" pos="0 0 -1.285" />
+      <geom class="iva_collision" name="cupola_workstation" type="box" size="0.1 0.45 0.215" pos="0.45 -0.01 -0.635" />
+    </body>
+  </worldbody>
+</mujoco>

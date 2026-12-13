@@ -1,0 +1,148 @@
+<mujoco model="connectors">
+  <compiler inertiafromgeom="false" fusestatic="false" />
+  <option gravity="0 0 0" />
+  <default>
+    <default class="iva_visual">
+      <geom contype="0" conaffinity="0" />
+    </default>
+    <default class="iva_collision">
+      <geom contype="0" conaffinity="1" group="3" rgba="0 0 0 0" />
+    </default>
+    <default class="iva_marker">
+      <site type="sphere" size="0.005" rgba="0 0 0 0" />
+    </default>
+  </default>
+  <asset>
+    <material name="Generic_Misc_Details" metallic="0" roughness="0.5" rgba="0.8000000119209 0.8000000119209 0.8000000119209 1" />
+    <mesh name="Module_Connect.000__0" file="meshes/Module_Connect.000__0.obj" inertia="shell" />
+    <mesh name="Module_Connect.001__0" file="meshes/Module_Connect.001__0.obj" inertia="shell" />
+    <mesh name="Module_Connect.002__0" file="meshes/Module_Connect.002__0.obj" inertia="shell" />
+    <mesh name="Module_Connect.003__0" file="meshes/Module_Connect.003__0.obj" inertia="shell" />
+    <mesh name="Module_Connect.004__0" file="meshes/Module_Connect.004__0.obj" inertia="shell" />
+    <mesh name="Module_Connect.005__0" file="meshes/Module_Connect.005__0.obj" inertia="shell" />
+    <mesh name="Module_Connect.006__0" file="meshes/Module_Connect.006__0.obj" inertia="shell" />
+    <mesh name="Module_Connect.007__0" file="meshes/Module_Connect.007__0.obj" inertia="shell" />
+    <mesh name="Module_Connect.008__0" file="meshes/Module_Connect.008__0.obj" inertia="shell" />
+  </asset>
+  <worldbody>
+    <body name="connectors" pos="0 0 0" quat="1 0 0 0">
+      <body name="connectors_ring_000" pos="0 0 0" quat="-7.54978921885e-08 -2.881024377482e-08 1 -1.629206911152e-07">
+        <geom class="iva_visual" type="mesh" name="connectors_ring_000_visual" mesh="Module_Connect.000__0" material="Generic_Misc_Details" />
+        <geom class="iva_collision" name="connectors_ring_000_rim_0" type="box" size="0.15 0.67 0.1263939286794" pos="-0.001676635528043 1.376151390939 -0.7874869712134" quat="-0.4999999418835 0.5000001336144 -0.5000000293063 -0.4999998951958" />
+        <geom class="iva_collision" name="connectors_ring_000_rim_1" type="box" size="0.15 0.39 0.1263939286794" pos="-0.650730097567 1.376151399029 -0.6478834551959" quat="0.2705980364872 -0.2705981623017 0.6532815606457 0.6532813633715" />
+        <geom class="iva_collision" name="connectors_ring_000_rim_2" type="box" size="0.15 0.67 0.1263939286794" pos="-0.7903338400681 1.376151602473 0.001169964683872" quat="3.301315281261e-08 -7.375699029424e-08 0.7071068963889 0.7071066659842" />
+        <geom class="iva_collision" name="connectors_ring_000_rim_3" type="box" size="0.15 0.39 0.1263939286794" pos="-0.6495996222507 1.376151821702 0.6490927557393" quat="-0.2705979754869 0.2705980260165 0.6532816170968 0.6532813886387" />
+        <geom class="iva_collision" name="connectors_ring_000_rim_4" type="box" size="0.15 0.67 0.1263939286794" pos="-0.001676873695839 1.376151904893 0.789827138749" quat="-0.4999998951958 0.5000000293063 0.5000001336144 0.4999999418835" />
+        <geom class="iva_collision" name="connectors_ring_000_rim_5" type="box" size="0.15 0.39 0.1263939286794" pos="0.6479038567989 1.376151897005 0.6507508913465" quat="-0.6532813633715 0.6532815606457 0.2705981623017 0.2705980364872" />
+        <geom class="iva_collision" name="connectors_ring_000_rim_6" type="box" size="0.15 0.67 0.1263939286794" pos="0.7869803308442 1.376151693359 0.001170202851648" quat="-0.7071066659842 0.7071068963889 7.375699033754e-08 3.301315285591e-08" />
+        <geom class="iva_collision" name="connectors_ring_000_rim_7" type="box" size="0.15 0.39 0.1263939286794" pos="0.6476699919542 1.376151473747 -0.6481764667012" quat="-0.6532813886387 0.6532816170968 -0.2705980260165 -0.2705979754869" />
+      </body>
+      <body name="connectors_ring_001" pos="0 0 0" quat="-7.54978921885e-08 -2.881024377482e-08 1 -1.629206911152e-07">
+        <geom class="iva_visual" type="mesh" name="connectors_ring_001_visual" mesh="Module_Connect.001__0" material="Generic_Misc_Details" />
+        <geom class="iva_collision" name="connectors_ring_001_rim_0" type="box" size="0.15 0.67 0.1327440885686" pos="0.00142383607988 5.386598519668 -0.7853369037378" quat="-0.4999999418835 0.5000001336144 -0.5000000293063 -0.4999998951958" />
+        <geom class="iva_collision" name="connectors_ring_001_rim_1" type="box" size="0.15 0.39 0.1327440885686" pos="-0.6473765713553 5.386598526881 -0.6484696674032" quat="0.2705980364872 -0.2705981623017 0.6532815606457 0.6532813633715" />
+        <geom class="iva_collision" name="connectors_ring_001_rim_2" type="box" size="0.15 0.67 0.1327440885686" pos="-0.7874865115592 5.386598730214 0.0003306982095267" quat="3.301315281261e-08 -7.375699029424e-08 0.7071068963889 0.7071066659842" />
+        <geom class="iva_collision" name="connectors_ring_001_rim_3" type="box" size="0.15 0.39 0.1327440885686" pos="-0.6470263180453 5.386598949599 0.6487806569978" quat="-0.2705979754869 0.2705980260165 0.6532816170968 0.6532813886387" />
+        <geom class="iva_collision" name="connectors_ring_001_rim_4" type="box" size="0.15 0.67 0.1327440885686" pos="0.001423598814837 5.386599031675 0.7859985384011" quat="-0.4999998951958 0.5000000293063 0.5000001336144 0.4999999418835" />
+        <geom class="iva_collision" name="connectors_ring_001_rim_5" type="box" size="0.15 0.39 0.1327440885686" pos="0.6498734135034 5.386599024327 0.648780709214" quat="-0.6532813633715 0.6532815606457 0.2705981623017 0.2705980364872" />
+        <geom class="iva_collision" name="connectors_ring_001_rim_6" type="box" size="0.15 0.67 0.1327440885686" pos="0.7903339464539 5.386598821129 0.0003309364537498" quat="-0.7071066659842 0.7071068963889 7.375699033754e-08 3.301315285591e-08" />
+        <geom class="iva_collision" name="connectors_ring_001_rim_7" type="box" size="0.15 0.39 0.1327440885686" pos="0.6502243151046 5.38659860165 -0.6484695843933" quat="-0.6532813886387 0.6532816170968 -0.2705980260165 -0.2705979754869" />
+      </body>
+      <body name="connectors_ring_002" pos="0 0 0" quat="-7.54978921885e-08 -2.881024377482e-08 1 -1.629206911152e-07">
+        <geom class="iva_visual" type="mesh" name="connectors_ring_002_visual" mesh="Module_Connect.002__0" material="Generic_Misc_Details" />
+        <geom class="iva_collision" name="connectors_ring_002_rim_0" type="box" size="0.15 0.67 0.1216797517863" pos="-2.022733891505 4.167433288325 0.0003297724099668" quat="-0.4999998663856 0.5000001048042 0.4999999706937 -0.5000000581165" />
+        <geom class="iva_collision" name="connectors_ring_002_rim_1" type="box" size="0.15 0.39 0.1216797517863" pos="-2.022733785378 4.027266807081 -0.6490338068418" quat="-0.2705979043892 0.6532815680496 0.2705979828908 -0.6532814849988" />
+        <geom class="iva_collision" name="connectors_ring_002_rim_2" type="box" size="0.15 0.67 0.1216797517863" pos="-2.02273372738 3.377903137743 -0.7853376012342" quat="1.355742442023e-07 0.7071068345716 -9.483040672069e-08 -0.7071067278015" />
+        <geom class="iva_collision" name="connectors_ring_002_rim_3" type="box" size="0.15 0.39 0.1216797517863" pos="-2.022733710544 2.728539790185 -0.6490331507107" quat="0.2705981548978 0.6532814954695 -0.2705981581145 -0.6532813812348" />
+        <geom class="iva_collision" name="connectors_ring_002_rim_4" type="box" size="0.15 0.67 0.1216797517863" pos="-2.022733800519 2.588373499168 0.0003302869329978" quat="-0.5000000581165 -0.4999999706937 0.5000001048042 0.4999998663856" />
+        <geom class="iva_collision" name="connectors_ring_002_rim_5" type="box" size="0.15 0.39 0.1216797517863" pos="-2.022733906614 2.728890704701 0.6493431416677" quat="-0.6532814849988 -0.2705979828908 0.6532815680496 0.2705979043892" />
+        <geom class="iva_collision" name="connectors_ring_002_rim_6" type="box" size="0.15 0.67 0.1216797517863" pos="-2.022733964645 3.377903649749 0.7859976605772" quat="-0.7071067278015 9.48304066774e-08 0.7071068345716 -1.35574244159e-07" />
+        <geom class="iva_collision" name="connectors_ring_002_rim_7" type="box" size="0.15 0.39 0.1216797517863" pos="-2.022733981407 4.026916291864 0.6493425048386" quat="-0.6532813812348 0.2705981581145 0.6532814954695 -0.2705981548978" />
+      </body>
+      <body name="connectors_ring_003" pos="0 0 0" quat="-7.54978921885e-08 -2.881024377482e-08 1 -1.629206911152e-07">
+        <geom class="iva_visual" type="mesh" name="connectors_ring_003_visual" mesh="Module_Connect.003__0" material="Generic_Misc_Details" />
+        <geom class="iva_collision" name="connectors_ring_003_rim_0" type="box" size="0.15 0.67 0.1237339961998" pos="-10.6432599092 4.170597655931 0.012925424078" quat="-0.4999998663856 0.5000001048042 0.4999999706937 -0.5000000581165" />
+        <geom class="iva_collision" name="connectors_ring_003_rim_1" type="box" size="0.15 0.39 0.1237339961998" pos="-10.64325980308 4.030494965207 -0.6363736194039" quat="-0.2705979043892 0.6532815680496 0.2705979828908 -0.6532814849988" />
+        <geom class="iva_collision" name="connectors_ring_003_rim_2" type="box" size="0.15 0.67 0.1237339961998" pos="-10.64325974508 3.381195831639 -0.772742310619" quat="1.355742442023e-07 0.7071068345716 -9.483040672069e-08 -0.7071067278015" />
+        <geom class="iva_collision" name="connectors_ring_003_rim_3" type="box" size="0.15 0.39 0.1237339961998" pos="-10.64325972826 2.731896390199 -0.6363735930079" quat="0.2705981548978 0.6532814954695 -0.2705981581145 -0.6532813812348" />
+        <geom class="iva_collision" name="connectors_ring_003_rim_4" type="box" size="0.15 0.67 0.1237339961998" pos="-10.64325981823 2.591794519353 0.01292593851741" quat="-0.5000000581165 -0.4999999706937 0.5000001048042 0.4999998663856" />
+        <geom class="iva_collision" name="connectors_ring_003_rim_5" type="box" size="0.15 0.39 0.1237339961998" pos="-10.64325992431 2.732247952282 0.6618742395657" quat="-0.6532814849988 -0.2705979828908 0.6532815680496 0.2705979043892" />
+        <geom class="iva_collision" name="connectors_ring_003_rim_6" type="box" size="0.15 0.67 0.1237339961998" pos="-10.64325998234 3.381196343645 0.7985936732144" quat="-0.7071067278015 9.48304066774e-08 0.7071068345716 -1.35574244159e-07" />
+        <geom class="iva_collision" name="connectors_ring_003_rim_7" type="box" size="0.15 0.39 0.1237339961998" pos="-10.64325999909 4.030145176166 0.6618743469125" quat="-0.6532813812348 0.2705981581145 0.6532814954695 -0.2705981548978" />
+      </body>
+      <body name="connectors_ring_004" pos="0 0 0" quat="-7.54978921885e-08 -2.881024377482e-08 1 -1.629206911152e-07">
+        <geom class="iva_visual" type="mesh" name="connectors_ring_004_visual" mesh="Module_Connect.004__0" material="Generic_Misc_Details" />
+        <geom class="iva_collision" name="connectors_ring_004_rim_0" type="box" size="0.15 0.67 0.1263948165101" pos="-15.05564656704 1.378723393306 -0.772741174509" quat="-0.4999999418835 0.5000001336144 -0.5000000293063 -0.4999998951958" />
+        <geom class="iva_collision" name="connectors_ring_004_rim_1" type="box" size="0.15 0.39 0.1263948165101" pos="-15.70515887981 1.378723400246 -0.6365857743871" quat="0.2705980364872 -0.2705981623017 0.6532815606457 0.6532813633715" />
+        <geom class="iva_collision" name="connectors_ring_004_rim_2" type="box" size="0.15 0.67 0.1263948165101" pos="-15.8454739479 1.378723603799 0.01292649663754" quat="3.301315281261e-08 -7.375699029424e-08 0.7071068963889 0.7071066659842" />
+        <geom class="iva_collision" name="connectors_ring_004_rim_3" type="box" size="0.15 0.39 0.1263948165101" pos="-15.70480833062 1.378723823428 0.662088064799" quat="-0.2705979754869 0.2705980260165 0.6532816170968 0.6532813886387" />
+        <geom class="iva_collision" name="connectors_ring_004_rim_4" type="box" size="0.15 0.67 0.1263948165101" pos="-15.05564680431 1.378723905312 0.7985944063052" quat="-0.4999998951958 0.5000000293063 0.5000001336144 0.4999999418835" />
+        <geom class="iva_collision" name="connectors_ring_004_rim_5" type="box" size="0.15 0.39 0.1263948165101" pos="-14.40648569157 1.378723898238 0.6620878060478" quat="-0.6532813633715 0.6532815606457 0.2705981623017 0.2705980364872" />
+        <geom class="iva_collision" name="connectors_ring_004_rim_6" type="box" size="0.15 0.67 0.1263948165101" pos="-14.26581942345 1.378723694819 0.0129267351587" quat="-0.7071066659842 0.7071068963889 7.375699033754e-08 3.301315285591e-08" />
+        <geom class="iva_collision" name="connectors_ring_004_rim_7" type="box" size="0.15 0.39 0.1263948165101" pos="-14.4061350613 1.378723475096 -0.6365848123295" quat="-0.6532813886387 0.6532816170968 -0.2705980260165 -0.2705979754869" />
+      </body>
+      <body name="connectors_ring_005" pos="0 0 0" quat="-7.54978921885e-08 -2.881024377482e-08 1 -1.629206911152e-07">
+        <geom class="iva_visual" type="mesh" name="connectors_ring_005_visual" mesh="Module_Connect.005__0" material="Generic_Misc_Details" />
+        <geom class="iva_collision" name="connectors_ring_005_rim_0" type="box" size="0.15 0.67 0.1250573660129" pos="-15.05396932802 5.381482418687 -0.772742165641" quat="-0.4999999418835 0.5000001336144 -0.5000000293063 -0.4999998951958" />
+        <geom class="iva_collision" name="connectors_ring_005_rim_1" type="box" size="0.15 0.39 0.1250573660129" pos="-15.7089156439 5.381482423543 -0.6420209245933" quat="0.2705980364872 -0.2705981623017 0.6532815606457 0.6532813633715" />
+        <geom class="iva_collision" name="connectors_ring_005_rim_2" type="box" size="0.15 0.67 0.1250573660129" pos="-15.8426260476 5.381482629247 0.01292535135814" quat="3.301315281261e-08 -7.375699029424e-08 0.7071068963889 0.7071066659842" />
+        <geom class="iva_collision" name="connectors_ring_005_rim_3" type="box" size="0.15 0.39 0.1250573660129" pos="-15.70868852572 5.381482850299 0.6676443517904" quat="-0.2705979754869 0.2705980260165 0.6532816170968 0.6532813886387" />
+        <geom class="iva_collision" name="connectors_ring_005_rim_4" type="box" size="0.15 0.67 0.1250573660129" pos="-15.05396956529 5.381482930693 0.7985931065249" quat="-0.4999998951958 0.5000000293063 0.5000001336144 0.4999999418835" />
+        <geom class="iva_collision" name="connectors_ring_005_rim_5" type="box" size="0.15 0.39 0.1250573660129" pos="-14.3973182548 5.38148292649 0.6695768605986" quat="-0.6532813633715 0.6532815606457 0.2705981623017 0.2705980364872" />
+        <geom class="iva_collision" name="connectors_ring_005_rim_6" type="box" size="0.15 0.67 0.1250573660129" pos="-14.26531284571 5.381482720132 0.01292558952577" quat="-0.7071066659842 0.7071068963889 7.375699033754e-08 3.301315285591e-08" />
+        <geom class="iva_collision" name="connectors_ring_005_rim_7" type="box" size="0.15 0.39 0.1250573660129" pos="-14.39709055018 5.381482498501 -0.6439532276649" quat="-0.6532813886387 0.6532816170968 -0.2705980260165 -0.2705979754869" />
+      </body>
+      <body name="connectors_ring_006" pos="0 0 0" quat="-7.54978921885e-08 -2.881024377482e-08 1 -1.629206911152e-07">
+        <geom class="iva_visual" type="mesh" name="connectors_ring_006_visual" mesh="Module_Connect.006__0" material="Generic_Misc_Details" />
+        <geom class="iva_collision" name="connectors_ring_006_rim_0" type="box" size="0.15 0.67 0.1264217713479" pos="-15.84011380108 13.12768165861 -1.97910389202" quat="7.54978921885e-08 -2.881024377482e-08 1 -1.629206911152e-07" />
+        <geom class="iva_collision" name="connectors_ring_006_rim_1" type="box" size="0.15 0.39 0.1264217713479" pos="-15.70808388691 13.78430891141 -1.97910408604" quat="1.3209800662e-07 0.3826834057479 0.9238795435365 -1.216272994249e-07" />
+        <geom class="iva_collision" name="connectors_ring_006_rim_2" type="box" size="0.15 0.67 0.1264217713479" pos="-15.05145664916 13.91342441571 -1.979104028963" quat="1.685873970149e-07 0.7071067608146 0.7071068015585 -6.181725395138e-08" />
+        <geom class="iva_collision" name="connectors_ring_006_rim_3" type="box" size="0.15 0.39 0.1264217713479" pos="-14.39795504335 13.7811833399 -1.979103887198" quat="1.794108844629e-07 0.9238795214861 0.3826834589823 7.403908061441e-09" />
+        <geom class="iva_collision" name="connectors_ring_006_rim_4" type="box" size="0.15 0.67 0.1264217713479" pos="-14.26279940669 13.1276817495 -1.979103653852" quat="1.629206911152e-07 1 2.881024383605e-08 7.54978921885e-08" />
+        <geom class="iva_collision" name="connectors_ring_006_rim_5" type="box" size="0.15 0.39 0.1264217713479" pos="-14.3964859002 12.47271107585 -1.979103460621" quat="1.216272994249e-07 0.9238795435365 -0.3826834057479 1.3209800662e-07" />
+        <geom class="iva_collision" name="connectors_ring_006_rim_6" type="box" size="0.15 0.67 0.1264217713479" pos="-15.05145655861 12.34193899239 -1.979103516908" quat="6.181725395138e-08 0.7071068015585 -0.7071067608146 1.685873970149e-07" />
+        <geom class="iva_collision" name="connectors_ring_006_rim_7" type="box" size="0.15 0.39 0.1264217713479" pos="-15.7095522687 12.4695859634 -1.979103657871" quat="7.403908061441e-09 -0.3826834589823 0.9238795214861 -1.794108844629e-07" />
+      </body>
+      <body name="connectors_ring_007" pos="0.007489777356386 -4.024410365849e-18 -1.064361378608e-16" quat="-7.54978921885e-08 -2.881024377482e-08 1 -1.629206911152e-07">
+        <geom class="iva_visual" type="mesh" name="connectors_ring_007_visual" mesh="Module_Connect.007__0" material="Generic_Misc_Details" />
+        <geom class="iva_collision" name="connectors_ring_007_rim_0" type="box" size="0.15 0.67 0.1237339961998" pos="-1.991899798638 10.59872135726 0.0002834227259881" quat="-0.4999998663856 0.5000001048042 0.4999999706937 -0.5000000581165" />
+        <geom class="iva_collision" name="connectors_ring_007_rim_1" type="box" size="0.15 0.39 0.1237339961998" pos="-1.991899692524 10.45861882866 -0.6490157828806" quat="-0.2705979043892 0.6532815680496 0.2705979828908 -0.6532814849988" />
+        <geom class="iva_collision" name="connectors_ring_007_rim_2" type="box" size="0.15 0.67 0.1237339961998" pos="-1.99189963452 9.809319532966 -0.7853843310446" quat="1.355742442023e-07 0.7071068345716 -9.483040672069e-08 -0.7071067278015" />
+        <geom class="iva_collision" name="connectors_ring_007_rim_3" type="box" size="0.15 0.39 0.1237339961998" pos="-1.991899617698 9.160020081989 -0.6490156038968" quat="0.2705981548978 0.6532814954695 -0.2705981581145 -0.6532813812348" />
+        <geom class="iva_collision" name="connectors_ring_007_rim_4" type="box" size="0.15 0.67 0.1237339961998" pos="-1.991899707667 9.01991822068 0.0002839371653912" quat="-0.5000000581165 -0.4999999706937 0.5000001048042 0.4999998663856" />
+        <geom class="iva_collision" name="connectors_ring_007_rim_5" type="box" size="0.15 0.39 0.1237339961998" pos="-1.991899813748 9.160371815734 0.6492320760889" quat="-0.6532814849988 -0.2705979828908 0.6532815680496 0.2705979043892" />
+        <geom class="iva_collision" name="connectors_ring_007_rim_6" type="box" size="0.15 0.67 0.1237339961998" pos="-1.991899871785 9.809320044972 0.785951690936" quat="-0.7071067278015 9.48304066774e-08 0.7071068345716 -1.35574244159e-07" />
+        <geom class="iva_collision" name="connectors_ring_007_rim_7" type="box" size="0.15 0.39 0.1237339961998" pos="-1.991899888534 10.45826886796 0.6492323360237" quat="-0.6532813812348 0.2705981581145 0.6532814954695 -0.2705981548978" />
+      </body>
+      <body name="connectors_ring_008" pos="0 0 0" quat="-7.54978921885e-08 -2.881024377482e-08 1 -1.629206911152e-07">
+        <geom class="iva_visual" type="mesh" name="connectors_ring_008_visual" mesh="Module_Connect.008__0" material="Generic_Misc_Details" />
+        <geom class="iva_collision" name="connectors_ring_008_rim_0" type="box" size="0.15 0.67 0.1263948958144" pos="-15.84547150375 3.381547163802 2.01323229203" quat="7.54978921885e-08 -2.881024377482e-08 1 -1.629206911152e-07" />
+        <geom class="iva_collision" name="connectors_ring_008_rim_1" type="box" size="0.15 0.39 0.1263948958144" pos="-15.70515640803 4.031059298299 2.013232101579" quat="1.3209800662e-07 0.3826834057479 0.9238795435365 -1.216272994249e-07" />
+        <geom class="iva_collision" name="connectors_ring_008_rim_2" type="box" size="0.15 0.67 0.1263948958144" pos="-15.05564428947 4.167215088501 2.013232155288" quat="1.685873970149e-07 0.7071067608146 0.7071068015585 -6.181725395138e-08" />
+        <geom class="iva_collision" name="connectors_ring_008_rim_3" type="box" size="0.15 0.39 0.1263948958144" pos="-14.40613280497 4.031058723389 2.013232297727" quat="1.794108844629e-07 0.9238795214861 0.3826834589823 7.403908061441e-09" />
+        <geom class="iva_collision" name="connectors_ring_008_rim_4" type="box" size="0.15 0.67 0.1263948958144" pos="-14.26581698464 3.381547254822 2.013232530551" quat="1.629206911152e-07 1 2.881024383605e-08 7.54978921885e-08" />
+        <geom class="iva_collision" name="connectors_ring_008_rim_5" type="box" size="0.15 0.39 0.1263948958144" pos="-14.40648316802 2.732386207951 2.013232720835" quat="1.216272994249e-07 0.9238795435365 -0.3826834057479 1.3209800662e-07" />
+        <geom class="iva_collision" name="connectors_ring_008_rim_6" type="box" size="0.15 0.67 0.1263948958144" pos="-15.05564419892 2.595879330123 2.013232667294" quat="6.181725395138e-08 0.7071068015585 -0.7071067608146 1.685873970149e-07" />
+        <geom class="iva_collision" name="connectors_ring_008_rim_7" type="box" size="0.15 0.39 0.1263948958144" pos="-15.7048058165 2.732385562199 2.013232524794" quat="7.403908061441e-09 -0.3826834589823 0.9238795214861 -1.794108844629e-07" />
+      </body>
+      <site class="iva_marker" name="connectors_ring_000_neg" pos="-3.487015060629e-05 1.253757876243 -0.0008756067251055" quat="0.5000000107738 0.4999999892262 -0.4999999489542 0.5000000510458" />
+      <site class="iva_marker" name="connectors_ring_000_pos" pos="0.001082203584645 1.498545204539 -3.43347451452e-05" quat="-0.5000000041638 0.4999999958362 0.5000000826539 0.4999999173461" />
+      <site class="iva_marker" name="connectors_ring_001_neg" pos="-0.001082442654004 5.25789221888 -3.54735291562e-05" quat="0.5000006240829 0.4999993758868 -0.4999961021614 0.5000038978378" />
+      <site class="iva_marker" name="connectors_ring_001_pos" pos="-0.0008759254880246 5.515342307307 -3.539059249182e-05" quat="0.5000001611582 -0.4999998388418 -0.4999999415904 -0.5000000584096" />
+      <site class="iva_marker" name="connectors_ring_002_neg" pos="1.905054137108 3.377325700768 -3.446306274971e-05" quat="0.7071068093543 9.539367257093e-08 -0.7071067530188 9.539368017099e-08" />
+      <site class="iva_marker" name="connectors_ring_002_pos" pos="2.140413038342 3.37848139587 -3.42932266959e-05" quat="-1.016077644359e-07 0.7071068621978 1.016077877177e-07 0.7071067001753" />
+      <site class="iva_marker" name="connectors_ring_003_neg" pos="10.52352651216 3.380747041907 -0.0126308464227" quat="0.7071068727333 2.796437123937e-07 -0.7071066896396 2.796437848029e-07" />
+      <site class="iva_marker" name="connectors_ring_003_pos" pos="10.76299293613 3.381646389605 -0.0126317964643" quat="3.335856109051e-08 0.7071071869182 -3.335859937224e-08 0.7071063754547" />
+      <site class="iva_marker" name="connectors_ring_004_neg" pos="15.05652166468 1.256329910155 -0.01263212116839" quat="0.499999966832 0.500000033168 -0.4999999185848 0.5000000814152" />
+      <site class="iva_marker" name="connectors_ring_004_pos" pos="15.0547717346 1.501119100061 -0.01263249030791" quat="-0.500000013354 0.499999986646 0.5000000242049 0.4999999757951" />
+      <site class="iva_marker" name="connectors_ring_005_neg" pos="15.05456384588 5.26042651796 -0.01263246448559" quat="0.5000000390601 0.4999999609399 -0.4999999495989 0.5000000504011" />
+      <site class="iva_marker" name="connectors_ring_005_pos" pos="15.05228519891 5.502539979119 -0.01287475669902" quat="-0.5000000958352 0.4999999041647 0.5000001443002 0.4999998556998" />
+      <site class="iva_marker" name="connectors_ring_006_neg" pos="15.05175064091 13.12805462197 1.856675725317" quat="-2.464717666073e-08 1 1.772072239083e-15 -7.189757526697e-08" />
+      <site class="iva_marker" name="connectors_ring_006_pos" pos="15.05458053452 13.12631378827 2.100435829413" quat="0.9999999990147 -2.193481284346e-08 4.439196685231e-05 -9.73729485618e-13" />
+      <site class="iva_marker" name="connectors_ring_007_neg" pos="1.879655810476 9.808870391908 1.037228940522e-05" quat="0.7071068727333 2.796437184002e-07 -0.7071066896396 2.796437908093e-07" />
+      <site class="iva_marker" name="connectors_ring_007_pos" pos="2.119122234445 9.809769739606 9.422247803776e-06" quat="3.335859655084e-08 0.7071071869182 -3.335863483261e-08 0.7071063754547" />
+      <site class="iva_marker" name="connectors_ring_008_neg" pos="15.05476886426 3.381844242627 -2.135630369784" quat="3.046980318056e-08 1 -2.353540345135e-15 -7.724173113913e-08" />
+      <site class="iva_marker" name="connectors_ring_008_pos" pos="15.0565188172 3.381844589519 -1.89084121342" quat="1 -1.228058199576e-08 1.618695560119e-07 -1.987852355222e-15" />
+    </body>
+  </worldbody>
+</mujoco>

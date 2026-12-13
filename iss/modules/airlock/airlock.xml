@@ -1,0 +1,316 @@
+<mujoco model="airlock">
+  <compiler inertiafromgeom="false" fusestatic="false" />
+  <option gravity="0 0 0" />
+  <default>
+    <default class="iva_visual">
+      <geom contype="0" conaffinity="0" />
+    </default>
+    <default class="iva_collision">
+      <geom contype="0" conaffinity="1" group="3" rgba="0 0 0 0" />
+    </default>
+    <default class="iva_marker">
+      <site type="sphere" size="0.005" rgba="0 0 0 0" />
+    </default>
+  </default>
+  <asset>
+    <texture type="2d" name="Patches1_Diffuse" file="textures/Patches1_Diffuse.png" nchannel="4" />
+    <material name="Patches1" metallic="0" roughness="0.1">
+      <layer role="rgb" texture="Patches1_Diffuse" />
+    </material>
+    <texture type="2d" name="Generic_HubAndMetals_Diffuse" file="textures/Generic_HubAndMetals_Diffuse.png" nchannel="3" />
+    <texture type="2d" name="Generic_HubAndMetals_Normal" file="textures/Generic_HubAndMetals_Normal.png" nchannel="3" />
+    <texture type="2d" name="Generic_HubAndMetals_Metallic" file="textures/Generic_HubAndMetals_Metallic.png" nchannel="1" />
+    <material name="Generic_HubAndMetals" metallic="1" roughness="0.5">
+      <layer role="rgb" texture="Generic_HubAndMetals_Diffuse" />
+      <layer role="normal" texture="Generic_HubAndMetals_Normal" />
+      <layer role="metallic" texture="Generic_HubAndMetals_Metallic" />
+    </material>
+    <material name="Generic_Lights" metallic="1" roughness="0.5">
+      <layer role="rgb" texture="Generic_HubAndMetals_Diffuse" />
+      <layer role="emissive" texture="Generic_HubAndMetals_Diffuse" />
+      <layer role="normal" texture="Generic_HubAndMetals_Normal" />
+      <layer role="metallic" texture="Generic_HubAndMetals_Metallic" />
+    </material>
+    <texture type="2d" name="Airlock_2_Diffuse" file="textures/Airlock_2_Diffuse.png" nchannel="3" />
+    <texture type="2d" name="Airlock_2_Normal" file="textures/Airlock_2_Normal.png" nchannel="3" />
+    <texture type="2d" name="Airlock_2_Metallic" file="textures/Airlock_2_Metallic.png" nchannel="1" />
+    <material name="Airlock_2" metallic="1" roughness="0.5">
+      <layer role="rgb" texture="Airlock_2_Diffuse" />
+      <layer role="normal" texture="Airlock_2_Normal" />
+      <layer role="metallic" texture="Airlock_2_Metallic" />
+    </material>
+    <texture type="2d" name="Airlock_1_Diffuse" file="textures/Airlock_1_Diffuse.png" nchannel="3" />
+    <texture type="2d" name="Airlock_1_Normal" file="textures/Airlock_1_Normal.png" nchannel="3" />
+    <texture type="2d" name="Airlock_1_Metallic" file="textures/Airlock_1_Metallic.png" nchannel="1" />
+    <material name="Airlock_1" metallic="1" roughness="0.5">
+      <layer role="rgb" texture="Airlock_1_Diffuse" />
+      <layer role="normal" texture="Airlock_1_Normal" />
+      <layer role="metallic" texture="Airlock_1_Metallic" />
+    </material>
+    <mesh name="Airlock_Int_CrewLock_Simp_Door__0" file="meshes/Airlock_Int_CrewLock_Simp_Door__0.obj" inertia="shell" />
+    <mesh name="Airlock_Int_Enclosure__0" file="meshes/Airlock_Int_Enclosure__0.obj" inertia="shell" />
+    <mesh name="Airlock_Int_Enclosure__1" file="meshes/Airlock_Int_Enclosure__1.obj" inertia="shell" />
+    <mesh name="Airlock_Int_Enclosure__2" file="meshes/Airlock_Int_Enclosure__2.obj" inertia="shell" />
+    <mesh name="airlock_handles_metallics_remainder" file="meshes/airlock_handles_metallics_remainder.obj" inertia="shell" />
+    <mesh name="airlock_handrail_001" file="meshes/airlock_handrail_001.obj" inertia="shell" />
+    <mesh name="airlock_handrail_002" file="meshes/airlock_handrail_002.obj" inertia="shell" />
+    <mesh name="airlock_handrail_003" file="meshes/airlock_handrail_003.obj" inertia="shell" />
+    <mesh name="airlock_handrail_004" file="meshes/airlock_handrail_004.obj" inertia="shell" />
+    <mesh name="airlock_handrail_005" file="meshes/airlock_handrail_005.obj" inertia="shell" />
+    <mesh name="airlock_handrail_006" file="meshes/airlock_handrail_006.obj" inertia="shell" />
+    <mesh name="airlock_handrail_007" file="meshes/airlock_handrail_007.obj" inertia="shell" />
+    <mesh name="airlock_handrail_008" file="meshes/airlock_handrail_008.obj" inertia="shell" />
+    <mesh name="airlock_handrail_009" file="meshes/airlock_handrail_009.obj" inertia="shell" />
+    <mesh name="airlock_handrail_010" file="meshes/airlock_handrail_010.obj" inertia="shell" />
+    <mesh name="airlock_handrail_011" file="meshes/airlock_handrail_011.obj" inertia="shell" />
+    <mesh name="airlock_handrail_012" file="meshes/airlock_handrail_012.obj" inertia="shell" />
+    <mesh name="airlock_handrail_013" file="meshes/airlock_handrail_013.obj" inertia="shell" />
+    <mesh name="airlock_handrail_014" file="meshes/airlock_handrail_014.obj" inertia="shell" />
+    <mesh name="airlock_handrail_015" file="meshes/airlock_handrail_015.obj" inertia="shell" />
+    <mesh name="airlock_handrail_016" file="meshes/airlock_handrail_016.obj" inertia="shell" />
+    <mesh name="airlock_handrail_017" file="meshes/airlock_handrail_017.obj" inertia="shell" />
+    <mesh name="airlock_handrail_018" file="meshes/airlock_handrail_018.obj" inertia="shell" />
+    <mesh name="airlock_handrail_019" file="meshes/airlock_handrail_019.obj" inertia="shell" />
+    <mesh name="airlock_handrail_020" file="meshes/airlock_handrail_020.obj" inertia="shell" />
+    <mesh name="airlock_handrail_021" file="meshes/airlock_handrail_021.obj" inertia="shell" />
+    <mesh name="airlock_handrail_022" file="meshes/airlock_handrail_022.obj" inertia="shell" />
+    <mesh name="Airlock_Int_Hatch_Stbd__0" file="meshes/Airlock_Int_Hatch_Stbd__0.obj" inertia="shell" />
+    <mesh name="Airlock_InsideLight__1" file="meshes/Airlock_InsideLight__1.obj" inertia="shell" />
+    <mesh name="Airlock_Int_Handles_Metallics.002__0" file="meshes/Airlock_Int_Handles_Metallics.002__0.obj" inertia="shell" />
+    <mesh name="Airlock_Int_Lights_Illum.001__0" file="meshes/Airlock_Int_Lights_Illum.001__0.obj" inertia="shell" />
+    <mesh name="Airlock_Int_Lights_Illum__0" file="meshes/Airlock_Int_Lights_Illum__0.obj" inertia="shell" />
+    <mesh name="Airlock_Int_se_191_stowage_rack_1__0" file="meshes/Airlock_Int_se_191_stowage_rack_1__0.obj" inertia="shell" />
+    <mesh name="Airlock_Int_se_191_stowage_rack_1__1" file="meshes/Airlock_Int_se_191_stowage_rack_1__1.obj" inertia="shell" />
+    <mesh name="Airlock_Int_se_191_stowage_rack_1__2" file="meshes/Airlock_Int_se_191_stowage_rack_1__2.obj" inertia="shell" />
+    <mesh name="Airlock_Int_Wall_Starboard__0" file="meshes/Airlock_Int_Wall_Starboard__0.obj" inertia="shell" />
+    <mesh name="Airlock_Patches_Cutout__0" file="meshes/Airlock_Patches_Cutout__0.obj" inertia="shell" />
+  </asset>
+  <worldbody>
+    <body name="airlock" pos="0 0 0" quat="1 0 0 0">
+      <body name="airlock_enclosures" pos="3.384831329996e-05 -1.186986357059 0.0008755849681832" quat="1 -8.146033536605e-08 0 0">
+        <body name="airlock_crew_lock_simp_door" pos="-9.0949470262e-14 -1.788145428949e-08 3.735911931102e-07" quat="1 -6.617444900424e-24 0 0">
+          <geom class="iva_visual" type="mesh" name="airlock_crew_lock_simp_door_visual" mesh="Airlock_Int_CrewLock_Simp_Door__0" material="Airlock_2" />
+        </body>
+        <body name="airlock_enclosure" pos="0 -1.387778780781e-17 -1.421085474498e-15" quat="1 -6.617444900424e-24 0 0">
+          <geom class="iva_visual" type="mesh" name="airlock_enclosure_visual_00" mesh="Airlock_Int_Enclosure__0" material="Generic_HubAndMetals" />
+          <geom class="iva_visual" type="mesh" name="airlock_enclosure_visual_01" mesh="Airlock_Int_Enclosure__1" material="Airlock_2" />
+          <geom class="iva_visual" type="mesh" name="airlock_enclosure_visual_02" mesh="Airlock_Int_Enclosure__2" material="Airlock_1" />
+        </body>
+        <body name="airlock_handles_metallics" pos="0 -1.387778780781e-17 -1.421085474498e-15" quat="1 -6.617444900424e-24 0 0">
+          <geom class="iva_visual" type="mesh" name="airlock_handles_metallics_visual" mesh="airlock_handles_metallics_remainder" material="Generic_HubAndMetals" />
+          <body name="airlock_handrail_001" pos="0.02731337783731 -0.814104603459 -0.7655574308776" quat="0.9999999999963 -2.711539664489e-06 -6.500002407372e-08 2.954999946988e-07">
+            <geom class="iva_visual" type="mesh" name="airlock_handrail_001_visual" mesh="airlock_handrail_001" material="Generic_HubAndMetals" user="168" />
+            <site name="airlock_handrail_001_center" class="iva_marker" />
+            <geom class="iva_collision" name="airlock_handrail_001_bar" type="box" size="0.244619139 0.0174609185 0.009352951" pos="0 0 0" />
+            <geom class="iva_collision" name="airlock_handrail_001_support_0" type="box" size="0.0228594968773 0.03898565652922 0.01662661863755" pos="-0.2540314161717 -0.02146238798362 0.0003701621459336" />
+            <geom class="iva_collision" name="airlock_handrail_001_support_1" type="box" size="0.02286010484465 0.03898558754094 0.01662661863806" pos="0.2539965307774 -0.02146256646676 0.0003700961824005" />
+          </body>
+          <body name="airlock_handrail_002" pos="-0.02755016316269 0.814105606541 -0.7655574306085" quat="0.9999999999952 3.087460335447e-06 5.699997264267e-08 3.360000046338e-07">
+            <geom class="iva_visual" type="mesh" name="airlock_handrail_002_visual" mesh="airlock_handrail_002" material="Generic_HubAndMetals" user="169" />
+            <site name="airlock_handrail_002_center" class="iva_marker" />
+            <geom class="iva_collision" name="airlock_handrail_002_bar" type="box" size="0.244619152 0.017460945 0.0093529535" pos="0 0 0" />
+            <geom class="iva_collision" name="airlock_handrail_002_support_0" type="box" size="0.02286010551392 0.03898568970773 0.01662659787039" pos="-0.2539965386871 0.02146254072394 0.000370098681454" />
+            <geom class="iva_collision" name="airlock_handrail_002_support_1" type="box" size="0.02285949754655 0.03898540072041 0.01662659787215" pos="0.2540314082619 0.0214624883333 0.0003701565250853" />
+          </body>
+          <body name="airlock_handrail_003" pos="0.02751698383731 0.8141055369184 0.7666154403916" quat="0.9999999999962 2.725960335235e-06 2.114999726181e-07 3.360000172294e-07">
+            <geom class="iva_visual" type="mesh" name="airlock_handrail_003_visual" mesh="airlock_handrail_003" material="Generic_HubAndMetals" user="170" />
+            <site name="airlock_handrail_003_center" class="iva_marker" />
+            <geom class="iva_collision" name="airlock_handrail_003_bar" type="box" size="0.2446191415 0.017460823 0.009352928" pos="0 0 0" />
+            <geom class="iva_collision" name="airlock_handrail_003_support_0" type="box" size="0.02286010811403 0.0389855884115 0.01662659491365" pos="-0.2539965518858 0.02146270301608 0.000370187145834" />
+            <geom class="iva_collision" name="airlock_handrail_003_support_1" type="box" size="0.02285950014666 0.03898549015132 0.01662664259789" pos="0.2540313950631 0.02146245988212 0.0003702110473221" />
+          </body>
+          <body name="airlock_handrail_004" pos="-1.022158023163 4.720330321062e-07 0.722946049757" quat="-1.521312185476e-06 0.7071066942104 0.7071068681589 -1.725722139542e-06">
+            <geom class="iva_visual" type="mesh" name="airlock_handrail_004_visual" mesh="airlock_handrail_004" material="Generic_HubAndMetals" user="171" />
+            <site name="airlock_handrail_004_center" class="iva_marker" />
+            <geom class="iva_collision" name="airlock_handrail_004_bar" type="box" size="0.498845291 0.0174609185 0.0093529375" pos="0 0 0" />
+            <geom class="iva_collision" name="airlock_handrail_004_support_0" type="box" size="0.0166265497734 0.03898565123592 0.02286012205122" pos="-0.5079170097848 -0.02146268406739 -0.0003309732483074" />
+            <geom class="iva_collision" name="airlock_handrail_004_support_1" type="box" size="0.01662645440599 0.03898560249311 0.0228595021625" pos="0.5079510817985 -0.0214624827544 -0.0003316485608335" />
+          </body>
+          <body name="airlock_handrail_005" pos="1.020600458837 3.471447002501e-05 0.7141258497626" quat="2.155289524683e-06 0.7071066775922 0.7071068847741 2.225237001772e-06">
+            <geom class="iva_visual" type="mesh" name="airlock_handrail_005_visual" mesh="airlock_handrail_005" material="Generic_HubAndMetals" user="172" />
+            <site name="airlock_handrail_005_center" class="iva_marker" />
+            <geom class="iva_collision" name="airlock_handrail_005_bar" type="box" size="0.4988452 0.0174609185 0.0093529515" pos="0 0 0" />
+            <geom class="iva_collision" name="airlock_handrail_005_support_0" type="box" size="0.01662650228194 0.03898567244203 0.02285954031385" pos="-0.5079510316771 0.02146254528913 -0.000331542475483" />
+            <geom class="iva_collision" name="airlock_handrail_005_support_1" type="box" size="0.01662664533305 0.03898567370353 0.02286018404403" pos="0.5079170122224 0.02146265112115 -0.0003309412468106" />
+          </body>
+          <body name="airlock_handrail_006" pos="-1.022158053163 0.5072471255832 -0.201124195602" quat="-0.4999996099804 0.5000005790188 0.5000004690189 0.4999993419807">
+            <geom class="iva_visual" type="mesh" name="airlock_handrail_006_visual" mesh="airlock_handrail_006" material="Generic_HubAndMetals" user="173" />
+            <site name="airlock_handrail_006_center" class="iva_marker" />
+            <geom class="iva_collision" name="airlock_handrail_006_bar" type="box" size="0.244809741 0.0174609185 0.009353067" pos="0 0 0" />
+            <geom class="iva_collision" name="airlock_handrail_006_support_0" type="box" size="0.02285949938562 0.03898554303926 0.01662664478084" pos="-0.2542219779683 -0.02146244249808 0.0003702179572134" />
+            <geom class="iva_collision" name="airlock_handrail_006_support_1" type="box" size="0.02286012821442 0.03898554466694 0.01662664478084" pos="0.2541871377042 -0.02146263304927 0.0003704887185178" />
+          </body>
+          <body name="airlock_handrail_007" pos="-1.022157966163 -0.5081885544168 -0.2011241730375" quat="-0.4999997299803 0.5000004420192 0.5000003785193 0.4999994494806">
+            <geom class="iva_visual" type="mesh" name="airlock_handrail_007_visual" mesh="airlock_handrail_007" material="Generic_HubAndMetals" user="174" />
+            <site name="airlock_handrail_007_center" class="iva_marker" />
+            <geom class="iva_collision" name="airlock_handrail_007_bar" type="box" size="0.2448097115 0.0174609185 0.0093530675" pos="0 0 0" />
+            <geom class="iva_collision" name="airlock_handrail_007_support_0" type="box" size="0.02285951906145 0.03898559079964 0.01662654965475" pos="-0.2542218797561 -0.02146249008097 0.0003700887492092" />
+            <geom class="iva_collision" name="airlock_handrail_007_support_1" type="box" size="0.02286012404867 0.03898559228092 0.01662664502218" pos="0.2541871167067 -0.02146266349259 0.000370590558376" />
+          </body>
+          <body name="airlock_handrail_008" pos="-1.022158074163 0.5072473679675 0.477830350398" quat="-0.499998833978 0.5000016195176 0.5000012845177 0.499998261978">
+            <geom class="iva_visual" type="mesh" name="airlock_handrail_008_visual" mesh="airlock_handrail_008" material="Generic_HubAndMetals" user="175" />
+            <site name="airlock_handrail_008_center" class="iva_marker" />
+            <geom class="iva_collision" name="airlock_handrail_008_bar" type="box" size="0.079413726 0.0174609185 0.0093530675" pos="0 0 0" />
+            <geom class="iva_collision" name="airlock_handrail_008_support_0" type="box" size="0.02285953587002 0.03898554847165 0.01662654876704" pos="-0.08882597306541 -0.02146244432775 0.0003702452496511" />
+            <geom class="iva_collision" name="airlock_handrail_008_support_1" type="box" size="0.02286020344037 0.03898555237727 0.01662664510401" pos="0.08879105231068 -0.02146260152133 0.0003704579380746" />
+          </body>
+          <body name="airlock_handrail_009" pos="-1.022157987163 -0.5081884850326 0.4778303859625" quat="-0.4999988999783 0.500001498518 0.500001199018 0.4999984024783">
+            <geom class="iva_visual" type="mesh" name="airlock_handrail_009_visual" mesh="airlock_handrail_009" material="Generic_HubAndMetals" user="176" />
+            <site name="airlock_handrail_009_center" class="iva_marker" />
+            <geom class="iva_collision" name="airlock_handrail_009_bar" type="box" size="0.0794137335 0.0174609185 0.009353067" pos="0 0 0" />
+            <geom class="iva_collision" name="airlock_handrail_009_support_0" type="box" size="0.02285959090838 0.03898559487579 0.01662664332461" pos="-0.08882591976227 -0.02146249186476 0.000370174973883" />
+            <geom class="iva_collision" name="airlock_handrail_009_support_1" type="box" size="0.02286015119153 0.03898559830768 0.01662664494447" pos="0.08879111753419 -0.02146262999407 0.0003703644275188" />
+          </body>
+          <body name="airlock_handrail_010" pos="1.020600527837 -0.5074463957862 -0.1804428609166" quat="-0.5000003637298 0.49999947977 0.4999997647698 0.5000003917298">
+            <geom class="iva_visual" type="mesh" name="airlock_handrail_010_visual" mesh="airlock_handrail_010" material="Generic_HubAndMetals" user="177" />
+            <site name="airlock_handrail_010_center" class="iva_marker" />
+            <geom class="iva_collision" name="airlock_handrail_010_bar" type="box" size="0.244809546 0.0174609185 0.0093530675" pos="0 0 0" />
+            <geom class="iva_collision" name="airlock_handrail_010_support_0" type="box" size="0.02285949381675 0.03898559077793 0.01662650213465" pos="-0.2542217852865 0.02146249039756 -0.0003700727302352" />
+            <geom class="iva_collision" name="airlock_handrail_010_support_1" type="box" size="0.02286011966545 0.03898559212569 0.0166266451858" pos="0.2541869578563 0.02146264818193 -0.000370402215463" />
+          </body>
+          <body name="airlock_handrail_011" pos="1.020600471837 0.5079892512138 -0.1804428844811" quat="-0.5000003104799 0.49999951502 0.4999998275198 0.5000003469799">
+            <geom class="iva_visual" type="mesh" name="airlock_handrail_011_visual" mesh="airlock_handrail_011" material="Generic_HubAndMetals" user="178" />
+            <site name="airlock_handrail_011_center" class="iva_marker" />
+            <geom class="iva_collision" name="airlock_handrail_011_bar" type="box" size="0.244809568 0.017460966 0.0093529725" pos="0 0 0" />
+            <geom class="iva_collision" name="airlock_handrail_011_support_0" type="box" size="0.02285949252483 0.03898559123815 0.01662674063093" pos="-0.2542218112894 0.02146234702697 -0.0003700226335159" />
+            <geom class="iva_collision" name="airlock_handrail_011_support_1" type="box" size="0.02286012433394 0.03898559274092 0.01662645452863" pos="0.2541869854976 0.02146252295911 -0.0003704039629509" />
+          </body>
+          <body name="airlock_handrail_012" pos="1.020600549837 -0.507446495402 0.4985115290834" quat="-0.5000011919784 0.4999984610181 0.4999989365181 0.5000014104785">
+            <geom class="iva_visual" type="mesh" name="airlock_handrail_012_visual" mesh="airlock_handrail_012" material="Generic_HubAndMetals" user="179" />
+            <site name="airlock_handrail_012_center" class="iva_marker" />
+            <geom class="iva_collision" name="airlock_handrail_012_bar" type="box" size="0.0794137305 0.0174609185 0.00935302" pos="0 0 0" />
+            <geom class="iva_collision" name="airlock_handrail_012_support_0" type="box" size="0.02285956444332 0.03898559431235 0.01662654981836" pos="-0.08882593877708 0.02146249149885 -0.0003700978916295" />
+            <geom class="iva_collision" name="airlock_handrail_012_support_1" type="box" size="0.02286017241094 0.03898559730072 0.01662669286951" pos="0.08879109851982 0.0214626117771 -0.0003704640556924" />
+          </body>
+          <body name="airlock_handrail_013" pos="1.020600492837 0.5079893575981 0.4985114575189" quat="-0.500000932729 0.4999986607687 0.4999992447687 0.500001161729">
+            <geom class="iva_visual" type="mesh" name="airlock_handrail_013_visual" mesh="airlock_handrail_013" material="Generic_HubAndMetals" user="180" />
+            <site name="airlock_handrail_013_center" class="iva_marker" />
+            <geom class="iva_collision" name="airlock_handrail_013_bar" type="box" size="0.0794136985 0.017460966 0.0093530685" pos="0 0 0" />
+            <geom class="iva_collision" name="airlock_handrail_013_support_0" type="box" size="0.02285953323338 0.03898559606753 0.01662664558664" pos="-0.08882589740258 0.02146234895092 -0.0003700732153897" />
+            <geom class="iva_collision" name="airlock_handrail_013_support_1" type="box" size="0.02286014120115 0.03898559956833 0.01662655021921" pos="0.08879109220948 0.02146248985323 -0.0003705715326766" />
+          </body>
+          <body name="airlock_handrail_014" pos="-0.0002692181626937 -1.877201462441 0.707440067922" quat="-1.784002349433e-06 0.7071066298629 0.707106932505 -2.029424496763e-06">
+            <geom class="iva_visual" type="mesh" name="airlock_handrail_014_visual" mesh="airlock_handrail_014" material="Generic_HubAndMetals" user="181" />
+            <site name="airlock_handrail_014_center" class="iva_marker" />
+            <geom class="iva_collision" name="airlock_handrail_014_bar" type="box" size="0.341386802 0.0174609365 0.009352966" pos="0 0 0" />
+            <geom class="iva_collision" name="airlock_handrail_014_support_0" type="box" size="0.0351842020103 0.03518633544011 0.05228190738971" pos="-0.3457732480293 -1.428502442572e-05 -0.04068760867905" />
+            <geom class="iva_collision" name="airlock_handrail_014_support_1" type="box" size="0.03518405895914 0.0351863339501 0.05228195507341" pos="0.3492181975121 -1.409336606579e-05 -0.0406878975794" />
+          </body>
+          <body name="airlock_handrail_015" pos="0.4477105808373 -3.066793728423 0.5477471951128" quat="-0.237685382253 0.6659619785963 0.6659623701347 -0.2376855563386">
+            <geom class="iva_visual" type="mesh" name="airlock_handrail_015_visual" mesh="airlock_handrail_015" material="Generic_HubAndMetals" user="182" />
+            <site name="airlock_handrail_015_center" class="iva_marker" />
+            <geom class="iva_collision" name="airlock_handrail_015_bar" type="box" size="0.3413865165 0.0174609365 0.009352921" pos="0 0 0" />
+            <geom class="iva_collision" name="airlock_handrail_015_support_0" type="box" size="0.03518429793279 0.03518633273672 0.05228182781301" pos="-0.3457732539852 -1.423927353566e-05 -0.04068755930553" />
+            <geom class="iva_collision" name="airlock_handrail_015_support_1" type="box" size="0.03518410719792 0.0351863516952 0.05228187981703" pos="0.3492182392399 -1.404930558068e-05 -0.04068787155212" />
+          </body>
+          <body name="airlock_handrail_016" pos="0.7074399638373 -3.031519891123 -0.0003739201403303" quat="0.4997711266942 0.5002286542022 0.5002285512792 0.4997714586918">
+            <geom class="iva_visual" type="mesh" name="airlock_handrail_016_visual" mesh="airlock_handrail_016" material="Generic_HubAndMetals" user="183" />
+            <site name="airlock_handrail_016_center" class="iva_marker" />
+            <geom class="iva_collision" name="airlock_handrail_016_bar" type="box" size="0.341386611 0.0174609825 0.009352925" pos="0 0 0" />
+            <geom class="iva_collision" name="airlock_handrail_016_support_0" type="box" size="0.0351842968772 0.03518633062671 0.05228190486083" pos="-0.3457733330491 1.420875303618e-05 0.04068765419235" />
+            <geom class="iva_collision" name="airlock_handrail_016_support_1" type="box" size="0.03518410614234 0.0351863461508 0.05228187903779" pos="0.3492181601761 1.400421153037e-05 0.04068793057275" />
+          </body>
+          <body name="airlock_handrail_017" pos="0.4478650818373 -3.066793632966 -0.5476201218872" quat="0.2375233372932 0.6660200536924 0.6660199117786 0.2375235344868">
+            <geom class="iva_visual" type="mesh" name="airlock_handrail_017_visual" mesh="airlock_handrail_017" material="Generic_HubAndMetals" user="184" />
+            <site name="airlock_handrail_017_center" class="iva_marker" />
+            <geom class="iva_collision" name="airlock_handrail_017_bar" type="box" size="0.341386609 0.0174609935 0.009352916" pos="0 0 0" />
+            <geom class="iva_collision" name="airlock_handrail_017_support_0" type="box" size="0.03518429401788 0.03518637272903 0.05228183171989" pos="-0.3457729496076 1.402224403576e-05 0.04068754437992" />
+            <geom class="iva_collision" name="airlock_handrail_017_support_1" type="box" size="0.035184103283 0.03518636863351 0.05228185183952" pos="0.3492177806781 1.389347789891e-05 0.04068783432283" />
+          </body>
+          <body name="airlock_handrail_018" pos="-0.4476669881627 -3.066793633939 -0.5477815868872" quat="-0.2376583702026 0.665972016203 0.6659716626289 -0.2376584046116">
+            <geom class="iva_visual" type="mesh" name="airlock_handrail_018_visual" mesh="airlock_handrail_018" material="Generic_HubAndMetals" user="185" />
+            <site name="airlock_handrail_018_center" class="iva_marker" />
+            <geom class="iva_collision" name="airlock_handrail_018_bar" type="box" size="0.341386611 0.0174609585 0.0093529075" pos="0 0 0" />
+            <geom class="iva_collision" name="airlock_handrail_018_support_0" type="box" size="0.03518410651238 0.03518635162621 0.05228186672246" pos="-0.3457731333454 1.397159908065e-05 0.04068750544898" />
+            <geom class="iva_collision" name="airlock_handrail_018_support_1" type="box" size="0.03518410651236 0.03518637977931 0.05228181028229" pos="0.3492177876752 1.377580847615e-05 0.04068785935015" />
+          </body>
+          <body name="airlock_handrail_019" pos="-0.7074391101627 -3.066793633297 0.000695287112848" quat="0.4996592617745 0.500340609643 0.5003407402381 0.4996589237901">
+            <geom class="iva_visual" type="mesh" name="airlock_handrail_019_visual" mesh="airlock_handrail_019" material="Generic_HubAndMetals" user="186" />
+            <site name="airlock_handrail_019_center" class="iva_marker" />
+            <geom class="iva_collision" name="airlock_handrail_019_bar" type="box" size="0.341386611 0.0174610025 0.009352955" pos="0 0 0" />
+            <geom class="iva_collision" name="airlock_handrail_019_support_0" type="box" size="0.03518429736243 0.03518630408614 0.05228181791895" pos="-0.3457733317561 -1.384551853089e-05 -0.04068756783892" />
+            <geom class="iva_collision" name="airlock_handrail_019_support_1" type="box" size="0.03518410662756 0.03518633472465 0.05228174647266" pos="0.3492181614691 -1.362833183677e-05 -0.04068778363826" />
+          </body>
+          <body name="airlock_handrail_020" pos="0.4478651078373 -1.877201223966 -0.547620094078" quat="0.2375235373222 0.6660200077821 0.6660198208002 0.2375237182961">
+            <geom class="iva_visual" type="mesh" name="airlock_handrail_020_visual" mesh="airlock_handrail_020" material="Generic_HubAndMetals" user="187" />
+            <site name="airlock_handrail_020_center" class="iva_marker" />
+            <geom class="iva_collision" name="airlock_handrail_020_bar" type="box" size="0.341386657 0.017460975 0.0093529015" pos="0 0 0" />
+            <geom class="iva_collision" name="airlock_handrail_020_support_0" type="box" size="0.03518419935046 0.03518635215127 0.05228182363173" pos="-0.3457736611803 1.397343066059e-05 0.04068756149478" />
+            <geom class="iva_collision" name="airlock_handrail_020_support_1" type="box" size="0.03518415166673 0.03518639869319 0.0522818609114" pos="0.3492180704634 1.386007690138e-05 0.04068786549634" />
+          </body>
+          <body name="airlock_handrail_021" pos="-0.4476669481627 -1.877201272939 -0.547781587078" quat="-0.2376584016405 0.6659720396974 0.6659716249545 -0.237658412909">
+            <geom class="iva_visual" type="mesh" name="airlock_handrail_021_visual" mesh="airlock_handrail_021" material="Generic_HubAndMetals" user="188" />
+            <site name="airlock_handrail_021_center" class="iva_marker" />
+            <geom class="iva_collision" name="airlock_handrail_021_bar" type="box" size="0.341386612 0.017460977 0.0093528925" pos="0 0 0" />
+            <geom class="iva_collision" name="airlock_handrail_021_support_0" type="box" size="0.0351842034245 0.03518633472215 0.05228186833755" pos="-0.3457736146622 1.398844086442e-05 0.04068751034049" />
+            <geom class="iva_collision" name="airlock_handrail_021_support_1" type="box" size="0.03518415574075 0.03518634336363 0.05228182781457" pos="0.3492181169816 1.373013076316e-05 0.0406878587801" />
+          </body>
+          <body name="airlock_handrail_022" pos="-0.0002692181626937 -3.058893966441 0.7074400683999" quat="-1.758900058797e-06 0.7071066298629 0.7071069325049 -2.068668923044e-06">
+            <geom class="iva_visual" type="mesh" name="airlock_handrail_022_visual" mesh="airlock_handrail_022" material="Generic_HubAndMetals" user="189" />
+            <site name="airlock_handrail_022_center" class="iva_marker" />
+            <geom class="iva_collision" name="airlock_handrail_022_bar" type="box" size="0.3413868025 0.0174609365 0.00935295" pos="0 0 0" />
+            <geom class="iva_collision" name="airlock_handrail_022_support_0" type="box" size="0.03518410712118 0.03518633405481 0.05228183742543" pos="-0.3457737332536 -1.428518380402e-05 -0.04068755328493" />
+            <geom class="iva_collision" name="airlock_handrail_022_support_1" type="box" size="0.03518410712117 0.03518633554497 0.05228193279291" pos="0.3492183321762 -1.409054446369e-05 -0.04068785774589" />
+          </body>
+        </body>
+      </body>
+      <body name="airlock_hatch_stbd" pos="-0.00813863134094 1.83369672886 -0.1718324397112" quat="-0.3945006993621 0.4957669811822 -0.4817412845393 0.6054003909337">
+        <geom class="iva_visual" type="mesh" name="airlock_hatch_stbd_visual" mesh="Airlock_Int_Hatch_Stbd__0" material="Generic_HubAndMetals" />
+      </body>
+      <body name="airlock_racks" pos="3.384831329996e-05 -1.186986357059 0.0008755849681832" quat="1 -8.146033536605e-08 0 0">
+        <body name="airlock_se_191_stowage_rack" pos="0.002920999926937 2.773710418152e-07 1.699920294584" quat="1 -6.617444900424e-24 0 0">
+          <body name="airlock_inside_light" pos="-0.002919977903366 -0.06677179655516 -1.699920272827" quat="1 -6.617444900424e-24 0 0">
+            <geom class="iva_visual" type="mesh" name="airlock_inside_light_visual" mesh="Airlock_InsideLight__1" material="Airlock_2" />
+            <body name="airlock_handles_metallics_002" pos="0 -1.972152263053e-31 0" quat="1 8.146033536605e-08 0 0">
+              <geom class="iva_visual" type="mesh" name="airlock_handles_metallics_002_visual" mesh="Airlock_Int_Handles_Metallics.002__0" material="Generic_HubAndMetals" />
+            </body>
+            <body name="airlock_lights_illum_001" pos="0 -1.972152263053e-31 0" quat="1 8.146033536605e-08 0 0">
+              <geom class="iva_visual" type="mesh" name="airlock_lights_illum_001_visual" mesh="Airlock_Int_Lights_Illum.001__0" material="Generic_Lights" />
+            </body>
+          </body>
+          <body name="airlock_lights_illum" pos="-0.002919977903366 -0.06677179655516 -1.699920272827" quat="1 -6.617444900424e-24 0 0">
+            <geom class="iva_visual" type="mesh" name="airlock_lights_illum_visual" mesh="Airlock_Int_Lights_Illum__0" material="Generic_Lights" />
+          </body>
+          <body name="airlock_se_191_stowage_rack_1" pos="-0.002919977903366 -0.06677179655516 -1.699920272827" quat="1 -6.617444900424e-24 0 0">
+            <geom class="iva_visual" type="mesh" name="airlock_se_191_stowage_rack_1_visual_00" mesh="Airlock_Int_se_191_stowage_rack_1__0" material="Generic_HubAndMetals" />
+            <geom class="iva_visual" type="mesh" name="airlock_se_191_stowage_rack_1_visual_01" mesh="Airlock_Int_se_191_stowage_rack_1__1" material="Airlock_2" />
+            <geom class="iva_visual" type="mesh" name="airlock_se_191_stowage_rack_1_visual_02" mesh="Airlock_Int_se_191_stowage_rack_1__2" material="Airlock_1" />
+          </body>
+        </body>
+      </body>
+      <body name="airlock_wall_starboard" pos="3.384831329996e-05 -1.186986357059 0.0008755849681832" quat="1 -8.146033536605e-08 0 0">
+        <geom class="iva_visual" type="mesh" name="airlock_wall_starboard_visual" mesh="Airlock_Int_Wall_Starboard__0" material="Airlock_1" />
+      </body>
+      <body name="airlock_patches_cutout" pos="3.487015060629e-05 -1.253757876243 0.0008756067251055" quat="1 0 0 0">
+        <geom class="iva_visual" type="mesh" name="airlock_patches_cutout_visual" mesh="Airlock_Patches_Cutout__0" material="Patches1" />
+      </body>
+      <site class="iva_marker" name="airlock_port_unity" pos="0 0 0" quat="-0.4999999892262 0.5000000107738 0.5000000510458 0.4999999489542" />
+      <geom class="iva_collision" name="airlock_entry_xn" type="box" size="0.502 0.155 1.74" pos="-1.238 -0.155 0" />
+      <geom class="iva_collision" name="airlock_entry_xp" type="box" size="0.502 0.155 1.74" pos="1.238 -0.155 0" />
+      <geom class="iva_collision" name="airlock_entry_zn" type="box" size="1.74 0.155 0.502" pos="0 -0.155 -1.238" />
+      <geom class="iva_collision" name="airlock_entry_zp" type="box" size="1.74 0.155 0.502" pos="0 -0.155 1.238" />
+      <geom class="iva_collision" name="airlock_equipment_xn" type="box" size="0.325 0.88 1.74" pos="-1.415 -1.19 0" />
+      <geom class="iva_collision" name="airlock_equipment_xp" type="box" size="0.325 0.88 1.74" pos="1.415 -1.19 0" />
+      <geom class="iva_collision" name="airlock_stowage_0" type="box" size="1.16 0.88 0.055" pos="0 -1.19 -1.685" />
+      <geom class="iva_collision" name="airlock_stowage_1" type="box" size="1.16 0.88 0.055" pos="0 -1.19 1.685" />
+      <geom class="iva_collision" name="airlock_transfer_xn" type="box" size="0.5 0.275 1.74" pos="-1.24 -2.345 0" />
+      <geom class="iva_collision" name="airlock_transfer_xp" type="box" size="0.5 0.275 1.74" pos="1.24 -2.345 0" />
+      <geom class="iva_collision" name="airlock_transfer_zn" type="box" size="1.74 0.275 0.5" pos="0 -2.345 -1.24" />
+      <geom class="iva_collision" name="airlock_transfer_zp" type="box" size="1.74 0.275 0.5" pos="0 -2.345 1.24" />
+      <geom class="iva_collision" name="airlock_crew_lock_00" type="box" size="0.16 0.2947441116742 1.21" pos="0 -3.825 0.94" quat="-0.5 0.5 0.5 0.5" />
+      <geom class="iva_collision" name="airlock_crew_lock_01" type="box" size="0.16 0.2947441116742 1.21" pos="0.47 -3.825 0.8140638795574" quat="-0.6123724356958 0.6123724356958 0.3535533905933 0.3535533905933" />
+      <geom class="iva_collision" name="airlock_crew_lock_02" type="box" size="0.16 0.2947441116742 1.21" pos="0.8140638795574 -3.825 0.47" quat="-0.6830127018922 0.6830127018922 0.1830127018922 0.1830127018922" />
+      <geom class="iva_collision" name="airlock_crew_lock_03" type="box" size="0.16 0.2947441116742 1.21" pos="0.94 -3.825 5.755839955993e-17" quat="-0.7071067811865 0.7071067811865 2.164890140589e-17 2.164890140589e-17" />
+      <geom class="iva_collision" name="airlock_crew_lock_04" type="box" size="0.16 0.2947441116742 1.21" pos="0.8140638795574 -3.825 -0.47" quat="-0.6830127018922 0.6830127018922 -0.1830127018922 -0.1830127018922" />
+      <geom class="iva_collision" name="airlock_crew_lock_05" type="box" size="0.16 0.2947441116742 1.21" pos="0.47 -3.825 -0.8140638795574" quat="-0.6123724356958 0.6123724356958 -0.3535533905933 -0.3535533905933" />
+      <geom class="iva_collision" name="airlock_crew_lock_06" type="box" size="0.16 0.2947441116742 1.21" pos="1.151167991199e-16 -3.825 -0.94" quat="-0.5 0.5 -0.5 -0.5" />
+      <geom class="iva_collision" name="airlock_crew_lock_07" type="box" size="0.16 0.2947441116742 1.21" pos="-0.47 -3.825 -0.8140638795574" quat="0.3535533905933 -0.3535533905933 0.6123724356958 0.6123724356958" />
+      <geom class="iva_collision" name="airlock_crew_lock_08" type="box" size="0.16 0.2947441116742 1.21" pos="-0.8140638795574 -3.825 -0.47" quat="0.1830127018922 -0.1830127018922 0.6830127018922 0.6830127018922" />
+      <geom class="iva_collision" name="airlock_crew_lock_09" type="box" size="0.16 0.2947441116742 1.21" pos="-0.94 -3.825 -1.726751986798e-16" quat="6.494670421766e-17 -6.494670421766e-17 0.7071067811865 0.7071067811865" />
+      <geom class="iva_collision" name="airlock_crew_lock_10" type="box" size="0.16 0.2947441116742 1.21" pos="-0.8140638795574 -3.825 0.47" quat="-0.1830127018922 0.1830127018922 0.6830127018922 0.6830127018922" />
+      <geom class="iva_collision" name="airlock_crew_lock_11" type="box" size="0.16 0.2947441116742 1.21" pos="-0.47 -3.825 0.8140638795574" quat="-0.3535533905933 0.3535533905933 0.6123724356958 0.6123724356958" />
+      <geom class="iva_collision" name="airlock_eva_hatch" type="box" size="0.52 0.51 0.0415" pos="0 -4.15 -0.7885" />
+      <geom class="iva_collision" name="airlock_end" type="box" size="0.87 0.05 0.87" pos="0 -5.08 0" />
+    </body>
+  </worldbody>
+</mujoco>

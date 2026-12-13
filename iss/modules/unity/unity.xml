@@ -1,0 +1,279 @@
+<mujoco model="unity">
+  <compiler inertiafromgeom="false" fusestatic="false" />
+  <option gravity="0 0 0" />
+  <default>
+    <default class="iva_visual">
+      <geom contype="0" conaffinity="0" />
+    </default>
+    <default class="iva_collision">
+      <geom contype="0" conaffinity="1" group="3" rgba="0 0 0 0" />
+    </default>
+    <default class="iva_marker">
+      <site type="sphere" size="0.005" rgba="0 0 0 0" />
+    </default>
+  </default>
+  <asset>
+    <texture type="2d" name="EXPRESS_Racks_ATLAS_Diffuse" file="textures/EXPRESS_Racks_ATLAS_Diffuse.png" nchannel="3" />
+    <texture type="2d" name="EXPRESS_Racks_ATLAS_Normal" file="textures/EXPRESS_Racks_ATLAS_Normal.png" nchannel="3" />
+    <texture type="2d" name="EXPRESS_Racks_ATLAS_Metallic" file="textures/EXPRESS_Racks_ATLAS_Metallic.png" nchannel="1" />
+    <material name="EXPRESS_Racks_ATLAS" metallic="1" roughness="0.5">
+      <layer role="rgb" texture="EXPRESS_Racks_ATLAS_Diffuse" />
+      <layer role="normal" texture="EXPRESS_Racks_ATLAS_Normal" />
+      <layer role="metallic" texture="EXPRESS_Racks_ATLAS_Metallic" />
+    </material>
+    <texture type="2d" name="Patches1_Diffuse" file="textures/Patches1_Diffuse.png" nchannel="4" />
+    <material name="Patches1" metallic="0" roughness="0.1">
+      <layer role="rgb" texture="Patches1_Diffuse" />
+    </material>
+    <texture type="2d" name="Generic_HubAndMetals_Diffuse" file="textures/Generic_HubAndMetals_Diffuse.png" nchannel="3" />
+    <texture type="2d" name="Generic_HubAndMetals_Normal" file="textures/Generic_HubAndMetals_Normal.png" nchannel="3" />
+    <texture type="2d" name="Generic_HubAndMetals_Metallic" file="textures/Generic_HubAndMetals_Metallic.png" nchannel="1" />
+    <material name="Generic_HubAndMetals" metallic="1" roughness="0.5">
+      <layer role="rgb" texture="Generic_HubAndMetals_Diffuse" />
+      <layer role="normal" texture="Generic_HubAndMetals_Normal" />
+      <layer role="metallic" texture="Generic_HubAndMetals_Metallic" />
+    </material>
+    <material name="Generic_Lights" metallic="1" roughness="0.5">
+      <layer role="rgb" texture="Generic_HubAndMetals_Diffuse" />
+      <layer role="emissive" texture="Generic_HubAndMetals_Diffuse" />
+      <layer role="normal" texture="Generic_HubAndMetals_Normal" />
+      <layer role="metallic" texture="Generic_HubAndMetals_Metallic" />
+    </material>
+    <material name="Node1_Int_Bulkhead" metallic="0" roughness="0.5" rgba="0.8000000119209 0.8000000119209 0.8000000119209 1" />
+    <material name="Node1_Int_Rack" metallic="0" roughness="0.5" rgba="0.8000000119209 0.8000000119209 0.8000000119209 1" />
+    <mesh name="EXPRESS_Racks_ATLAS_Galley_Base__0" file="meshes/EXPRESS_Racks_ATLAS_Galley_Base__0.obj" inertia="shell" />
+    <mesh name="EXPRESS_Racks_ATLAS_Biofuel_FRIDGE_01__0" file="meshes/EXPRESS_Racks_ATLAS_Biofuel_FRIDGE_01__0.obj" inertia="shell" />
+    <mesh name="EXPRESS_Racks_ATLAS_Biofuel_FRIDGE_02__0" file="meshes/EXPRESS_Racks_ATLAS_Biofuel_FRIDGE_02__0.obj" inertia="shell" />
+    <mesh name="EXPRESS_Racks_ATLAS_Galley_Food_Warmer_01__0" file="meshes/EXPRESS_Racks_ATLAS_Galley_Food_Warmer_01__0.obj" inertia="shell" />
+    <mesh name="EXPRESS_Racks_ATLAS_Galley_Food_Warmer_02__0" file="meshes/EXPRESS_Racks_ATLAS_Galley_Food_Warmer_02__0.obj" inertia="shell" />
+    <mesh name="EXPRESS_Racks_ATLAS_Galley_Middle__0" file="meshes/EXPRESS_Racks_ATLAS_Galley_Middle__0.obj" inertia="shell" />
+    <mesh name="EXPRESS_Racks_ATLAS_PWD__0" file="meshes/EXPRESS_Racks_ATLAS_PWD__0.obj" inertia="shell" />
+    <mesh name="unity_int_00_remainder" file="meshes/unity_int_00_remainder.obj" inertia="shell" />
+    <mesh name="Node1_Int__1" file="meshes/Node1_Int__1.obj" inertia="shell" />
+    <mesh name="Node1_Int__2" file="meshes/Node1_Int__2.obj" inertia="shell" />
+    <mesh name="unity_handrail_001" file="meshes/unity_handrail_001.obj" inertia="shell" />
+    <mesh name="unity_handrail_002" file="meshes/unity_handrail_002.obj" inertia="shell" />
+    <mesh name="unity_handrail_003" file="meshes/unity_handrail_003.obj" inertia="shell" />
+    <mesh name="unity_handrail_004" file="meshes/unity_handrail_004.obj" inertia="shell" />
+    <mesh name="unity_handrail_005" file="meshes/unity_handrail_005.obj" inertia="shell" />
+    <mesh name="unity_handrail_006" file="meshes/unity_handrail_006.obj" inertia="shell" />
+    <mesh name="unity_handrail_007" file="meshes/unity_handrail_007.obj" inertia="shell" />
+    <mesh name="unity_handrail_008" file="meshes/unity_handrail_008.obj" inertia="shell" />
+    <mesh name="unity_handrail_009" file="meshes/unity_handrail_009.obj" inertia="shell" />
+    <mesh name="unity_handrail_010" file="meshes/unity_handrail_010.obj" inertia="shell" />
+    <mesh name="unity_handrail_011" file="meshes/unity_handrail_011.obj" inertia="shell" />
+    <mesh name="unity_handrail_012" file="meshes/unity_handrail_012.obj" inertia="shell" />
+    <mesh name="unity_handrail_013" file="meshes/unity_handrail_013.obj" inertia="shell" />
+    <mesh name="unity_handrail_014" file="meshes/unity_handrail_014.obj" inertia="shell" />
+    <mesh name="unity_handrail_015" file="meshes/unity_handrail_015.obj" inertia="shell" />
+    <mesh name="Node1_Int_Lights__0" file="meshes/Node1_Int_Lights__0.obj" inertia="shell" />
+    <mesh name="Node1_Int_Metal_Hatch_Aft_Closed__0" file="meshes/Node1_Int_Metal_Hatch_Aft_Closed__0.obj" inertia="shell" />
+    <mesh name="Node1_Int_Metal_Hatch_Fwd__0" file="meshes/Node1_Int_Metal_Hatch_Fwd__0.obj" inertia="shell" />
+    <mesh name="Node1_Int_Metal_Hatch_Nadir_Closed__0" file="meshes/Node1_Int_Metal_Hatch_Nadir_Closed__0.obj" inertia="shell" />
+    <mesh name="Node1_Int_Metal_Hatch_Port__0" file="meshes/Node1_Int_Metal_Hatch_Port__0.obj" inertia="shell" />
+    <mesh name="Node1_Int_Metal_Hatch_Stbd__0" file="meshes/Node1_Int_Metal_Hatch_Stbd__0.obj" inertia="shell" />
+    <mesh name="Node1_Int_Metal_Hatch_Zenith_Closed__0" file="meshes/Node1_Int_Metal_Hatch_Zenith_Closed__0.obj" inertia="shell" />
+    <mesh name="Node1_Patches_Cutout__0" file="meshes/Node1_Patches_Cutout__0.obj" inertia="shell" />
+  </asset>
+  <worldbody>
+    <body name="unity" pos="0 0 0" quat="1 0 0 0">
+      <body name="unity_express_galley" pos="-1.877678942355 1.049817014686 -0.05410232379547" quat="1 8.146034247147e-08 2.894052729782e-22 -3.552713678801e-15">
+        <geom class="iva_visual" type="mesh" name="unity_express_galley_visual" mesh="EXPRESS_Racks_ATLAS_Galley_Base__0" material="EXPRESS_Racks_ATLAS" />
+        <body name="unity_express_galley_biofuel_fridge_01" pos="-0.240781211853 -2.678618331586e-07 0.6973202645779" quat="1 2.09548751014e-24 -3.213043975083e-38 5.362156154893e-44">
+          <geom class="iva_visual" type="mesh" name="unity_express_galley_biofuel_fridge_01_visual" mesh="EXPRESS_Racks_ATLAS_Biofuel_FRIDGE_01__0" material="EXPRESS_Racks_ATLAS" />
+        </body>
+        <body name="unity_express_galley_biofuel_fridge_02" pos="-0.240781211853 -6.93198336954e-07 0.4280679166318" quat="1 2.09548751014e-24 -3.213043975083e-38 5.362156154893e-44">
+          <geom class="iva_visual" type="mesh" name="unity_express_galley_biofuel_fridge_02_visual" mesh="EXPRESS_Racks_ATLAS_Biofuel_FRIDGE_02__0" material="EXPRESS_Racks_ATLAS" />
+        </body>
+        <body name="unity_express_galley_food_warmer_01" pos="-0.2407810211182 1.551753241458e-06 0.1588155448434" quat="1 2.09548751014e-24 -3.213043975083e-38 5.362156154893e-44">
+          <geom class="iva_visual" type="mesh" name="unity_express_galley_food_warmer_01_visual" mesh="EXPRESS_Racks_ATLAS_Galley_Food_Warmer_01__0" material="EXPRESS_Racks_ATLAS" />
+        </body>
+        <body name="unity_express_galley_food_warmer_02" pos="0.2407833099365 7.88814149999e-07 0.1588177382945" quat="1 2.09548751014e-24 -3.213043975083e-38 5.362156154893e-44">
+          <geom class="iva_visual" type="mesh" name="unity_express_galley_food_warmer_02_visual" mesh="EXPRESS_Racks_ATLAS_Galley_Food_Warmer_02__0" material="EXPRESS_Racks_ATLAS" />
+        </body>
+        <body name="unity_express_galley_middle" pos="-4.234313964835e-05 1.877899345359e-06 -0.1807584345344" quat="1 2.09548751014e-24 -3.213043975083e-38 5.362156154893e-44">
+          <geom class="iva_visual" type="mesh" name="unity_express_galley_middle_visual" mesh="EXPRESS_Racks_ATLAS_Galley_Middle__0" material="EXPRESS_Racks_ATLAS" />
+        </body>
+        <body name="unity_express_galley_pwd" pos="0.2408107757568 8.54613895207e-07 0.5626936852931" quat="1 2.09548751014e-24 -3.213043975083e-38 5.362156154893e-44">
+          <geom class="iva_visual" type="mesh" name="unity_express_galley_pwd_visual" mesh="EXPRESS_Racks_ATLAS_PWD__0" material="EXPRESS_Racks_ATLAS" />
+        </body>
+      </body>
+      <body name="unity_int" pos="-1.757969177262e-07 0.0008736858290272 3.420673376891e-05" quat="1 0 0 0">
+        <geom class="iva_visual" type="mesh" name="unity_int_visual_00" mesh="unity_int_00_remainder" material="Generic_HubAndMetals" />
+        <geom class="iva_visual" type="mesh" name="unity_int_visual_01" mesh="Node1_Int__1" material="Node1_Int_Bulkhead" />
+        <geom class="iva_visual" type="mesh" name="unity_int_visual_02" mesh="Node1_Int__2" material="Node1_Int_Rack" />
+        <body name="unity_handrail_001" pos="-1.368984363668 -0.1317035465967 -0.9914866336214" quat="0.500000074 0.4999998635 0.500000117 0.4999999455">
+          <geom class="iva_visual" type="mesh" name="unity_handrail_001_visual" mesh="unity_handrail_001" material="Generic_HubAndMetals" user="58" />
+          <site name="unity_handrail_001_center" class="iva_marker" />
+          <geom class="iva_collision" name="unity_handrail_001_bar" type="box" size="0.502816996 0.017460394 0.0093528745" pos="0 0 0" />
+          <geom class="iva_collision" name="unity_handrail_001_support_0" type="box" size="0.02286002984013 0.03898563697263 0.0166265002519" pos="-0.5120663513074 -0.02167249417241 0.0002041961800731" />
+          <geom class="iva_collision" name="unity_handrail_001_support_1" type="box" size="0.02286003691792 0.03898558764423 0.0166265002519" pos="0.5126460857282 -0.02167215206072 0.0002043241925419" />
+        </body>
+        <body name="unity_handrail_002" pos="-1.368780149668 0.6651179844033 -0.9914868236214" quat="0.5000004942494 0.4999996347502 0.4999996197502 0.5000002512496">
+          <geom class="iva_visual" type="mesh" name="unity_handrail_002_visual" mesh="unity_handrail_002" material="Generic_HubAndMetals" user="59" />
+          <site name="unity_handrail_002_center" class="iva_marker" />
+          <geom class="iva_collision" name="unity_handrail_002_bar" type="box" size="0.07879667 0.017460506 0.009352907" pos="0 0 0" />
+          <geom class="iva_collision" name="unity_handrail_002_support_0" type="box" size="0.02286005110176 0.03898567067854 0.01662650619193" pos="-0.08836343504535 -0.02167217047306 2.002715130713e-08" />
+          <geom class="iva_collision" name="unity_handrail_002_support_1" type="box" size="0.02286002716795 0.03898559580849 0.01662650619193" pos="0.08880351258441 -0.02167213811267 -2.552387957065e-08" />
+        </body>
+        <body name="unity_handrail_003" pos="-2.384215212668 0.2464025124033 -0.9914875866214" quat="0.500000065 0.499999872 0.500000128 0.499999935">
+          <geom class="iva_visual" type="mesh" name="unity_handrail_003_visual" mesh="unity_handrail_003" material="Generic_HubAndMetals" user="60" />
+          <site name="unity_handrail_003_center" class="iva_marker" />
+          <geom class="iva_collision" name="unity_handrail_003_bar" type="box" size="0.497416017 0.017460394 0.0093528115" pos="0 0 0" />
+          <geom class="iva_collision" name="unity_handrail_003_support_0" type="box" size="0.02286004180918 0.03898558908559 0.01662654777607" pos="-0.5065790522961 -0.02150851044807 -0.00205446902104" />
+          <geom class="iva_collision" name="unity_handrail_003_support_1" type="box" size="0.02286002499701 0.03898558703788 0.01662654777607" pos="0.5075188946194 -0.02167205688767 6.376806109369e-08" />
+        </body>
+        <body name="unity_handrail_004" pos="-2.384215022668 -0.5557574585967 -0.9914873006214" quat="0.4999994712498 0.5000001512498 0.5000006862498 0.4999996912498">
+          <geom class="iva_visual" type="mesh" name="unity_handrail_004_visual" mesh="unity_handrail_004" material="Generic_HubAndMetals" user="61" />
+          <site name="unity_handrail_004_center" class="iva_marker" />
+          <geom class="iva_collision" name="unity_handrail_004_bar" type="box" size="0.0787241675 0.0174604175 0.0093528285" pos="0 0 0" />
+          <geom class="iva_collision" name="unity_handrail_004_support_0" type="box" size="0.02286005831825 0.0389856006139 0.0166265546283" pos="-0.08801265573338 -0.02150873117147 -0.002054414645019" />
+          <geom class="iva_collision" name="unity_handrail_004_support_1" type="box" size="0.02286002499699 0.03898564500338 0.01662655462823" pos="0.08855342288422 -0.02167246508469 -6.71706398038e-08" />
+        </body>
+        <body name="unity_handrail_005" pos="-0.6446431016684 1.025643216403 -0.1206507956214" quat="-0.6536499489045 -0.2697060655477 0.6536503715392 -0.2697064594901">
+          <geom class="iva_visual" type="mesh" name="unity_handrail_005_visual" mesh="unity_handrail_005" material="Generic_HubAndMetals" user="62" />
+          <site name="unity_handrail_005_center" class="iva_marker" />
+          <geom class="iva_collision" name="unity_handrail_005_bar" type="box" size="0.4989829505 0.017506259 0.009628664" pos="0 0 0" />
+          <geom class="iva_collision" name="unity_handrail_005_support_0" type="box" size="0.0294591007475 0.04785511911153 0.01410449501299" pos="-0.501322776882 0.03033287295272 0.0001484446130416" />
+          <geom class="iva_collision" name="unity_handrail_005_support_1" type="box" size="0.029463988328 0.04785513377276 0.01411026058801" pos="0.5146039289564 0.03033294249531 0.0001313437927281" />
+        </body>
+        <body name="unity_handrail_006" pos="0.6421032883316 -1.025642536597 -0.1155690896214" quat="-0.6536498269443 -0.2697063611256 0.653650249579 -0.269706755068">
+          <geom class="iva_visual" type="mesh" name="unity_handrail_006_visual" mesh="unity_handrail_006" material="Generic_HubAndMetals" user="63" />
+          <site name="unity_handrail_006_center" class="iva_marker" />
+          <geom class="iva_collision" name="unity_handrail_006_bar" type="box" size="0.498982956 0.017506259 0.009628674" pos="0 0 0" />
+          <geom class="iva_collision" name="unity_handrail_006_support_0" type="box" size="0.02945910021219 0.04785512659184 0.01410447258783" pos="-0.501322740905 -0.0303329076177 -0.000148393739054" />
+          <geom class="iva_collision" name="unity_handrail_006_support_1" type="box" size="0.02946401332858 0.04785512874329 0.01411027197225" pos="0.5146039394055 -0.03033291672038 -0.0001312377311932" />
+        </body>
+        <body name="unity_handrail_007" pos="0.6446429943316 1.023103474403 -0.1155697546214" quat="-0.6529119749812 0.2714876987971 0.652912552062 0.2714877192213">
+          <geom class="iva_visual" type="mesh" name="unity_handrail_007_visual" mesh="unity_handrail_007" material="Generic_HubAndMetals" user="64" />
+          <site name="unity_handrail_007_center" class="iva_marker" />
+          <geom class="iva_collision" name="unity_handrail_007_bar" type="box" size="0.4989829555 0.017506242 0.009628625" pos="0 0 0" />
+          <geom class="iva_collision" name="unity_handrail_007_support_0" type="box" size="0.02945909656253 0.04785509617054 0.01410443097828" pos="-0.5013227597834 0.03033284005645 0.0001482028440085" />
+          <geom class="iva_collision" name="unity_handrail_007_support_1" type="box" size="0.02946400172553 0.04785506334584 0.01411026398826" pos="0.5146039284679 0.03033290959789 0.0001310614785207" />
+        </body>
+        <body name="unity_handrail_008" pos="0.6421153553316 0.1704133634033 -1.025672146621" quat="0.653012852848 0.271288160716 0.2713535718781 0.6529503709316">
+          <geom class="iva_visual" type="mesh" name="unity_handrail_008_visual" mesh="unity_handrail_008" material="Generic_HubAndMetals" user="65" />
+          <site name="unity_handrail_008_center" class="iva_marker" />
+          <geom class="iva_collision" name="unity_handrail_008_bar" type="box" size="0.2493345445 0.017506248 0.0096246135" pos="0 0 0" />
+          <geom class="iva_collision" name="unity_handrail_008_support_0" type="box" size="0.02946510677135 0.04785159200427 0.01410713342801" pos="-0.2649449733991 -0.03033106048375 0.0001054992148543" />
+          <geom class="iva_collision" name="unity_handrail_008_support_1" type="box" size="0.02946020428874 0.04785125294555 0.0141013340356" pos="0.2436016867666 -0.03027192880171 0.0001486588529109" />
+        </body>
+        <body name="unity_handrail_009" pos="0.6421154743316 -0.6264161615967 -1.025671873621" quat="0.6530128937488 0.2712879713481 0.271353319143 0.6529505137372">
+          <geom class="iva_visual" type="mesh" name="unity_handrail_009_visual" mesh="unity_handrail_009" material="Generic_HubAndMetals" user="66" />
+          <site name="unity_handrail_009_center" class="iva_marker" />
+          <geom class="iva_collision" name="unity_handrail_009_bar" type="box" size="0.249334485 0.017506214 0.009624642" pos="0 0 0" />
+          <geom class="iva_collision" name="unity_handrail_009_support_0" type="box" size="0.02946509058963 0.04785155212175 0.01410712929652" pos="-0.2649450805865 -0.03033105615084 0.0001054991707944" />
+          <geom class="iva_collision" name="unity_handrail_009_support_1" type="box" size="0.02946013148262 0.04785124733662 0.01410132990471" pos="0.2436017136878 -0.0302719419929 0.0001486112907805" />
+        </body>
+        <body name="unity_handrail_010" pos="-2.452775273668 0.6592903804033 0.03936772137858" quat="-0.2714886394841 0.652911481019 0.2714888113112 0.6529122007725">
+          <geom class="iva_visual" type="mesh" name="unity_handrail_010_visual" mesh="unity_handrail_010" material="Generic_HubAndMetals" user="67" />
+          <site name="unity_handrail_010_center" class="iva_marker" />
+          <geom class="iva_collision" name="unity_handrail_010_bar" type="box" size="0.498982987 0.017506295 0.0096286835" pos="0 0 0" />
+          <geom class="iva_collision" name="unity_handrail_010_support_0" type="box" size="0.02946396610691 0.04785510814309 0.01411023270712" pos="-0.5146039199407 -0.03033299390405 0.0001311630029576" />
+          <geom class="iva_collision" name="unity_handrail_010_support_1" type="box" size="0.02945910236831 0.04785512354284 0.01410446676416" pos="0.5013228097341 -0.03033299973394 0.0001484114090509" />
+        </body>
+        <body name="unity_handrail_011" pos="-2.452958938668 -0.6421762795967 0.03936817437858" quat="-0.6536497915427 0.2697064647632 0.6536503717544 0.2697064411288">
+          <geom class="iva_visual" type="mesh" name="unity_handrail_011_visual" mesh="unity_handrail_011" material="Generic_HubAndMetals" user="68" />
+          <site name="unity_handrail_011_center" class="iva_marker" />
+          <geom class="iva_collision" name="unity_handrail_011_bar" type="box" size="0.498982958 0.0175061985 0.00962868" pos="0 0 0" />
+          <geom class="iva_collision" name="unity_handrail_011_support_0" type="box" size="0.02946400834433 0.04785501598877 0.01411022330737" pos="-0.5146039226455 -0.03033290167221 0.0001312030600514" />
+          <geom class="iva_collision" name="unity_handrail_011_support_1" type="box" size="0.02945909692179 0.04785503207689 0.01410444073562" pos="0.5013228070475 -0.03033286951908 0.0001483749639443" />
+        </body>
+        <body name="unity_handrail_012" pos="-2.466710028668 0.05320867240332 -0.6836327406214" quat="0.2705983603626 0.6532814024309 0.6532814242966 0.2705980733041">
+          <geom class="iva_visual" type="mesh" name="unity_handrail_012_visual" mesh="unity_handrail_012" material="Generic_HubAndMetals" user="69" />
+          <site name="unity_handrail_012_center" class="iva_marker" />
+          <geom class="iva_collision" name="unity_handrail_012_bar" type="box" size="0.2431949305 0.017460427 0.0093529075" pos="0 0 0" />
+          <geom class="iva_collision" name="unity_handrail_012_support_0" type="box" size="0.02286003385965 0.03898561924705 0.01662649241492" pos="-0.2525699181295 -0.02149875580623 -0.0009893926952252" />
+          <geom class="iva_collision" name="unity_handrail_012_support_1" type="box" size="0.02286002805528 0.03898568588982 0.01662661251469" pos="0.2525889895149 -0.02166232933048 0.001064848878929" />
+        </body>
+        <body name="unity_handrail_013" pos="1.439054731332 0.6887787224033 -0.0004171586214185" quat="-0.6537378713045 0.2694585573485 0.6538150624228 0.2693413181132">
+          <geom class="iva_visual" type="mesh" name="unity_handrail_013_visual" mesh="unity_handrail_013" material="Generic_HubAndMetals" user="70" />
+          <site name="unity_handrail_013_center" class="iva_marker" />
+          <geom class="iva_collision" name="unity_handrail_013_bar" type="box" size="0.3679913475 0.017506267 0.0093002755" pos="0 0 0" />
+          <geom class="iva_collision" name="unity_handrail_013_support_0" type="box" size="0.02946576958859 0.04786304958385 0.0141159468894" pos="-0.3726613297245 0.03033667041947 -3.672570867468e-06" />
+          <geom class="iva_collision" name="unity_handrail_013_support_1" type="box" size="0.02946077473445 0.04786277688068 0.01411021519638" pos="0.3622577646284 0.03025464151142 -0.0001408944851576" />
+        </body>
+        <body name="unity_handrail_014" pos="1.439055398332 -0.00041776659668 -0.6887769446214" quat="0.6527985799342 0.2717266863389 0.2718640027824 0.6527699334056">
+          <geom class="iva_visual" type="mesh" name="unity_handrail_014_visual" mesh="unity_handrail_014" material="Generic_HubAndMetals" user="71" />
+          <site name="unity_handrail_014_center" class="iva_marker" />
+          <geom class="iva_collision" name="unity_handrail_014_bar" type="box" size="0.3679913375 0.017506267 0.0093002775" pos="0 0 0" />
+          <geom class="iva_collision" name="unity_handrail_014_support_0" type="box" size="0.02946575758702 0.04786303643754 0.01411596544242" pos="-0.3726612826464 -0.03033665267033 3.704090572553e-06" />
+          <geom class="iva_collision" name="unity_handrail_014_support_1" type="box" size="0.02946077465373 0.04786277967609 0.0141102337475" pos="0.3622577997756 -0.03025462816541 0.0001409392936427" />
+        </body>
+        <body name="unity_handrail_015" pos="1.439054909332 -0.6887774685967 0.0004195073785815" quat="0.6538146611922 0.2693408490453 -0.6537384536124 0.2694585870115">
+          <geom class="iva_visual" type="mesh" name="unity_handrail_015_visual" mesh="unity_handrail_015" material="Generic_HubAndMetals" user="72" />
+          <site name="unity_handrail_015_center" class="iva_marker" />
+          <geom class="iva_collision" name="unity_handrail_015_bar" type="box" size="0.367991346 0.017506284 0.009300314" pos="0 0 0" />
+          <geom class="iva_collision" name="unity_handrail_015_support_0" type="box" size="0.02946076470082 0.04786278405174 0.01411021926705" pos="-0.3622577755273 -0.0302546288717 -0.0001409576503449" />
+          <geom class="iva_collision" name="unity_handrail_015_support_1" type="box" size="0.02946575955518 0.04786304325846 0.01411596776065" pos="0.372661390339 -0.0303366321855 -3.721344950447e-06" />
+        </body>
+      </body>
+      <body name="unity_lights" pos="-5.622884630832 -3.377325700768 3.475711235037e-05" quat="1 0 0 0">
+        <geom class="iva_visual" type="mesh" name="unity_lights_visual" mesh="Node1_Int_Lights__0" material="Generic_Lights" />
+      </body>
+      <body name="unity_metal_hatch_aft_closed" pos="-1.145098471316 0.0008740672987537 3.420629525604e-05" quat="-1.94707181104e-07 -3.18328327638e-21 -1.629206804304e-07 1">
+        <geom class="iva_visual" type="mesh" name="unity_metal_hatch_aft_closed_visual" mesh="Node1_Int_Metal_Hatch_Aft_Closed__0" material="Generic_HubAndMetals" />
+        <geom class="iva_collision" name="unity_metal_hatch_aft_closed_collision" type="box" size="0.08993584610612 0.75 0.75" pos="1.705037597585 0.001490195139773 -0.01535555039078" quat="1.94707181104e-07 -3.18328327638e-21 -1.629206804304e-07 1" />
+      </body>
+      <body name="unity_metal_hatch_fwd" pos="-1.757969177262e-07 0.0008736858290272 3.420673376891e-05" quat="1 0 0 0">
+        <geom class="iva_visual" type="mesh" name="unity_metal_hatch_fwd_visual" mesh="Node1_Int_Metal_Hatch_Fwd__0" material="Generic_HubAndMetals" />
+      </body>
+      <body name="unity_metal_hatch_nadir_closed" pos="-1.757969177262e-07 0.0008736858290272 3.420673376891e-05" quat="0.9200250094655 -0.391859645738 0 0">
+        <geom class="iva_visual" type="mesh" name="unity_metal_hatch_nadir_closed_visual" mesh="Node1_Int_Metal_Hatch_Nadir_Closed__0" material="Generic_HubAndMetals" />
+        <geom class="iva_collision" name="unity_metal_hatch_nadir_closed_collision" type="box" size="0.75 0.75 0.08596200200553" pos="-0.0001573562528278 1.223692952374 -1.157174705896" quat="0.9200250094655 0.391859645738 0 0" />
+      </body>
+      <body name="unity_metal_hatch_port" pos="-1.757969177262e-07 0.0008736858290272 3.420673376891e-05" quat="1 0 0 0">
+        <geom class="iva_visual" type="mesh" name="unity_metal_hatch_port_visual" mesh="Node1_Int_Metal_Hatch_Port__0" material="Generic_HubAndMetals" />
+      </body>
+      <body name="unity_metal_hatch_stbd" pos="-1.757969177262e-07 0.0008736858290272 3.420673376891e-05" quat="1 0 0 0">
+        <geom class="iva_visual" type="mesh" name="unity_metal_hatch_stbd_visual" mesh="Node1_Int_Metal_Hatch_Stbd__0" material="Generic_HubAndMetals" />
+      </body>
+      <body name="unity_metal_hatch_zenith_closed" pos="-1.757969177262e-07 0.0008736858290272 3.420673376891e-05" quat="0.3918592770515 0.9200251664974 0 0">
+        <geom class="iva_visual" type="mesh" name="unity_metal_hatch_zenith_closed_visual" mesh="Node1_Int_Metal_Hatch_Zenith_Closed__0" material="Generic_HubAndMetals" />
+        <geom class="iva_collision" name="unity_metal_hatch_zenith_closed_collision" type="box" size="0.75 0.75 0.08596193154536" pos="-0.0001573562528278 1.226869895821 -1.160227478721" quat="-0.3918592770515 0.9200251664974 0 0" />
+      </body>
+      <body name="unity_patches_cutout" pos="1.195346793182e-07 0.0008736858290272 3.530749088636e-05" quat="1 8.146034247147e-08 0 0">
+        <geom class="iva_visual" type="mesh" name="unity_patches_cutout_visual" mesh="Node1_Patches_Cutout__0" material="Patches1" />
+      </body>
+      <site class="iva_marker" name="unity_port_airlock" pos="0.001082323119324 -1.878780496229 4.223672051724e-07" quat="0.4999999958362 0.5000000041638 -0.4999999173461 0.5000000826539" />
+      <site class="iva_marker" name="unity_port_tranquility" pos="-0.001082323119324 1.880566518113 -7.164168058316e-07" quat="-0.4999993758868 0.5000006240829 0.5000038978378 0.4999961021614" />
+      <site class="iva_marker" name="unity_port_destiny" pos="1.905054256643 0 2.940496006592e-07" quat="-9.539367257093e-08 0.7071068093543 9.539368017099e-08 0.7071067530188" />
+      <geom class="iva_collision" name="unity_rack_bank_yn" type="box" size="0.905 0.065 1.2" pos="-1.595 -1.135 0" />
+      <geom class="iva_collision" name="unity_rack_bank_yp" type="box" size="0.905 0.065 1.2" pos="-1.595 1.135 0" />
+      <geom class="iva_collision" name="unity_rack_bank_zn" type="box" size="0.905 1.2 0.065" pos="-1.595 0 -1.135" />
+      <geom class="iva_collision" name="unity_rack_bank_zp" type="box" size="0.905 1.2 0.065" pos="-1.595 0 1.135" />
+      <geom class="iva_collision" name="unity_forward_yn" type="box" size="0.3925 0.065 1.2" pos="1.0825 -1.135 0" />
+      <geom class="iva_collision" name="unity_forward_yp" type="box" size="0.3925 0.065 1.2" pos="1.0825 1.135 0" />
+      <geom class="iva_collision" name="unity_forward_zn" type="box" size="0.3925 1.2 0.065" pos="1.0825 0 -1.135" />
+      <geom class="iva_collision" name="unity_forward_zp" type="box" size="0.3925 1.2 0.065" pos="1.0825 0 1.135" />
+      <geom class="iva_collision" name="unity_entry_yn" type="box" size="0.275 0.238 1.2" pos="-2.775 -0.962 0" />
+      <geom class="iva_collision" name="unity_entry_yp" type="box" size="0.275 0.238 1.2" pos="-2.775 0.962 0" />
+      <geom class="iva_collision" name="unity_entry_zn" type="box" size="0.275 1.2 0.238" pos="-2.775 0 -0.962" />
+      <geom class="iva_collision" name="unity_entry_zp" type="box" size="0.275 1.2 0.238" pos="-2.775 0 0.962" />
+      <geom class="iva_collision" name="unity_exit_yn" type="box" size="0.2175 0.242 1.2" pos="1.6925 -0.958 0" />
+      <geom class="iva_collision" name="unity_exit_yp" type="box" size="0.2175 0.242 1.2" pos="1.6925 0.958 0" />
+      <geom class="iva_collision" name="unity_exit_zn" type="box" size="0.2175 1.2 0.242" pos="1.6925 0 -0.958" />
+      <geom class="iva_collision" name="unity_exit_zp" type="box" size="0.2175 1.2 0.242" pos="1.6925 0 0.958" />
+      <geom class="iva_collision" name="unity_corner_0" type="box" size="0.14 0.375 0.69" pos="-0 -1.039446968344 -1.039446968344" quat="0.6532814824382 -0.2705980500731 0.6532814824382 -0.2705980500731" />
+      <geom class="iva_collision" name="unity_corner_1" type="box" size="0.14 0.375 0.69" pos="0 -1.039446968344 1.039446968344" quat="-0.2705980500731 0.6532814824382 -0.2705980500731 0.6532814824382" />
+      <geom class="iva_collision" name="unity_corner_2" type="box" size="0.14 0.375 0.69" pos="0 1.039446968344 -1.039446968344" quat="0.6532814824382 0.2705980500731 0.6532814824382 0.2705980500731" />
+      <geom class="iva_collision" name="unity_corner_3" type="box" size="0.14 0.375 0.69" pos="0 1.039446968344 1.039446968344" quat="0.2705980500731 0.6532814824382 0.2705980500731 0.6532814824382" />
+      <geom class="iva_collision" name="unity_branch_1_0_xn" type="box" size="0.19 0.405 1.07" pos="-0.88 -1.475 0" />
+      <geom class="iva_collision" name="unity_branch_1_0_xp" type="box" size="0.19 0.405 1.07" pos="0.88 -1.475 0" />
+      <geom class="iva_collision" name="unity_branch_1_0_zn" type="box" size="1.07 0.405 0.19" pos="0 -1.475 -0.88" />
+      <geom class="iva_collision" name="unity_branch_1_0_zp" type="box" size="1.07 0.405 0.19" pos="0 -1.475 0.88" />
+      <geom class="iva_collision" name="unity_branch_1_1_xn" type="box" size="0.19 0.405 1.07" pos="-0.88 1.475 0" />
+      <geom class="iva_collision" name="unity_branch_1_1_xp" type="box" size="0.19 0.405 1.07" pos="0.88 1.475 0" />
+      <geom class="iva_collision" name="unity_branch_1_1_zn" type="box" size="1.07 0.405 0.19" pos="0 1.475 -0.88" />
+      <geom class="iva_collision" name="unity_branch_1_1_zp" type="box" size="1.07 0.405 0.19" pos="0 1.475 0.88" />
+      <geom class="iva_collision" name="unity_branch_2_0_xn" type="box" size="0.19 1.07 0.355" pos="-0.88 0 -1.425" />
+      <geom class="iva_collision" name="unity_branch_2_0_xp" type="box" size="0.19 1.07 0.355" pos="0.88 0 -1.425" />
+      <geom class="iva_collision" name="unity_branch_2_0_yn" type="box" size="1.07 0.19 0.355" pos="0 -0.88 -1.425" />
+      <geom class="iva_collision" name="unity_branch_2_0_yp" type="box" size="1.07 0.19 0.355" pos="0 0.88 -1.425" />
+      <geom class="iva_collision" name="unity_branch_2_1_xn" type="box" size="0.19 1.07 0.355" pos="-0.88 0 1.425" />
+      <geom class="iva_collision" name="unity_branch_2_1_xp" type="box" size="0.19 1.07 0.355" pos="0.88 0 1.425" />
+      <geom class="iva_collision" name="unity_branch_2_1_yn" type="box" size="1.07 0.19 0.355" pos="0 -0.88 1.425" />
+      <geom class="iva_collision" name="unity_branch_2_1_yp" type="box" size="1.07 0.19 0.355" pos="0 0.88 1.425" />
+    </body>
+  </worldbody>
+</mujoco>

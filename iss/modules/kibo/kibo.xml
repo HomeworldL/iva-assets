@@ -1,0 +1,598 @@
+<mujoco model="kibo">
+  <compiler inertiafromgeom="false" fusestatic="false" />
+  <option gravity="0 0 0" />
+  <default>
+    <default class="iva_visual">
+      <geom contype="0" conaffinity="0" />
+    </default>
+    <default class="iva_collision">
+      <geom contype="0" conaffinity="1" group="3" rgba="0 0 0 0" />
+    </default>
+    <default class="iva_marker">
+      <site type="sphere" size="0.005" rgba="0 0 0 0" />
+    </default>
+  </default>
+  <asset>
+    <texture type="2d" name="EXPRESS_Racks_ATLAS_Diffuse" file="textures/EXPRESS_Racks_ATLAS_Diffuse.png" nchannel="3" />
+    <texture type="2d" name="EXPRESS_Racks_ATLAS_Normal" file="textures/EXPRESS_Racks_ATLAS_Normal.png" nchannel="3" />
+    <texture type="2d" name="EXPRESS_Racks_ATLAS_Metallic" file="textures/EXPRESS_Racks_ATLAS_Metallic.png" nchannel="1" />
+    <material name="EXPRESS_Racks_ATLAS" metallic="1" roughness="0.5">
+      <layer role="rgb" texture="EXPRESS_Racks_ATLAS_Diffuse" />
+      <layer role="normal" texture="EXPRESS_Racks_ATLAS_Normal" />
+      <layer role="metallic" texture="EXPRESS_Racks_ATLAS_Metallic" />
+    </material>
+    <texture type="2d" name="Patches1_Diffuse" file="textures/Patches1_Diffuse.png" nchannel="4" />
+    <material name="Patches1" metallic="0" roughness="0.1">
+      <layer role="rgb" texture="Patches1_Diffuse" />
+    </material>
+    <texture type="2d" name="Generic_HubAndMetals_Diffuse" file="textures/Generic_HubAndMetals_Diffuse.png" nchannel="3" />
+    <texture type="2d" name="Generic_HubAndMetals_Normal" file="textures/Generic_HubAndMetals_Normal.png" nchannel="3" />
+    <texture type="2d" name="Generic_HubAndMetals_Metallic" file="textures/Generic_HubAndMetals_Metallic.png" nchannel="1" />
+    <material name="Generic_HubAndMetals" metallic="1" roughness="0.5">
+      <layer role="rgb" texture="Generic_HubAndMetals_Diffuse" />
+      <layer role="normal" texture="Generic_HubAndMetals_Normal" />
+      <layer role="metallic" texture="Generic_HubAndMetals_Metallic" />
+    </material>
+    <material name="Generic_Lights" metallic="1" roughness="0.5">
+      <layer role="rgb" texture="Generic_HubAndMetals_Diffuse" />
+      <layer role="emissive" texture="Generic_HubAndMetals_Diffuse" />
+      <layer role="normal" texture="Generic_HubAndMetals_Normal" />
+      <layer role="metallic" texture="Generic_HubAndMetals_Metallic" />
+    </material>
+    <texture type="2d" name="Patches2_Diffuse" file="textures/Patches2_Diffuse.png" nchannel="4" />
+    <material name="Patches2" metallic="0" roughness="0.1">
+      <layer role="rgb" texture="Patches2_Diffuse" />
+    </material>
+    <texture type="2d" name="JPM_Bulkhead_Diffuse" file="textures/JPM_Bulkhead_Diffuse.png" nchannel="3" />
+    <texture type="2d" name="JPM_Bulkhead_Normal" file="textures/JPM_Bulkhead_Normal.png" nchannel="3" />
+    <texture type="2d" name="JPM_Bulkhead_Metallic" file="textures/JPM_Bulkhead_Metallic.png" nchannel="1" />
+    <material name="JPM_Bulkhead" metallic="1" roughness="0.5">
+      <layer role="rgb" texture="JPM_Bulkhead_Diffuse" />
+      <layer role="normal" texture="JPM_Bulkhead_Normal" />
+      <layer role="metallic" texture="JPM_Bulkhead_Metallic" />
+    </material>
+    <texture type="2d" name="JPM_Racks_01_Diffuse" file="textures/JPM_Racks_01_Diffuse.png" nchannel="3" />
+    <texture type="2d" name="JPM_Racks_01_Normal" file="textures/JPM_Racks_01_Normal.png" nchannel="3" />
+    <texture type="2d" name="JPM_Racks_01_Metallic" file="textures/JPM_Racks_01_Metallic.png" nchannel="1" />
+    <material name="JPM_Racks_01" metallic="1" roughness="0.5">
+      <layer role="rgb" texture="JPM_Racks_01_Diffuse" />
+      <layer role="normal" texture="JPM_Racks_01_Normal" />
+      <layer role="metallic" texture="JPM_Racks_01_Metallic" />
+    </material>
+    <texture type="2d" name="JPM_Racks_02_Diffuse" file="textures/JPM_Racks_02_Diffuse.png" nchannel="3" />
+    <texture type="2d" name="JPM_Racks_02_Normal" file="textures/JPM_Racks_02_Normal.png" nchannel="3" />
+    <texture type="2d" name="JPM_Racks_02_Metallic" file="textures/JPM_Racks_02_Metallic.png" nchannel="1" />
+    <material name="JPM_Racks_02" metallic="1" roughness="0.5">
+      <layer role="rgb" texture="JPM_Racks_02_Diffuse" />
+      <layer role="normal" texture="JPM_Racks_02_Normal" />
+      <layer role="metallic" texture="JPM_Racks_02_Metallic" />
+    </material>
+    <texture type="2d" name="NewRacks59-60_Diffuse" file="textures/NewRacks59-60_Diffuse.png" nchannel="3" />
+    <texture type="2d" name="NewRacks59-60_Normal" file="textures/NewRacks59-60_Normal.png" nchannel="3" />
+    <texture type="2d" name="NewRacks59-60_Metallic" file="textures/NewRacks59-60_Metallic.png" nchannel="1" />
+    <material name="NewRacks59_60" metallic="1" roughness="0.5">
+      <layer role="rgb" texture="NewRacks59-60_Diffuse" />
+      <layer role="normal" texture="NewRacks59-60_Normal" />
+      <layer role="metallic" texture="NewRacks59-60_Metallic" />
+    </material>
+    <texture type="2d" name="JPM_Racks_03_Diffuse" file="textures/JPM_Racks_03_Diffuse.png" nchannel="3" />
+    <texture type="2d" name="JPM_Racks_03_Normal" file="textures/JPM_Racks_03_Normal.png" nchannel="3" />
+    <texture type="2d" name="JPM_Racks_03_Metallic" file="textures/JPM_Racks_03_Metallic.png" nchannel="1" />
+    <material name="JPM_Racks_03" metallic="1" roughness="0.5">
+      <layer role="rgb" texture="JPM_Racks_03_Diffuse" />
+      <layer role="normal" texture="JPM_Racks_03_Normal" />
+      <layer role="metallic" texture="JPM_Racks_03_Metallic" />
+    </material>
+    <material name="Generic_Metals" metallic="1" roughness="0.5">
+      <layer role="rgb" texture="Generic_HubAndMetals_Diffuse" />
+      <layer role="normal" texture="Generic_HubAndMetals_Normal" />
+      <layer role="metallic" texture="Generic_HubAndMetals_Metallic" />
+    </material>
+    <mesh name="EXPRESS_Racks_ATLAS_4_Base__0" file="meshes/EXPRESS_Racks_ATLAS_4_Base__0.obj" inertia="shell" />
+    <mesh name="EXPRESS_Racks_ATLAS_4_Drawer_01__0" file="meshes/EXPRESS_Racks_ATLAS_4_Drawer_01__0.obj" inertia="shell" />
+    <mesh name="EXPRESS_Racks_ATLAS_4_Drawer_02__0" file="meshes/EXPRESS_Racks_ATLAS_4_Drawer_02__0.obj" inertia="shell" />
+    <mesh name="EXPRESS_Racks_ATLAS_4_Generic_Rack_01__0" file="meshes/EXPRESS_Racks_ATLAS_4_Generic_Rack_01__0.obj" inertia="shell" />
+    <mesh name="EXPRESS_Racks_ATLAS_4_Iceberg__0" file="meshes/EXPRESS_Racks_ATLAS_4_Iceberg__0.obj" inertia="shell" />
+    <mesh name="EXPRESS_Racks_ATLAS_4_MVP__0" file="meshes/EXPRESS_Racks_ATLAS_4_MVP__0.obj" inertia="shell" />
+    <mesh name="EXPRESS_Racks_ATLAS_4_Polar__0" file="meshes/EXPRESS_Racks_ATLAS_4_Polar__0.obj" inertia="shell" />
+    <mesh name="EXPRESS_Racks_ATLAS_Cryo_Chiller__0" file="meshes/EXPRESS_Racks_ATLAS_Cryo_Chiller__0.obj" inertia="shell" />
+    <mesh name="EXPRESS_Racks_ATLAS_5_Base__0" file="meshes/EXPRESS_Racks_ATLAS_5_Base__0.obj" inertia="shell" />
+    <mesh name="EXPRESS_Racks_ATLAS_5_ADSEP__0" file="meshes/EXPRESS_Racks_ATLAS_5_ADSEP__0.obj" inertia="shell" />
+    <mesh name="EXPRESS_Racks_ATLAS_5_Bone_Densitometer__0" file="meshes/EXPRESS_Racks_ATLAS_5_Bone_Densitometer__0.obj" inertia="shell" />
+    <mesh name="EXPRESS_Racks_ATLAS_5_Drawer_01__0" file="meshes/EXPRESS_Racks_ATLAS_5_Drawer_01__0.obj" inertia="shell" />
+    <mesh name="EXPRESS_Racks_ATLAS_5_Drawer_02__0" file="meshes/EXPRESS_Racks_ATLAS_5_Drawer_02__0.obj" inertia="shell" />
+    <mesh name="EXPRESS_Racks_ATLAS_5_Merlin_01__0" file="meshes/EXPRESS_Racks_ATLAS_5_Merlin_01__0.obj" inertia="shell" />
+    <mesh name="EXPRESS_Racks_ATLAS_5_Merlin_02__0" file="meshes/EXPRESS_Racks_ATLAS_5_Merlin_02__0.obj" inertia="shell" />
+    <mesh name="EXPRESS_Racks_ATLAS_MLI__0" file="meshes/EXPRESS_Racks_ATLAS_MLI__0.obj" inertia="shell" />
+    <mesh name="EXPRESS_Racks_ATLAS_8_Base__0" file="meshes/EXPRESS_Racks_ATLAS_8_Base__0.obj" inertia="shell" />
+    <mesh name="EXPRESS_Racks_ATLAS_8_Biofuel_FRIDGE-SALI_01__0" file="meshes/EXPRESS_Racks_ATLAS_8_Biofuel_FRIDGE-SALI_01__0.obj" inertia="shell" />
+    <mesh name="EXPRESS_Racks_ATLAS_8_DECLIC_ELL__0" file="meshes/EXPRESS_Racks_ATLAS_8_DECLIC_ELL__0.obj" inertia="shell" />
+    <mesh name="EXPRESS_Racks_ATLAS_8_DECLIC_EXL__0" file="meshes/EXPRESS_Racks_ATLAS_8_DECLIC_EXL__0.obj" inertia="shell" />
+    <mesh name="EXPRESS_Racks_ATLAS_8_Drawer_01__0" file="meshes/EXPRESS_Racks_ATLAS_8_Drawer_01__0.obj" inertia="shell" />
+    <mesh name="EXPRESS_Racks_ATLAS_8_Drawer_02__0" file="meshes/EXPRESS_Racks_ATLAS_8_Drawer_02__0.obj" inertia="shell" />
+    <mesh name="EXPRESS_Racks_ATLAS_8_Polar_01__0" file="meshes/EXPRESS_Racks_ATLAS_8_Polar_01__0.obj" inertia="shell" />
+    <mesh name="EXPRESS_Racks_ATLAS_8_Polar_02__0" file="meshes/EXPRESS_Racks_ATLAS_8_Polar_02__0.obj" inertia="shell" />
+    <mesh name="EXPRESS_Racks_ATLAS_8_Polar_03__0" file="meshes/EXPRESS_Racks_ATLAS_8_Polar_03__0.obj" inertia="shell" />
+    <mesh name="EXPRESS_Racks_ATLAS_8_SABL__0" file="meshes/EXPRESS_Racks_ATLAS_8_SABL__0.obj" inertia="shell" />
+    <mesh name="kibo_shell_aft_00_remainder" file="meshes/kibo_shell_aft_00_remainder.obj" inertia="shell" />
+    <mesh name="JPM_CollapsedForUnity.Aft__1" file="meshes/JPM_CollapsedForUnity.Aft__1.obj" inertia="shell" />
+    <mesh name="JPM_CollapsedForUnity.Aft__2" file="meshes/JPM_CollapsedForUnity.Aft__2.obj" inertia="shell" />
+    <mesh name="JPM_CollapsedForUnity.Aft__3" file="meshes/JPM_CollapsedForUnity.Aft__3.obj" inertia="shell" />
+    <mesh name="JPM_CollapsedForUnity.Aft__4" file="meshes/JPM_CollapsedForUnity.Aft__4.obj" inertia="shell" />
+    <mesh name="kibo_handrail_001" file="meshes/kibo_handrail_001.obj" inertia="shell" />
+    <mesh name="kibo_handrail_002" file="meshes/kibo_handrail_002.obj" inertia="shell" />
+    <mesh name="kibo_handrail_003" file="meshes/kibo_handrail_003.obj" inertia="shell" />
+    <mesh name="JPM_CollapsedForUnity.Aft.Backing__2" file="meshes/JPM_CollapsedForUnity.Aft.Backing__2.obj" inertia="shell" />
+    <mesh name="JPM_CollapsedForUnity.Airlock__1" file="meshes/JPM_CollapsedForUnity.Airlock__1.obj" inertia="shell" />
+    <mesh name="kibo_handrail_004" file="meshes/kibo_handrail_004.obj" inertia="shell" />
+    <mesh name="kibo_handrail_005" file="meshes/kibo_handrail_005.obj" inertia="shell" />
+    <mesh name="kibo_handrail_006" file="meshes/kibo_handrail_006.obj" inertia="shell" />
+    <mesh name="kibo_shell_forward_00_remainder" file="meshes/kibo_shell_forward_00_remainder.obj" inertia="shell" />
+    <mesh name="JPM_CollapsedForUnity.Forward__1" file="meshes/JPM_CollapsedForUnity.Forward__1.obj" inertia="shell" />
+    <mesh name="JPM_CollapsedForUnity.Forward__2" file="meshes/JPM_CollapsedForUnity.Forward__2.obj" inertia="shell" />
+    <mesh name="JPM_CollapsedForUnity.Forward__3" file="meshes/JPM_CollapsedForUnity.Forward__3.obj" inertia="shell" />
+    <mesh name="JPM_CollapsedForUnity.Forward__4" file="meshes/JPM_CollapsedForUnity.Forward__4.obj" inertia="shell" />
+    <mesh name="JPM_CollapsedForUnity.Forward__5" file="meshes/JPM_CollapsedForUnity.Forward__5.obj" inertia="shell" />
+    <mesh name="kibo_handrail_007" file="meshes/kibo_handrail_007.obj" inertia="shell" />
+    <mesh name="kibo_handrail_008" file="meshes/kibo_handrail_008.obj" inertia="shell" />
+    <mesh name="kibo_handrail_009" file="meshes/kibo_handrail_009.obj" inertia="shell" />
+    <mesh name="JPM_CollapsedForUnity.Forward.Backing__2" file="meshes/JPM_CollapsedForUnity.Forward.Backing__2.obj" inertia="shell" />
+    <mesh name="kibo_shell_nadir_00_remainder" file="meshes/kibo_shell_nadir_00_remainder.obj" inertia="shell" />
+    <mesh name="JPM_CollapsedForUnity.Nadir__1" file="meshes/JPM_CollapsedForUnity.Nadir__1.obj" inertia="shell" />
+    <mesh name="JPM_CollapsedForUnity.Nadir__2" file="meshes/JPM_CollapsedForUnity.Nadir__2.obj" inertia="shell" />
+    <mesh name="JPM_CollapsedForUnity.Nadir__3" file="meshes/JPM_CollapsedForUnity.Nadir__3.obj" inertia="shell" />
+    <mesh name="kibo_handrail_010" file="meshes/kibo_handrail_010.obj" inertia="shell" />
+    <mesh name="kibo_handrail_011" file="meshes/kibo_handrail_011.obj" inertia="shell" />
+    <mesh name="kibo_handrail_012" file="meshes/kibo_handrail_012.obj" inertia="shell" />
+    <mesh name="kibo_handrail_013" file="meshes/kibo_handrail_013.obj" inertia="shell" />
+    <mesh name="kibo_handrail_014" file="meshes/kibo_handrail_014.obj" inertia="shell" />
+    <mesh name="kibo_handrail_015" file="meshes/kibo_handrail_015.obj" inertia="shell" />
+    <mesh name="kibo_handrail_016" file="meshes/kibo_handrail_016.obj" inertia="shell" />
+    <mesh name="kibo_handrail_017" file="meshes/kibo_handrail_017.obj" inertia="shell" />
+    <mesh name="kibo_handrail_018" file="meshes/kibo_handrail_018.obj" inertia="shell" />
+    <mesh name="kibo_handrail_019" file="meshes/kibo_handrail_019.obj" inertia="shell" />
+    <mesh name="kibo_handrail_020" file="meshes/kibo_handrail_020.obj" inertia="shell" />
+    <mesh name="kibo_handrail_021" file="meshes/kibo_handrail_021.obj" inertia="shell" />
+    <mesh name="JPM_CollapsedForUnity.Nadir.Backing__1" file="meshes/JPM_CollapsedForUnity.Nadir.Backing__1.obj" inertia="shell" />
+    <mesh name="kibo_shell_port_01_remainder" file="meshes/kibo_shell_port_01_remainder.obj" inertia="shell" />
+    <mesh name="JPM_CollapsedForUnity.Port__2" file="meshes/JPM_CollapsedForUnity.Port__2.obj" inertia="shell" />
+    <mesh name="JPM_CollapsedForUnity.Port__3" file="meshes/JPM_CollapsedForUnity.Port__3.obj" inertia="shell" />
+    <mesh name="kibo_handrail_022" file="meshes/kibo_handrail_022.obj" inertia="shell" />
+    <mesh name="kibo_handrail_023" file="meshes/kibo_handrail_023.obj" inertia="shell" />
+    <mesh name="kibo_handrail_024" file="meshes/kibo_handrail_024.obj" inertia="shell" />
+    <mesh name="kibo_shell_starboard_00_remainder" file="meshes/kibo_shell_starboard_00_remainder.obj" inertia="shell" />
+    <mesh name="JPM_CollapsedForUnity.Starboard__1" file="meshes/JPM_CollapsedForUnity.Starboard__1.obj" inertia="shell" />
+    <mesh name="kibo_handrail_025" file="meshes/kibo_handrail_025.obj" inertia="shell" />
+    <mesh name="kibo_handrail_026" file="meshes/kibo_handrail_026.obj" inertia="shell" />
+    <mesh name="kibo_handrail_027" file="meshes/kibo_handrail_027.obj" inertia="shell" />
+    <mesh name="kibo_handrail_028" file="meshes/kibo_handrail_028.obj" inertia="shell" />
+    <mesh name="kibo_shell_zenith_00_remainder" file="meshes/kibo_shell_zenith_00_remainder.obj" inertia="shell" />
+    <mesh name="JPM_CollapsedForUnity.Zenith__1" file="meshes/JPM_CollapsedForUnity.Zenith__1.obj" inertia="shell" />
+    <mesh name="JPM_CollapsedForUnity.Zenith__2" file="meshes/JPM_CollapsedForUnity.Zenith__2.obj" inertia="shell" />
+    <mesh name="JPM_CollapsedForUnity.Zenith__3" file="meshes/JPM_CollapsedForUnity.Zenith__3.obj" inertia="shell" />
+    <mesh name="JPM_CollapsedForUnity.Zenith__4" file="meshes/JPM_CollapsedForUnity.Zenith__4.obj" inertia="shell" />
+    <mesh name="kibo_handrail_029" file="meshes/kibo_handrail_029.obj" inertia="shell" />
+    <mesh name="kibo_handrail_030" file="meshes/kibo_handrail_030.obj" inertia="shell" />
+    <mesh name="kibo_handrail_031" file="meshes/kibo_handrail_031.obj" inertia="shell" />
+    <mesh name="kibo_handrail_032" file="meshes/kibo_handrail_032.obj" inertia="shell" />
+    <mesh name="kibo_handrail_033" file="meshes/kibo_handrail_033.obj" inertia="shell" />
+    <mesh name="kibo_handrail_034" file="meshes/kibo_handrail_034.obj" inertia="shell" />
+    <mesh name="JPM_CollapsedForUnity.Zenith.Backing__1" file="meshes/JPM_CollapsedForUnity.Zenith.Backing__1.obj" inertia="shell" />
+    <mesh name="JPM_Hatch_Nadir__0" file="meshes/JPM_Hatch_Nadir__0.obj" inertia="shell" />
+    <mesh name="JPM_Hatch_Nadir_Closed__0" file="meshes/JPM_Hatch_Nadir_Closed__0.obj" inertia="shell" />
+    <mesh name="JPM_Hatch_Stbd__0" file="meshes/JPM_Hatch_Stbd__0.obj" inertia="shell" />
+    <mesh name="JPM_Patches__0" file="meshes/JPM_Patches__0.obj" inertia="shell" />
+    <mesh name="JPM_Patches__1" file="meshes/JPM_Patches__1.obj" inertia="shell" />
+  </asset>
+  <worldbody>
+    <body name="kibo" pos="0 0 0" quat="1 0 0 0">
+      <body name="kibo_shell" pos="-0.0101099059426 5.45057281385 0.3776057823948" quat="1 0 0 0">
+        <body name="kibo_express_04" pos="1.110539245605 1.468104553223 -0.1941921234131" quat="-0.7071067235854 0 0 0.7071068387877">
+          <geom class="iva_visual" type="mesh" name="kibo_express_04_visual" mesh="EXPRESS_Racks_ATLAS_4_Base__0" material="EXPRESS_Racks_ATLAS" />
+          <body name="kibo_express_04_drawer_01" pos="-0.2408378601074 -3.923747016188e-08 -0.7359667778015" quat="1 0 0 -4.521957023587e-24">
+            <geom class="iva_visual" type="mesh" name="kibo_express_04_drawer_01_visual" mesh="EXPRESS_Racks_ATLAS_4_Drawer_01__0" material="EXPRESS_Racks_ATLAS" />
+          </body>
+          <body name="kibo_express_04_drawer_02" pos="0.2408187866211 3.923436153741e-08 -0.7359667778015" quat="1 0 0 -4.521957023587e-24">
+            <geom class="iva_visual" type="mesh" name="kibo_express_04_drawer_02_visual" mesh="EXPRESS_Racks_ATLAS_4_Drawer_02__0" material="EXPRESS_Racks_ATLAS" />
+          </body>
+          <body name="kibo_express_04_generic_rack_01" pos="-0.2408035278323 1.486647029481e-06 -0.4757955551147" quat="1 0 0 -4.521957023587e-24">
+            <geom class="iva_visual" type="mesh" name="kibo_express_04_generic_rack_01_visual" mesh="EXPRESS_Racks_ATLAS_4_Generic_Rack_01__0" material="EXPRESS_Racks_ATLAS" />
+          </body>
+          <body name="kibo_express_04_iceberg" pos="0.2408226013184 3.923497970959e-08 -0.3411709547043" quat="1 0 0 -4.521957023587e-24">
+            <geom class="iva_visual" type="mesh" name="kibo_express_04_iceberg_visual" mesh="EXPRESS_Racks_ATLAS_4_Iceberg__0" material="EXPRESS_Racks_ATLAS" />
+          </body>
+          <body name="kibo_express_04_mvp" pos="-0.2408226013184 -3.92349832623e-08 0.4726045608521" quat="1 0 0 -4.521957023587e-24">
+            <geom class="iva_visual" type="mesh" name="kibo_express_04_mvp_visual" mesh="EXPRESS_Racks_ATLAS_4_MVP__0" material="EXPRESS_Racks_ATLAS" />
+          </body>
+          <body name="kibo_express_04_polar" pos="-0.2408050537114 3.012525684909e-06 -0.2065476417542" quat="1 0 0 -4.521957023587e-24">
+            <geom class="iva_visual" type="mesh" name="kibo_express_04_polar_visual" mesh="EXPRESS_Racks_ATLAS_4_Polar__0" material="EXPRESS_Racks_ATLAS" />
+          </body>
+          <body name="kibo_express_04_cryo_chiller" pos="-0.2408142089844 -3.923361902025e-08 0.2033558130264" quat="1 0 0 -4.521957023587e-24">
+            <geom class="iva_visual" type="mesh" name="kibo_express_04_cryo_chiller_visual" mesh="EXPRESS_Racks_ATLAS_Cryo_Chiller__0" material="EXPRESS_Racks_ATLAS" />
+          </body>
+        </body>
+        <body name="kibo_express_05" pos="1.101066589355 -3.875123596191 -0.189699947834" quat="-0.7071067235854 0 0 0.7071068387877">
+          <geom class="iva_visual" type="mesh" name="kibo_express_05_visual" mesh="EXPRESS_Racks_ATLAS_5_Base__0" material="EXPRESS_Racks_ATLAS" />
+          <body name="kibo_express_05_adsep" pos="0.2408218383787 1.565113766588e-06 0.4726027131081" quat="1 0 0 -4.521957023587e-24">
+            <geom class="iva_visual" type="mesh" name="kibo_express_05_adsep_visual" mesh="EXPRESS_Racks_ATLAS_5_ADSEP__0" material="EXPRESS_Racks_ATLAS" />
+          </body>
+          <body name="kibo_express_05_bone_densitometer" pos="0.2408210754392 1.565113642243e-06 0.2033507943153" quat="1 0 0 -4.521957023587e-24">
+            <geom class="iva_visual" type="mesh" name="kibo_express_05_bone_densitometer_visual" mesh="EXPRESS_Racks_ATLAS_5_Bone_Densitometer__0" material="EXPRESS_Racks_ATLAS" />
+          </body>
+          <body name="kibo_express_05_drawer_01" pos="-0.240837097168 -3.92373458169e-08 -0.7359667181969" quat="1 0 0 -4.521957023587e-24">
+            <geom class="iva_visual" type="mesh" name="kibo_express_05_drawer_01_visual" mesh="EXPRESS_Racks_ATLAS_5_Drawer_01__0" material="EXPRESS_Racks_ATLAS" />
+          </body>
+          <body name="kibo_express_05_drawer_02" pos="0.2408195495605 3.923448588239e-08 -0.7359667181969" quat="1 0 0 -4.521957023587e-24">
+            <geom class="iva_visual" type="mesh" name="kibo_express_05_drawer_02_visual" mesh="EXPRESS_Racks_ATLAS_5_Drawer_02__0" material="EXPRESS_Racks_ATLAS" />
+          </body>
+          <body name="kibo_express_05_merlin_01" pos="-0.2408218383789 -3.923485891733e-08 0.4726046204567" quat="1 0 0 -4.521957023587e-24">
+            <geom class="iva_visual" type="mesh" name="kibo_express_05_merlin_01_visual" mesh="EXPRESS_Racks_ATLAS_5_Merlin_01__0" material="EXPRESS_Racks_ATLAS" />
+          </body>
+          <body name="kibo_express_05_merlin_02" pos="-0.2408203125 -3.923461022737e-08 0.2033563256264" quat="1 0 0 -4.521957023587e-24">
+            <geom class="iva_visual" type="mesh" name="kibo_express_05_merlin_02_visual" mesh="EXPRESS_Racks_ATLAS_5_Merlin_02__0" material="EXPRESS_Racks_ATLAS" />
+          </body>
+          <body name="kibo_express_05_mli" pos="-3.814697266513e-06 -6.217248937901e-13 -0.341490650177" quat="1 0 0 -4.521957023587e-24">
+            <geom class="iva_visual" type="mesh" name="kibo_express_05_mli_visual" mesh="EXPRESS_Racks_ATLAS_MLI__0" material="EXPRESS_Racks_ATLAS" />
+          </body>
+        </body>
+        <body name="kibo_express_08" pos="-1.090397644043 0.401961517334 -0.1941909790039" quat="0.7071067235854 0 0 0.7071068387877">
+          <geom class="iva_visual" type="mesh" name="kibo_express_08_visual" mesh="EXPRESS_Racks_ATLAS_8_Base__0" material="EXPRESS_Racks_ATLAS" />
+          <body name="kibo_express_08_biofuel_fridge_sali_01" pos="-0.2404647827143 3.090934502126e-06 0.4726036071777" quat="1 0 0 4.521957023587e-24">
+            <geom class="iva_visual" type="mesh" name="kibo_express_08_biofuel_fridge_sali_01_visual" mesh="EXPRESS_Racks_ATLAS_8_Biofuel_FRIDGE-SALI_01__0" material="EXPRESS_Racks_ATLAS" />
+          </body>
+          <body name="kibo_express_08_declic_ell" pos="-0.2408256530759 1.565114386537e-06 -0.4757939815521" quat="1 0 0 4.521957023587e-24">
+            <geom class="iva_visual" type="mesh" name="kibo_express_08_declic_ell_visual" mesh="EXPRESS_Racks_ATLAS_8_DECLIC_ELL__0" material="EXPRESS_Racks_ATLAS" />
+          </body>
+          <body name="kibo_express_08_declic_exl" pos="-0.2408264160151 3.090993418553e-06 -0.2065465211868" quat="1 0 0 4.521957023587e-24">
+            <geom class="iva_visual" type="mesh" name="kibo_express_08_declic_exl_visual" mesh="EXPRESS_Racks_ATLAS_8_DECLIC_EXL__0" material="EXPRESS_Racks_ATLAS" />
+          </body>
+          <body name="kibo_express_08_drawer_01" pos="-0.2408378601074 3.923747016188e-08 -0.7359667778015" quat="1 0 0 4.521957023587e-24">
+            <geom class="iva_visual" type="mesh" name="kibo_express_08_drawer_01_visual" mesh="EXPRESS_Racks_ATLAS_8_Drawer_01__0" material="EXPRESS_Racks_ATLAS" />
+          </body>
+          <body name="kibo_express_08_drawer_02" pos="0.2408187866211 -3.923436153741e-08 -0.7359667778015" quat="1 0 0 4.521957023587e-24">
+            <geom class="iva_visual" type="mesh" name="kibo_express_08_drawer_02_visual" mesh="EXPRESS_Racks_ATLAS_8_Drawer_02__0" material="EXPRESS_Racks_ATLAS" />
+          </body>
+          <body name="kibo_express_08_polar_01" pos="0.2407920837405 1.486648894655e-06 0.4726021766663" quat="1 0 0 4.521957023587e-24">
+            <geom class="iva_visual" type="mesh" name="kibo_express_08_polar_01_visual" mesh="EXPRESS_Racks_ATLAS_8_Polar_01__0" material="EXPRESS_Racks_ATLAS" />
+          </body>
+          <body name="kibo_express_08_polar_02" pos="0.2408424377446 3.01251959911e-06 0.2033558130264" quat="1 0 0 4.521957023587e-24">
+            <geom class="iva_visual" type="mesh" name="kibo_express_08_polar_02_visual" mesh="EXPRESS_Racks_ATLAS_8_Polar_02__0" material="EXPRESS_Racks_ATLAS" />
+          </body>
+          <body name="kibo_express_08_polar_03" pos="0.2408287048345 3.01252183732e-06 -0.2065477609634" quat="1 0 0 4.521957023587e-24">
+            <geom class="iva_visual" type="mesh" name="kibo_express_08_polar_03_visual" mesh="EXPRESS_Racks_ATLAS_8_Polar_03__0" material="EXPRESS_Racks_ATLAS" />
+          </body>
+          <body name="kibo_express_08_sabl" pos="-0.2408142089844 3.923361724389e-08 0.2033558607101" quat="1 0 0 4.521957023587e-24">
+            <geom class="iva_visual" type="mesh" name="kibo_express_08_sabl_visual" mesh="EXPRESS_Racks_ATLAS_8_SABL__0" material="EXPRESS_Racks_ATLAS" />
+          </body>
+        </body>
+        <body name="kibo_shell_aft" pos="0 1.525878905895e-06 -2.384185787685e-08" quat="1 0 0 0">
+          <geom class="iva_visual" type="mesh" name="kibo_shell_aft_visual_00" mesh="kibo_shell_aft_00_remainder" material="Generic_HubAndMetals" />
+          <geom class="iva_visual" type="mesh" name="kibo_shell_aft_visual_01" mesh="JPM_CollapsedForUnity.Aft__1" material="Generic_Lights" />
+          <geom class="iva_visual" type="mesh" name="kibo_shell_aft_visual_02" mesh="JPM_CollapsedForUnity.Aft__2" material="JPM_Bulkhead" />
+          <geom class="iva_visual" type="mesh" name="kibo_shell_aft_visual_03" mesh="JPM_CollapsedForUnity.Aft__3" material="JPM_Racks_01" />
+          <geom class="iva_visual" type="mesh" name="kibo_shell_aft_visual_04" mesh="JPM_CollapsedForUnity.Aft__4" material="JPM_Racks_02" />
+          <body name="kibo_shell_aft_backing" pos="0 1.525878905895e-06 4.768371580921e-08" quat="1 0 0 0">
+            <geom class="iva_visual" type="mesh" name="kibo_shell_aft_backing_visual" mesh="JPM_CollapsedForUnity.Aft.Backing__2" material="JPM_Bulkhead" />
+          </body>
+          <body name="kibo_handrail_001" pos="-1.013732693969 -3.304447922848 -0.7048343898539" quat="-0.5000003539996 0.4999996509996 0.4999991969996 0.5000007979996">
+            <geom class="iva_visual" type="mesh" name="kibo_handrail_001_visual" mesh="kibo_handrail_001" material="Generic_HubAndMetals" user="83" />
+            <site name="kibo_handrail_001_center" class="iva_marker" />
+            <geom class="iva_collision" name="kibo_handrail_001_bar" type="box" size="0.3028456195 0.016198827 0.009352946" pos="0 0 0" />
+            <geom class="iva_collision" name="kibo_handrail_001_support_0" type="box" size="0.02311594258344 0.03784809569667 0.01662597825467" pos="-0.3032957547315 -0.02088050345975 3.337402798738e-08" />
+            <geom class="iva_collision" name="kibo_handrail_001_support_1" type="box" size="0.02311584721558 0.0378481434025 0.01662597825427" pos="0.3085725061451 -0.02088046187226 6.78850934601e-07" />
+          </body>
+          <body name="kibo_handrail_002" pos="-1.013732693969 -0.1493785668477 0.03311515514606" quat="-0.5000003442496 0.4999996607496 0.4999992067496 0.5000007882496">
+            <geom class="iva_visual" type="mesh" name="kibo_handrail_002_visual" mesh="kibo_handrail_002" material="Generic_HubAndMetals" user="84" />
+            <site name="kibo_handrail_002_center" class="iva_marker" />
+            <geom class="iva_collision" name="kibo_handrail_002_bar" type="box" size="0.302845643 0.016198827 0.009352946" pos="0 0 0" />
+            <geom class="iva_collision" name="kibo_handrail_002_support_0" type="box" size="0.02311594217361 0.03784809569667 0.01662597825466" pos="-0.3032957779454 -0.02088050345974 3.382275255009e-08" />
+            <geom class="iva_collision" name="kibo_handrail_002_support_1" type="box" size="0.02311584680576 0.0378481434025 0.01662597825427" pos="0.3085725306148 -0.02088046187228 6.793012430513e-07" />
+          </body>
+          <body name="kibo_handrail_003" pos="-1.013732693969 -0.1493785668477 -0.8425062018539" quat="-0.5000003442496 0.4999996607496 0.4999992067496 0.5000007882496">
+            <geom class="iva_visual" type="mesh" name="kibo_handrail_003_visual" mesh="kibo_handrail_003" material="Generic_HubAndMetals" user="85" />
+            <site name="kibo_handrail_003_center" class="iva_marker" />
+            <geom class="iva_collision" name="kibo_handrail_003_bar" type="box" size="0.302845643 0.016198827 0.009352946" pos="0 0 0" />
+            <geom class="iva_collision" name="kibo_handrail_003_support_0" type="box" size="0.02311594217361 0.03784809569667 0.01662597825466" pos="-0.3032957784315 -0.02088050345974 3.382275144855e-08" />
+            <geom class="iva_collision" name="kibo_handrail_003_support_1" type="box" size="0.02311584680576 0.0378481434025 0.01662597825427" pos="0.3085725301287 -0.02088046187228 6.793012419515e-07" />
+          </body>
+        </body>
+        <body name="kibo_shell_airlock" pos="0 1.525878905895e-06 -2.384185787685e-08" quat="1 0 0 0">
+          <geom class="iva_visual" type="mesh" name="kibo_shell_airlock_visual_01" mesh="JPM_CollapsedForUnity.Airlock__1" material="JPM_Racks_01" />
+          <body name="kibo_handrail_004" pos="0.4167357750313 3.937615117152 -0.1370928728539" quat="0.680838499529 0.6808402378594 0.1909413838328 -0.1909368901252">
+            <geom class="iva_visual" type="mesh" name="kibo_handrail_004_visual" mesh="kibo_handrail_004" material="Generic_HubAndMetals" user="86" />
+            <site name="kibo_handrail_004_center" class="iva_marker" />
+            <geom class="iva_collision" name="kibo_handrail_004_bar" type="box" size="0.102845678 0.0161988185 0.0093529445" pos="0 0 0" />
+            <geom class="iva_collision" name="kibo_handrail_004_support_0" type="box" size="0.02311612207439 0.04908602086402 0.01662597724376" pos="-0.1085722997756 -0.03211833259712 -7.116773591692e-07" />
+            <geom class="iva_collision" name="kibo_handrail_004_support_1" type="box" size="0.02311621416475 0.04908597489788 0.01662597724502" pos="0.1032960449655 -0.03211839721132 -4.150139009534e-08" />
+          </body>
+          <body name="kibo_handrail_005" pos="-0.7248397929687 2.927042731152 -0.6423868908539" quat="0.5608462899866 -0.5451597968822 -0.4502982206681 -0.4306782410742">
+            <geom class="iva_visual" type="mesh" name="kibo_handrail_005_visual" mesh="kibo_handrail_005" material="Generic_HubAndMetals" user="87" />
+            <site name="kibo_handrail_005_center" class="iva_marker" />
+            <geom class="iva_collision" name="kibo_handrail_005_bar" type="box" size="0.102845669 0.016198815 0.0093529545" pos="0 0 0" />
+            <geom class="iva_collision" name="kibo_handrail_005_support_0" type="box" size="0.02311610952435 0.04908604940468 0.01662600270636" pos="-0.1085723204909 0.03211832535608 6.062925100893e-07" />
+            <geom class="iva_collision" name="kibo_handrail_005_support_1" type="box" size="0.02311620397948 0.04908601463904 0.01662600272023" pos="0.103296064119 0.03211838238768 -1.044721361226e-07" />
+          </body>
+          <body name="kibo_handrail_006" pos="0.4167357750313 2.928910098152 -0.1370928728539" quat="0.680838499529 0.6808402378594 0.1909413838328 -0.1909368901252">
+            <geom class="iva_visual" type="mesh" name="kibo_handrail_006_visual" mesh="kibo_handrail_006" material="Generic_HubAndMetals" user="88" />
+            <site name="kibo_handrail_006_center" class="iva_marker" />
+            <geom class="iva_collision" name="kibo_handrail_006_bar" type="box" size="0.102845678 0.0161988185 0.0093529445" pos="0 0 0" />
+            <geom class="iva_collision" name="kibo_handrail_006_support_0" type="box" size="0.02311612207439 0.04908602086402 0.01662597724376" pos="-0.1085722997756 -0.03211833259712 -7.117642265714e-07" />
+            <geom class="iva_collision" name="kibo_handrail_006_support_1" type="box" size="0.02311621416475 0.04908597489788 0.01662597724502" pos="0.1032960449655 -0.03211839721132 -4.15882574975e-08" />
+          </body>
+        </body>
+        <body name="kibo_shell_forward" pos="0 1.525878905895e-06 -2.384185787685e-08" quat="1 0 0 0">
+          <geom class="iva_visual" type="mesh" name="kibo_shell_forward_visual_00" mesh="kibo_shell_forward_00_remainder" material="Generic_HubAndMetals" />
+          <geom class="iva_visual" type="mesh" name="kibo_shell_forward_visual_01" mesh="JPM_CollapsedForUnity.Forward__1" material="Generic_Lights" />
+          <geom class="iva_visual" type="mesh" name="kibo_shell_forward_visual_02" mesh="JPM_CollapsedForUnity.Forward__2" material="NewRacks59_60" />
+          <geom class="iva_visual" type="mesh" name="kibo_shell_forward_visual_03" mesh="JPM_CollapsedForUnity.Forward__3" material="JPM_Bulkhead" />
+          <geom class="iva_visual" type="mesh" name="kibo_shell_forward_visual_04" mesh="JPM_CollapsedForUnity.Forward__4" material="JPM_Racks_01" />
+          <geom class="iva_visual" type="mesh" name="kibo_shell_forward_visual_05" mesh="JPM_CollapsedForUnity.Forward__5" material="JPM_Racks_03" />
+          <body name="kibo_shell_forward_backing" pos="0 1.525878905895e-06 4.768371580921e-08" quat="1 0 0 0">
+            <geom class="iva_visual" type="mesh" name="kibo_shell_forward_backing_visual" mesh="JPM_CollapsedForUnity.Forward.Backing__2" material="JPM_Bulkhead" />
+          </body>
+          <body name="kibo_handrail_007" pos="1.036034930031 -3.362712838848 0.1107647451461" quat="-0.4999985124971 0.5000014539971 0.5000019364971 0.4999980969971">
+            <geom class="iva_visual" type="mesh" name="kibo_handrail_007_visual" mesh="kibo_handrail_007" material="Generic_HubAndMetals" user="89" />
+            <site name="kibo_handrail_007_center" class="iva_marker" />
+            <geom class="iva_collision" name="kibo_handrail_007_bar" type="box" size="0.102845689 0.016198824 0.0093529465" pos="0 0 0" />
+            <geom class="iva_collision" name="kibo_handrail_007_support_0" type="box" size="0.02311589487239 0.03784814420953 0.01662597825427" pos="-0.1085725374681 0.02088045939537 7.026878375161e-07" />
+            <geom class="iva_collision" name="kibo_handrail_007_support_1" type="box" size="0.0231159902411 0.03784809667403 0.01662597825552" pos="0.1032958187768 0.02088052112639 3.285705266892e-08" />
+          </body>
+          <body name="kibo_handrail_008" pos="1.037988062031 -2.289521136848 -0.7048343898539" quat="-0.4999991969996 0.5000007979996 0.5000003539996 0.4999996509996">
+            <geom class="iva_visual" type="mesh" name="kibo_handrail_008_visual" mesh="kibo_handrail_008" material="Generic_HubAndMetals" user="90" />
+            <site name="kibo_handrail_008_center" class="iva_marker" />
+            <geom class="iva_collision" name="kibo_handrail_008_bar" type="box" size="0.3028456195 0.016198827 0.009352946" pos="0 0 0" />
+            <geom class="iva_collision" name="kibo_handrail_008_support_0" type="box" size="0.02311594258344 0.03784809569667 0.01662597825467" pos="-0.3032957547315 0.02088050359954 -3.338805708471e-08" />
+            <geom class="iva_collision" name="kibo_handrail_008_support_1" type="box" size="0.02311584721558 0.0378481434025 0.01662597825427" pos="0.3085725061451 0.02088046201205 -6.788649645866e-07" />
+          </body>
+          <body name="kibo_handrail_009" pos="1.033494349031 -0.1494952988477 0.03311515514606" quat="-0.4999992067496 0.5000007882496 0.5000003442496 0.4999996607496">
+            <geom class="iva_visual" type="mesh" name="kibo_handrail_009_visual" mesh="kibo_handrail_009" material="Generic_HubAndMetals" user="91" />
+            <site name="kibo_handrail_009_center" class="iva_marker" />
+            <geom class="iva_collision" name="kibo_handrail_009_bar" type="box" size="0.302845643 0.016198827 0.009352946" pos="0 0 0" />
+            <geom class="iva_collision" name="kibo_handrail_009_support_0" type="box" size="0.02311594217361 0.03784809569667 0.01662597825466" pos="-0.3032957779454 0.02088050375631 -3.386607940262e-08" />
+            <geom class="iva_collision" name="kibo_handrail_009_support_1" type="box" size="0.02311584680576 0.0378481434025 0.01662597825427" pos="0.3085725306148 0.02088046216885 -6.793445699038e-07" />
+          </body>
+        </body>
+        <body name="kibo_shell_nadir" pos="0 1.525878905895e-06 -2.384185787685e-08" quat="1 0 0 0">
+          <geom class="iva_visual" type="mesh" name="kibo_shell_nadir_visual_00" mesh="kibo_shell_nadir_00_remainder" material="Generic_HubAndMetals" />
+          <geom class="iva_visual" type="mesh" name="kibo_shell_nadir_visual_01" mesh="JPM_CollapsedForUnity.Nadir__1" material="JPM_Bulkhead" />
+          <geom class="iva_visual" type="mesh" name="kibo_shell_nadir_visual_02" mesh="JPM_CollapsedForUnity.Nadir__2" material="JPM_Racks_01" />
+          <geom class="iva_visual" type="mesh" name="kibo_shell_nadir_visual_03" mesh="JPM_CollapsedForUnity.Nadir__3" material="JPM_Racks_02" />
+          <body name="kibo_shell_nadir_backing" pos="0 1.525878905895e-06 4.768371580921e-08" quat="1 0 0 0">
+            <geom class="iva_visual" type="mesh" name="kibo_shell_nadir_backing_visual" mesh="JPM_CollapsedForUnity.Nadir.Backing__1" material="JPM_Bulkhead" />
+          </body>
+          <body name="kibo_handrail_010" pos="-0.4536253499687 -3.358477762848 -1.402435135854" quat="0.7071064636951 0.707107098677 8.181225458121e-07 8.110514780229e-07">
+            <geom class="iva_visual" type="mesh" name="kibo_handrail_010_visual" mesh="kibo_handrail_010" material="Generic_HubAndMetals" user="92" />
+            <site name="kibo_handrail_010_center" class="iva_marker" />
+            <geom class="iva_collision" name="kibo_handrail_010_bar" type="box" size="0.3028456435 0.016198827 0.009352946" pos="0 0 0" />
+            <geom class="iva_collision" name="kibo_handrail_010_support_0" type="box" size="0.02311584721558 0.0378481434025 0.01662597825427" pos="-0.3085725300329 -0.02088046159568 -6.791004432335e-07" />
+            <geom class="iva_collision" name="kibo_handrail_010_support_1" type="box" size="0.02311594258344 0.03784809569667 0.01662597825467" pos="0.3032957785274 -0.02088050318317 -3.362342631229e-08" />
+          </body>
+          <body name="kibo_handrail_011" pos="-0.2475681019687 -2.795433480848 -1.402435135854" quat="0.4999994297498 0.4999998757498 0.5000005732498 0.5000001212498">
+            <geom class="iva_visual" type="mesh" name="kibo_handrail_011_visual" mesh="kibo_handrail_011" material="Generic_HubAndMetals" user="93" />
+            <site name="kibo_handrail_011_center" class="iva_marker" />
+            <geom class="iva_collision" name="kibo_handrail_011_bar" type="box" size="0.5028457105 0.016198827 0.0093529455" pos="0 0 0" />
+            <geom class="iva_collision" name="kibo_handrail_011_support_0" type="box" size="0.01662635607476 0.03784814895848 0.02311584713184" pos="-0.5082843105447 -0.02088046715898 -1.234524018571e-06" />
+            <geom class="iva_collision" name="kibo_handrail_011_support_1" type="box" size="0.0166265468096 0.03784810126146 0.02311594249953" pos="0.5072236479272 -0.02088050875976 -1.391768406599e-08" />
+          </body>
+          <body name="kibo_handrail_012" pos="0.7598475490312 -2.795433480848 -1.402435135854" quat="0.4999994297498 0.4999998757498 0.5000005732498 0.5000001212498">
+            <geom class="iva_visual" type="mesh" name="kibo_handrail_012_visual" mesh="kibo_handrail_012" material="Generic_HubAndMetals" user="94" />
+            <site name="kibo_handrail_012_center" class="iva_marker" />
+            <geom class="iva_collision" name="kibo_handrail_012_bar" type="box" size="0.5028457105 0.016198827 0.0093529455" pos="0 0 0" />
+            <geom class="iva_collision" name="kibo_handrail_012_support_0" type="box" size="0.01662635607476 0.03784814895848 0.02311584713184" pos="-0.5082843105447 -0.02088046715898 -1.234132960718e-06" />
+            <geom class="iva_collision" name="kibo_handrail_012_support_1" type="box" size="0.0166265468096 0.03784810126146 0.02311594249953" pos="0.5072236479272 -0.02088050875976 -1.352662621322e-08" />
+          </body>
+          <body name="kibo_handrail_013" pos="-0.6017115819688 -2.800656644848 -1.402435135854" quat="0.4999998049998 0.4999993609998 0.5000001899998 0.5000006439998">
+            <geom class="iva_visual" type="mesh" name="kibo_handrail_013_visual" mesh="kibo_handrail_013" material="Generic_HubAndMetals" user="95" />
+            <site name="kibo_handrail_013_center" class="iva_marker" />
+            <geom class="iva_collision" name="kibo_handrail_013_bar" type="box" size="0.5044065905 0.016198829 0.0093529455" pos="0 0 0" />
+            <geom class="iva_collision" name="kibo_handrail_013_support_0" type="box" size="0.016626546826 0.03784810129444 0.02311593421737" pos="-0.5045685245206 -0.02088050676545 4.366690087472e-08" />
+            <geom class="iva_collision" name="kibo_handrail_013_support_1" type="box" size="0.016626546826 0.03784814900028 0.02311583885027" pos="0.5098453789067 -0.02088046920895 1.212149916462e-06" />
+          </body>
+          <body name="kibo_handrail_014" pos="0.2892744780313 -1.169427733848 -1.402435135854" quat="0.707107098677 0.7071064636951 8.110514780229e-07 8.181225458121e-07">
+            <geom class="iva_visual" type="mesh" name="kibo_handrail_014_visual" mesh="kibo_handrail_014" material="Generic_HubAndMetals" user="96" />
+            <site name="kibo_handrail_014_center" class="iva_marker" />
+            <geom class="iva_collision" name="kibo_handrail_014_bar" type="box" size="0.3028456435 0.016198827 0.009352946" pos="0 0 0" />
+            <geom class="iva_collision" name="kibo_handrail_014_support_0" type="box" size="0.02311594258344 0.03784809569667 0.01662597825466" pos="-0.303295778111 -0.02088050318317 3.353660561062e-08" />
+            <geom class="iva_collision" name="kibo_handrail_014_support_1" type="box" size="0.02311584721558 0.0378481434025 0.01662597825427" pos="0.3085725304493 -0.02088046159568 6.790136220861e-07" />
+          </body>
+          <body name="kibo_handrail_015" pos="-0.2781708069688 -1.170713286848 -1.402435128854" quat="0.7071070986734 0.7071064636915 2.421133618749e-06 2.373757464385e-06">
+            <geom class="iva_visual" type="mesh" name="kibo_handrail_015_visual" mesh="kibo_handrail_015" material="Generic_HubAndMetals" user="97" />
+            <site name="kibo_handrail_015_center" class="iva_marker" />
+            <geom class="iva_collision" name="kibo_handrail_015_bar" type="box" size="0.102845689 0.016198824 0.0093529465" pos="0 0 0" />
+            <geom class="iva_collision" name="kibo_handrail_015_support_0" type="box" size="0.0231159902411 0.03784809667403 0.01662597825552" pos="-0.103295819151 -0.02088052047719 3.299492975714e-08" />
+            <geom class="iva_collision" name="kibo_handrail_015_support_1" type="box" size="0.02311589487239 0.03784814420953 0.01662597825427" pos="0.1085725370938 -0.02088045874617 7.028257141585e-07" />
+          </body>
+          <body name="kibo_handrail_016" pos="0.2898804020312 -0.09906042684766 -1.402435128854" quat="0.7071064636917 0.7071070986736 2.291379524411e-06 2.338755678745e-06">
+            <geom class="iva_visual" type="mesh" name="kibo_handrail_016_visual" mesh="kibo_handrail_016" material="Generic_HubAndMetals" user="98" />
+            <site name="kibo_handrail_016_center" class="iva_marker" />
+            <geom class="iva_collision" name="kibo_handrail_016_bar" type="box" size="0.102845688 0.016198824 0.0093529465" pos="0 0 0" />
+            <geom class="iva_collision" name="kibo_handrail_016_support_0" type="box" size="0.02311589242399 0.03784814420953 0.01662597825427" pos="-0.1085725388256 -0.02088045874619 -7.017555036237e-07" />
+            <geom class="iva_collision" name="kibo_handrail_016_support_1" type="box" size="0.02311598779266 0.03784809667403 0.01662597825548" pos="0.1032958174189 -0.02088052047717 -3.347201233024e-08" />
+          </body>
+          <body name="kibo_handrail_017" pos="-0.2775648839688 -0.1003459798477 -1.402435135854" quat="0.7071064636951 0.707107098677 7.905453813702e-07 7.834743135601e-07">
+            <geom class="iva_visual" type="mesh" name="kibo_handrail_017_visual" mesh="kibo_handrail_017" material="Generic_HubAndMetals" user="99" />
+            <site name="kibo_handrail_017_center" class="iva_marker" />
+            <geom class="iva_collision" name="kibo_handrail_017_bar" type="box" size="0.302845643 0.016198827 0.009352946" pos="0 0 0" />
+            <geom class="iva_collision" name="kibo_handrail_017_support_0" type="box" size="0.02311584639594 0.0378481434025 0.01662597825427" pos="-0.3085725311811 -0.0208804615957 -6.791273980816e-07" />
+            <geom class="iva_collision" name="kibo_handrail_017_support_1" type="box" size="0.02311594176379 0.03784809569667 0.01662597825465" pos="0.3032957773791 -0.02088050318315 -3.364743266475e-08" />
+          </body>
+          <body name="kibo_handrail_018" pos="-0.07355947696875 0.9627566161523 -1.402435135854" quat="0.7071064636951 0.707107098677 8.181225458121e-07 8.110514780229e-07">
+            <geom class="iva_visual" type="mesh" name="kibo_handrail_018_visual" mesh="kibo_handrail_018" material="Generic_HubAndMetals" user="100" />
+            <site name="kibo_handrail_018_center" class="iva_marker" />
+            <geom class="iva_collision" name="kibo_handrail_018_bar" type="box" size="0.3028456435 0.016198827 0.009352946" pos="0 0 0" />
+            <geom class="iva_collision" name="kibo_handrail_018_support_0" type="box" size="0.02311584721558 0.0378481434025 0.01662597825427" pos="-0.3085725303715 -0.02088046159568 -6.787679322183e-07" />
+            <geom class="iva_collision" name="kibo_handrail_018_support_1" type="box" size="0.02311594258344 0.03784809569667 0.01662597825467" pos="0.3032957781888 -0.02088050318317 -3.329091485121e-08" />
+          </body>
+          <body name="kibo_handrail_019" pos="0.7598475490312 1.473084935152 -1.402435135854" quat="0.4999994307498 0.4999998747498 0.5000005742498 0.5000001202498">
+            <geom class="iva_visual" type="mesh" name="kibo_handrail_019_visual" mesh="kibo_handrail_019" material="Generic_HubAndMetals" user="101" />
+            <site name="kibo_handrail_019_center" class="iva_marker" />
+            <geom class="iva_collision" name="kibo_handrail_019_bar" type="box" size="0.502845615 0.016198829 0.0093529455" pos="0 0 0" />
+            <geom class="iva_collision" name="kibo_handrail_019_support_0" type="box" size="0.01662654682596 0.0378481490003 0.02311584713184" pos="-0.5082844059137 -0.02088046919349 -1.234132960905e-06" />
+            <geom class="iva_collision" name="kibo_handrail_019_support_1" type="box" size="0.01662654682596 0.03784810129444 0.02311594249953" pos="0.5072235525582 -0.02088050673877 -1.352675886579e-08" />
+          </body>
+          <body name="kibo_handrail_020" pos="0.05572515503125 -4.377963114848 -1.402435128854" quat="0.7071064636915 0.7071070986734 2.373757464385e-06 2.421133618749e-06">
+            <geom class="iva_visual" type="mesh" name="kibo_handrail_020_visual" mesh="kibo_handrail_020" material="Generic_HubAndMetals" user="102" />
+            <site name="kibo_handrail_020_center" class="iva_marker" />
+            <geom class="iva_collision" name="kibo_handrail_020_bar" type="box" size="0.102845689 0.016198824 0.0093529465" pos="0 0 0" />
+            <geom class="iva_collision" name="kibo_handrail_020_support_0" type="box" size="0.02311589487239 0.03784814420953 0.01662597825427" pos="-0.1085725373497 -0.02088045874617 -7.029865996475e-07" />
+            <geom class="iva_collision" name="kibo_handrail_020_support_1" type="box" size="0.0231159902411 0.03784809667403 0.01662597825552" pos="0.1032958188952 -0.02088052047719 -3.315581479854e-08" />
+          </body>
+          <body name="kibo_handrail_021" pos="-0.07355947696875 1.981858209152 -1.402435135854" quat="0.7071064636951 0.707107098677 8.181225458121e-07 8.110514780229e-07">
+            <geom class="iva_visual" type="mesh" name="kibo_handrail_021_visual" mesh="kibo_handrail_021" material="Generic_HubAndMetals" user="103" />
+            <site name="kibo_handrail_021_center" class="iva_marker" />
+            <geom class="iva_collision" name="kibo_handrail_021_bar" type="box" size="0.3028456435 0.016198827 0.009352946" pos="0 0 0" />
+            <geom class="iva_collision" name="kibo_handrail_021_support_0" type="box" size="0.02311584721558 0.0378481434025 0.01662597825427" pos="-0.3085725303715 -0.02088046159568 -6.793694306249e-07" />
+            <geom class="iva_collision" name="kibo_handrail_021_support_1" type="box" size="0.02311594258344 0.03784809569667 0.01662597825467" pos="0.3032957781888 -0.02088050318317 -3.389241414603e-08" />
+          </body>
+        </body>
+        <body name="kibo_shell_port" pos="0 1.525878905895e-06 -2.384185787685e-08" quat="1 0 0 0">
+          <geom class="iva_visual" type="mesh" name="kibo_shell_port_visual_01" mesh="kibo_shell_port_01_remainder" material="Generic_HubAndMetals" />
+          <geom class="iva_visual" type="mesh" name="kibo_shell_port_visual_02" mesh="JPM_CollapsedForUnity.Port__2" material="Generic_Lights" />
+          <geom class="iva_visual" type="mesh" name="kibo_shell_port_visual_03" mesh="JPM_CollapsedForUnity.Port__3" material="JPM_Bulkhead" />
+          <body name="kibo_handrail_022" pos="-0.8482808239688 2.178984655152 0.8885387991461" quat="-0.2705989585553 0.6532819058445 0.6532810961508 -0.270597051974">
+            <geom class="iva_visual" type="mesh" name="kibo_handrail_022_visual" mesh="kibo_handrail_022" material="Generic_HubAndMetals" user="104" />
+            <site name="kibo_handrail_022_center" class="iva_marker" />
+            <geom class="iva_collision" name="kibo_handrail_022_bar" type="box" size="0.2411208005 0.016198819 0.0093529595" pos="0 0 0" />
+            <geom class="iva_collision" name="kibo_handrail_022_support_0" type="box" size="0.02311585396236 0.03784817061603 0.01662598622298" pos="-0.2468476835186 -0.02088045712478 -7.256247992783e-07" />
+            <geom class="iva_collision" name="kibo_handrail_022_support_1" type="box" size="0.02311594933037 0.03784810323859 0.01662598566178" pos="0.2414183448545 -0.02088053719713 -3.952723578136e-08" />
+          </body>
+          <body name="kibo_handrail_023" pos="0.8473577470312 2.178984656152 0.8884563221461" quat="0.2705977796938 0.6532822917214 0.6532816044121 0.2705960721903">
+            <geom class="iva_visual" type="mesh" name="kibo_handrail_023_visual" mesh="kibo_handrail_023" material="Generic_HubAndMetals" user="105" />
+            <site name="kibo_handrail_023_center" class="iva_marker" />
+            <geom class="iva_collision" name="kibo_handrail_023_bar" type="box" size="0.241120799 0.016198819 0.009352971" pos="0 0 0" />
+            <geom class="iva_collision" name="kibo_handrail_023_support_0" type="box" size="0.02311585052952 0.03784816983817 0.01662599975281" pos="-0.2468476845186 0.02088049256853 6.186783681333e-07" />
+            <geom class="iva_collision" name="kibo_handrail_023_support_1" type="box" size="0.02311594589738 0.0378481361781 0.01662596603572" pos="0.2414183438542 0.02088053892445 -1.014557921356e-08" />
+          </body>
+          <body name="kibo_handrail_024" pos="-0.07355947296875 2.757802636152 -1.485572160854" quat="0.7071064636954 0.7071070986773 4.946211934814e-07 4.875501256409e-07">
+            <geom class="iva_visual" type="mesh" name="kibo_handrail_024_visual" mesh="kibo_handrail_024" material="Generic_HubAndMetals" user="106" />
+            <site name="kibo_handrail_024_center" class="iva_marker" />
+            <geom class="iva_collision" name="kibo_handrail_024_bar" type="box" size="0.502845615 0.016198829 0.0093529455" pos="0 0 0" />
+            <geom class="iva_collision" name="kibo_handrail_024_support_0" type="box" size="0.01662654682596 0.03784814900035 0.02311584713184" pos="-0.5082844057033 -0.02088046965269 -1.329228205655e-06" />
+            <geom class="iva_collision" name="kibo_handrail_024_support_1" type="box" size="0.01662654682596 0.03784810129444 0.02311594249953" pos="0.5030075498532 -0.0208805072401 -1.911061192628e-08" />
+          </body>
+        </body>
+        <body name="kibo_shell_starboard" pos="0 1.525878905895e-06 -2.384185787685e-08" quat="1 0 0 0">
+          <geom class="iva_visual" type="mesh" name="kibo_shell_starboard_visual_00" mesh="kibo_shell_starboard_00_remainder" material="Generic_HubAndMetals" />
+          <geom class="iva_visual" type="mesh" name="kibo_shell_starboard_visual_01" mesh="JPM_CollapsedForUnity.Starboard__1" material="JPM_Bulkhead" />
+          <body name="kibo_handrail_025" pos="-0.5955441229688 -5.022246095848 -0.3906103458539" quat="-0.4992703774203 0.5007287954707 0.4992702321701 0.5007284682199">
+            <geom class="iva_visual" type="mesh" name="kibo_handrail_025_visual" mesh="kibo_handrail_025" material="Generic_HubAndMetals" user="107" />
+            <site name="kibo_handrail_025_center" class="iva_marker" />
+            <geom class="iva_collision" name="kibo_handrail_025_bar" type="box" size="0.2679317405 0.0177305445 0.009506964" pos="0 0 0" />
+            <geom class="iva_collision" name="kibo_handrail_025_support_0" type="box" size="0.02979130710485 0.04823457221912 0.01752464648869" pos="-0.2697106040433 -0.02972252096186 -0.0002216937290941" />
+            <geom class="iva_collision" name="kibo_handrail_025_support_1" type="box" size="0.02979118789557 0.04823457341147 0.01752483722271" pos="0.257043760119 -0.02972243572555 -0.0002215984175545" />
+          </body>
+          <body name="kibo_handrail_026" pos="0.6152689230313 -5.022237559848 -0.3913026838539" quat="-0.4992714419509 0.5007279074955 0.4992709237004 0.5007276052454">
+            <geom class="iva_visual" type="mesh" name="kibo_handrail_026_visual" mesh="kibo_handrail_026" material="Generic_HubAndMetals" user="108" />
+            <site name="kibo_handrail_026_center" class="iva_marker" />
+            <geom class="iva_collision" name="kibo_handrail_026_bar" type="box" size="0.2679317505 0.017730552 0.009506862" pos="0 0 0" />
+            <geom class="iva_collision" name="kibo_handrail_026_support_0" type="box" size="0.02979130475342 0.04823452939696 0.01752483815675" pos="-0.2697105413291 0.02972248008337 0.0002213626527362" />
+            <geom class="iva_collision" name="kibo_handrail_026_support_1" type="box" size="0.02979118554425 0.04823452829061 0.01752483815675" pos="0.2570437751497 0.02972238250903 0.0002214768772655" />
+          </body>
+          <body name="kibo_handrail_027" pos="-0.6248230269688 -4.371783710848 -0.4021617288539" quat="0.6190539834776 -0.341719744183 -0.6190537019563 -0.3417196161625">
+            <geom class="iva_visual" type="mesh" name="kibo_handrail_027_visual" mesh="kibo_handrail_027" material="Generic_HubAndMetals" user="109" />
+            <site name="kibo_handrail_027_center" class="iva_marker" />
+            <geom class="iva_collision" name="kibo_handrail_027_bar" type="box" size="0.2679317345 0.017730483 0.009506914" pos="0 0 0" />
+            <geom class="iva_collision" name="kibo_handrail_027_support_0" type="box" size="0.02979130627126 0.04823472450745 0.01752468972074" pos="-0.2697105916697 -0.02972252400431 -0.0002219193714911" />
+            <geom class="iva_collision" name="kibo_handrail_027_support_1" type="box" size="0.02979116048161 0.04823473759448 0.01752468972074" pos="0.2570437697541 -0.02972239824731 -0.0002219710101898" />
+          </body>
+          <body name="kibo_handrail_028" pos="0.6441380490313 -4.372412147848 -0.4028351898539" quat="-0.3406231382793 0.6196581474788 0.3406227477591 0.6196578101185">
+            <geom class="iva_visual" type="mesh" name="kibo_handrail_028_visual" mesh="kibo_handrail_028" material="Generic_HubAndMetals" user="110" />
+            <site name="kibo_handrail_028_center" class="iva_marker" />
+            <geom class="iva_collision" name="kibo_handrail_028_bar" type="box" size="0.267931764 0.0177305345 0.009506971" pos="0 0 0" />
+            <geom class="iva_collision" name="kibo_handrail_028_support_0" type="box" size="0.02979129905682 0.04823460283879 0.01752475085364" pos="-0.2697105448051 0.02972255461167 0.0002213416428624" />
+            <geom class="iva_collision" name="kibo_handrail_028_support_1" type="box" size="0.02979120368939 0.04823461160723 0.0175247380767" pos="0.2570437478317 0.02972244204873 0.0002214211286201" />
+          </body>
+        </body>
+        <body name="kibo_shell_zenith" pos="0 1.525878905895e-06 -2.384185787685e-08" quat="1 0 0 0">
+          <geom class="iva_visual" type="mesh" name="kibo_shell_zenith_visual_00" mesh="kibo_shell_zenith_00_remainder" material="Generic_HubAndMetals" />
+          <geom class="iva_visual" type="mesh" name="kibo_shell_zenith_visual_01" mesh="JPM_CollapsedForUnity.Zenith__1" material="JPM_Bulkhead" />
+          <geom class="iva_visual" type="mesh" name="kibo_shell_zenith_visual_02" mesh="JPM_CollapsedForUnity.Zenith__2" material="JPM_Racks_01" />
+          <geom class="iva_visual" type="mesh" name="kibo_shell_zenith_visual_03" mesh="JPM_CollapsedForUnity.Zenith__3" material="JPM_Racks_02" />
+          <geom class="iva_visual" type="mesh" name="kibo_shell_zenith_visual_04" mesh="JPM_CollapsedForUnity.Zenith__4" material="JPM_Racks_03" />
+          <body name="kibo_shell_zenith_backing" pos="0 1.525878905895e-06 2.384185787685e-08" quat="1 0 0 0">
+            <geom class="iva_visual" type="mesh" name="kibo_shell_zenith_backing_visual" mesh="JPM_CollapsedForUnity.Zenith.Backing__1" material="JPM_Bulkhead" />
+          </body>
+          <body name="kibo_handrail_029" pos="-0.2187012289688 -0.1521228598477 0.6462696261461" quat="0.707107098677 0.7071064636951 -6.579628599048e-07 -8.87772563768e-07">
+            <geom class="iva_visual" type="mesh" name="kibo_handrail_029_visual" mesh="kibo_handrail_029" material="Generic_HubAndMetals" user="111" />
+            <site name="kibo_handrail_029_center" class="iva_marker" />
+            <geom class="iva_collision" name="kibo_handrail_029_bar" type="box" size="0.302845639 0.016198827 0.009352946" pos="0 0 0" />
+            <geom class="iva_collision" name="kibo_handrail_029_support_0" type="box" size="0.02311594472446 0.03784810027909 0.01662597825464" pos="-0.3032957947169 0.02088050573834 -3.403269103162e-08" />
+            <geom class="iva_collision" name="kibo_handrail_029_support_1" type="box" size="0.02311585430086 0.03784814868156 0.01662597825427" pos="0.3085725257642 0.02088046545792 -6.789030099399e-07" />
+          </body>
+          <body name="kibo_handrail_030" pos="-0.1421736859687 -2.236895104848 0.6412423251461" quat="0.7071064636915 0.7071070986734 -2.373757464385e-06 -2.421133618749e-06">
+            <geom class="iva_visual" type="mesh" name="kibo_handrail_030_visual" mesh="kibo_handrail_030" material="Generic_HubAndMetals" user="112" />
+            <site name="kibo_handrail_030_center" class="iva_marker" />
+            <geom class="iva_collision" name="kibo_handrail_030_bar" type="box" size="0.102845689 0.016198824 0.0093529465" pos="0 0 0" />
+            <geom class="iva_collision" name="kibo_handrail_030_support_0" type="box" size="0.02311589487239 0.03784814420953 0.01662597825427" pos="-0.1085725375044 0.02088045921338 7.035277069904e-07" />
+            <geom class="iva_collision" name="kibo_handrail_030_support_1" type="box" size="0.0231159902411 0.03784809667403 0.01662597825552" pos="0.1032958187405 0.02088052094441 3.369692258733e-08" />
+          </body>
+          <body name="kibo_handrail_031" pos="0.3427153260313 -3.309629043848 0.6516725721461" quat="0.7071070986772 0.7071064636954 -3.871409627015e-07 -5.950303563557e-07">
+            <geom class="iva_visual" type="mesh" name="kibo_handrail_031_visual" mesh="kibo_handrail_031" material="Generic_HubAndMetals" user="113" />
+            <site name="kibo_handrail_031_center" class="iva_marker" />
+            <geom class="iva_collision" name="kibo_handrail_031_bar" type="box" size="0.502845612 0.016198829 0.0093529455" pos="0 0 0" />
+            <geom class="iva_collision" name="kibo_handrail_031_support_0" type="box" size="0.02311593601657 0.03784811232674 0.01662597825449" pos="-0.5032957653362 0.02088051989882 -3.261763134241e-08" />
+            <geom class="iva_collision" name="kibo_handrail_031_support_1" type="box" size="0.02311584064888 0.03784816068289 0.01662597825427" pos="0.5085724955403 0.02088043524594 -6.743628300637e-07" />
+          </body>
+          <body name="kibo_handrail_032" pos="0.3427153300313 -2.237477987848 0.6462696261461" quat="0.7071070986769 0.7071064636951 -6.996821600161e-07 -9.29491863882e-07">
+            <geom class="iva_visual" type="mesh" name="kibo_handrail_032_visual" mesh="kibo_handrail_032" material="Generic_HubAndMetals" user="114" />
+            <site name="kibo_handrail_032_center" class="iva_marker" />
+            <geom class="iva_collision" name="kibo_handrail_032_bar" type="box" size="0.30284564 0.016198827 0.009352946" pos="0 0 0" />
+            <geom class="iva_collision" name="kibo_handrail_032_support_0" type="box" size="0.02311595090869 0.03784810027909 0.01662597825467" pos="-0.3032957827457 0.02088050573837 -3.343700068388e-08" />
+            <geom class="iva_collision" name="kibo_handrail_032_support_1" type="box" size="0.02311585059659 0.03784814868156 0.01662597825427" pos="0.3085725138938 0.02088046545788 -6.789141893306e-07" />
+          </body>
+          <body name="kibo_handrail_033" pos="-0.4906916969687 -1.729118051848 0.6462697211461" quat="0.5000001202498 0.5000005742498 0.4999998747498 0.4999994307498">
+            <geom class="iva_visual" type="mesh" name="kibo_handrail_033_visual" mesh="kibo_handrail_033" material="Generic_HubAndMetals" user="115" />
+            <site name="kibo_handrail_033_center" class="iva_marker" />
+            <geom class="iva_collision" name="kibo_handrail_033_bar" type="box" size="0.502845615 0.016198829 0.0093529455" pos="0 0 0" />
+            <geom class="iva_collision" name="kibo_handrail_033_support_0" type="box" size="0.01662654682596 0.0378481490003 0.02311584713184" pos="-0.5082844063219 0.02088046958776 1.233773775675e-06" />
+            <geom class="iva_collision" name="kibo_handrail_033_support_1" type="box" size="0.01662654682596 0.03784810129444 0.02311594249953" pos="0.50722355215 0.02088050713304 1.316744116867e-08" />
+          </body>
+          <body name="kibo_handrail_034" pos="0.3427153300313 0.9151194451523 0.6462696261461" quat="0.7071070986769 0.7071064636951 -6.996821600161e-07 -9.29491863882e-07">
+            <geom class="iva_visual" type="mesh" name="kibo_handrail_034_visual" mesh="kibo_handrail_034" material="Generic_HubAndMetals" user="116" />
+            <site name="kibo_handrail_034_center" class="iva_marker" />
+            <geom class="iva_collision" name="kibo_handrail_034_bar" type="box" size="0.30284564 0.016198827 0.009352946" pos="0 0 0" />
+            <geom class="iva_collision" name="kibo_handrail_034_support_0" type="box" size="0.02311595090869 0.03784810027909 0.01662597825466" pos="-0.3032957827457 0.02088050573837 -3.345594819411e-08" />
+            <geom class="iva_collision" name="kibo_handrail_034_support_1" type="box" size="0.02311585059659 0.03784814868156 0.01662597825427" pos="0.3085725138938 0.02088046545788 -6.789331359527e-07" />
+          </body>
+        </body>
+      </body>
+      <body name="kibo_hatch_nadir" pos="-0.008332257016816 7.652884520393 -1.214726866836" quat="0.07160537377555 0.6295150679501 0.08744121966535 0.7687245818716">
+        <geom class="iva_visual" type="mesh" name="kibo_hatch_nadir_visual" mesh="JPM_Hatch_Nadir__0" material="Generic_HubAndMetals" />
+      </body>
+      <body name="kibo_hatch_nadir_closed" pos="0.003359027162873 7.641438902717 -0.01663688277681" quat="0.7071068921728 -9.974800635921e-08 -0.7071066702003 -9.974797516444e-08">
+        <geom class="iva_visual" type="mesh" name="kibo_hatch_nadir_closed_visual" mesh="JPM_Hatch_Nadir_Closed__0" material="Generic_Metals" />
+        <geom class="iva_collision" name="kibo_hatch_nadir_closed_collision" type="box" size="0.75 0.75 0.08993582680678" pos="1.684911898093 -0.01562513877146 -0.004648900967292" quat="0.7071068921728 9.974800635921e-08 0.7071066702003 9.974797516444e-08" />
+      </body>
+      <body name="kibo_hatch_stbd" pos="-0.008332257016816 3.066319884163 0.02273487741273" quat="-0.3945008835248 0.495767244302 -0.481741151955 0.6054001609584">
+        <geom class="iva_visual" type="mesh" name="kibo_hatch_stbd_visual" mesh="JPM_Hatch_Stbd__0" material="Generic_HubAndMetals" />
+      </body>
+      <body name="kibo_patches" pos="-0.0101099059426 5.45057357679 0.3776057823948" quat="0.7071068921728 0 0 0.7071066702003">
+        <geom class="iva_visual" type="mesh" name="kibo_patches_visual_00" mesh="JPM_Patches__0" material="Patches1" />
+        <geom class="iva_visual" type="mesh" name="kibo_patches_visual_01" mesh="JPM_Patches__1" material="Patches2" />
+      </body>
+      <site class="iva_marker" name="kibo_port_harmony" pos="0 0 0" quat="0.4999999041647 0.5000000958352 -0.4999998556998 0.5000001443002" />
+      <site class="iva_marker" name="kibo_port_jlp" pos="-0.0005345579995417 7.625514642851 1.869550482016" quat="1 2.464717666073e-08 7.189757526697e-08 1.772072239083e-15" />
+      <geom class="iva_collision" name="kibo_entry_xn" type="box" size="0.257 0.525 1.2" pos="-0.943 0.525 0" />
+      <geom class="iva_collision" name="kibo_entry_xp" type="box" size="0.257 0.525 1.2" pos="0.943 0.525 0" />
+      <geom class="iva_collision" name="kibo_entry_zn" type="box" size="1.2 0.525 0.257" pos="0 0.525 -0.943" />
+      <geom class="iva_collision" name="kibo_entry_zp" type="box" size="1.2 0.525 0.257" pos="0 0.525 0.943" />
+      <geom class="iva_collision" name="kibo_rack_bank_xn" type="box" size="0.2295 3.245 1.55" pos="-1.3205 4.295 0" />
+      <geom class="iva_collision" name="kibo_rack_bank_xp" type="box" size="0.2295 3.245 1.55" pos="1.3205 4.295 0" />
+      <geom class="iva_collision" name="kibo_rack_bank_zn" type="box" size="1.55 3.245 0.2295" pos="0 4.295 -1.3205" />
+      <geom class="iva_collision" name="kibo_overhead" type="box" size="1.2 2.945 0.07" pos="0 3.995 1.16" />
+      <geom class="iva_collision" name="kibo_transfer_zn" type="box" size="1.55 1.11 0.195" pos="0 8.65 -1.355" />
+      <geom class="iva_collision" name="kibo_side_0" type="box" size="0.06 1.11 1.345" pos="-1.49 8.65 0.105" />
+      <geom class="iva_collision" name="kibo_shoulder_0" type="box" size="0.43 0.685 0.06" pos="-1.12 7.625 1.16" />
+      <geom class="iva_collision" name="kibo_side_1" type="box" size="0.06 1.11 1.345" pos="1.49 8.65 0.105" />
+      <geom class="iva_collision" name="kibo_shoulder_1" type="box" size="0.43 0.685 0.06" pos="1.12 7.625 1.16" />
+      <geom class="iva_collision" name="kibo_jlp_edge_0" type="box" size="0.045 0.685 0.385" pos="-0.735 7.625 1.485" />
+      <geom class="iva_collision" name="kibo_jlp_lip_0" type="box" size="0.78 0.045 0.39" pos="0 6.889 1.48" />
+      <geom class="iva_collision" name="kibo_jlp_edge_1" type="box" size="0.045 0.685 0.385" pos="0.735 7.625 1.485" />
+      <geom class="iva_collision" name="kibo_jlp_lip_1" type="box" size="0.78 0.045 0.39" pos="0 8.359 1.48" />
+      <geom class="iva_collision" name="kibo_port_roof" type="box" size="1.55 0.725 0.075" pos="0 9.035 1.375" />
+      <geom class="iva_collision" name="kibo_stowed_hatch" type="box" size="1.55 0.05 0.1" pos="0 8.36 1.2" />
+      <geom class="iva_collision" name="kibo_end" type="box" size="1.55 0.05 1.345" pos="0 9.8 0.105" />
+      <geom class="iva_collision" name="kibo_science_airlock" type="cylinder" size="0.69 0.725" pos="0 9.08 -0.45" quat="-0.5 0.5 0.5 0.5" />
+    </body>
+  </worldbody>
+</mujoco>

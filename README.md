@@ -16,17 +16,28 @@
 
 ## Quickstart
 
-Install Conda and Blender 4.5 LTS. Put Blender on your PATH or set `BLENDER_EXE` to its executable. Run these commands from the repository root. We tested Blender 4.5.12, Python 3.12 and MuJoCo 4.1.0.
+The checkout includes the station, 12 modules and nine connector rings as MJCF and OBJ files. Handrails and movable rack parts are already separated. To add the textures, run this command from the repository root with Python 3.12. Only the standard library is needed for this step.
+
+```sh
+python scripts/download.py
+```
+
+The [downloader](scripts/download.py) fetches the NASA ISS E archive, verifies the archive and FBX by SHA-256 and caches the source in `raw/nasa/iss_e/`. For offline setup, use `python scripts/download.py --archive /path/to/ISS_E.zip`.
+
+The script fills missing PNGs and **replaces modified textures** with the originals embedded in the FBX. It leaves matching textures, XML and OBJ files untouched.
+
+You can now [load the station](#integration) from `iss/interior.xml` with MuJoCo 4.1.0. Blender is only needed to rebuild the geometry.
+
+### Inspect the station
+
+The viewer and physics checks use the project environment.
 
 ```sh
 conda env create -f environment.yml
 conda activate iva
-python scripts/download.py
-python scripts/build.py
+python scripts/check.py --exact
 python scripts/view.py
 ```
-
-The [downloader](scripts/download.py) verifies SHA-256 checksums and caches NASA files in `raw/nasa/iss_e/`. If you already have the archive, run `python scripts/download.py --archive /path/to/ISS_E.zip` instead of the download command. The checkout contains scripts and documentation. Source data, generated models and reports stay local.
 
 Drag with the left mouse button to orbit, right to pan or middle to zoom. **Home** fits the view. In the station viewer, **I** isolates a module and **Tab** or **Shift+Tab** cycles through modules.
 
@@ -106,11 +117,30 @@ model = load_model("iss/interior.xml", joints=["destiny_express_07_drawer_02_sli
 
 Keep each interlocked mechanism together. Query geoms and sites by name after fusion or pass `fuse=False` to preserve body names.
 
-To pin a revision in another project, run `git submodule add https://github.com/HomeworldL/iva-assets.git assets/iva_assets` and build inside that directory.
+To pin a revision as a Git submodule, run both commands from the parent project.
+
+```sh
+git submodule add https://github.com/HomeworldL/iva-assets.git assets/iva_assets
+python assets/iva_assets/scripts/download.py
+```
+
+From the parent project, load `assets/iva_assets/iss/interior.xml`.
 
 ## Verification
 
-Run `python scripts/check.py` on a local build or `python scripts/check.py ../export/iss` on a copy. The checks load the station and 13 standalone models without Blender or the FBX.
+Run `python scripts/check.py` on a local build or `python scripts/check.py ../export/iss` on a copy. The checks load the station and 13 standalone models without Blender or the FBX. Add `--exact` to require the pinned SHA-256 manifest for all 14 XML, 672 OBJ and 151 PNG files.
+
+### Rebuild from the original FBX
+
+To reproduce the reference build, complete the quickstart and activate the `iva` environment. Put Blender 4.5 LTS on PATH or set `BLENDER_EXE` to its executable. The reference build used Blender 4.5.12, Python 3.12.16 and MuJoCo 4.1.0.
+
+The [builder](scripts/build.py) extracts the meshes and materials from the cached FBX, separates handrails and moving parts, generates collisions and validates the models. Save any manual edits first. Rebuilding overwrites XML, OBJ and texture files under `iss/`.
+
+```sh
+python scripts/build.py
+python scripts/check.py --exact
+git diff --stat -- iss/
+```
 
 | Build option | Local output |
 |---|---|
@@ -121,7 +151,7 @@ Run `python scripts/check.py` on a local build or `python scripts/check.py ../ex
 
 The [MIT License](LICENSE) covers original code, configuration, documentation text, the passage map and contributor-authored simulation definitions. Retain the copyright and permission notices when distributing copies or substantial portions. See [NOTICE](NOTICE) for the scope and exclusions.
 
-NASA supplied the [ISS E geometry and textures](https://science.nasa.gov/3d-resources/international-space-station-iss-e-internal/). The MIT grant excludes NASA and third-party material, the renders and animations, and IVA branding. Before sharing a built model or reusing media, check the [NASA media guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/) and any third-party terms. A downstream project can run the downloader and builder locally.
+NASA supplied the [ISS E geometry and textures](https://science.nasa.gov/3d-resources/international-space-station-iss-e-internal/). The MIT grant excludes NASA and third-party material, the renders and animations, and IVA branding. Before sharing a built model or reusing media, check the [NASA media guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/) and any third-party terms.
 
 The panorama uses extra lighting for presentation only. This project is independent of NASA. No endorsement is implied.
 

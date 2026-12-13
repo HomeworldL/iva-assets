@@ -9,8 +9,9 @@ NASA is the source of International Space Station (ISS) (E) (Internal).
 https://science.nasa.gov/3d-resources/international-space-station-iss-e-internal/
 https://www.nasa.gov/nasa-brand-center/images-and-media/
 
-The build downloads NASA data separately. Conversion to MJCF, meshes or
-textures does not change the rights in the underlying material. The project
+This repository contains converted OBJ meshes and MJCF definitions.
+The original FBX and embedded textures are obtained separately from NASA.
+Conversion does not change the rights in the underlying material. The project
 does not grant an MIT license to NASA or third-party content. The rendered
 views and animations under docs/media/ are outside the MIT grant.
 Check the applicable terms and credits before distributing a built model

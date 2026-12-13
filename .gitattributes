@@ -1,0 +1,3 @@
+# Keep generated MJCF and OBJ bytes identical on every checkout.
+iss/**/*.xml -text whitespace=cr-at-eol
+iss/**/*.obj -text

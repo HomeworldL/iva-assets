@@ -16,17 +16,28 @@
 
 ## 快速开始
 
-安装 Conda 和 Blender 4.5 LTS，将 Blender 加入 PATH，或把环境变量 `BLENDER_EXE` 指向可执行文件。以下命令在仓库根目录运行。已测试 Blender 4.5.12、Python 3.12 和 MuJoCo 4.1.0。
+仓库包含整站、12 个舱段和 9 个连接环的 MJCF 及 OBJ 网格。扶手和机柜活动件已拆分。在仓库根目录运行以下命令即可补齐贴图，这一步只需 Python 3.12 标准库。
+
+```sh
+python scripts/download.py
+```
+
+[下载脚本](scripts/download.py)获取 NASA ISS E 压缩包，用 SHA-256 校验压缩包和 FBX，将源文件缓存在 `raw/nasa/iss_e/`。已有官网压缩包时，可离线运行 `python scripts/download.py --archive /path/to/ISS_E.zip`。
+
+脚本会用 FBX 内嵌的原始 PNG 补齐缺失贴图，并**覆盖已修改的贴图**。内容一致的贴图、XML 和 OBJ 保持不变。
+
+完成后即可用 MuJoCo 4.1.0 [加载整站模型](#项目集成) `iss/interior.xml`。只有重新构建几何时才需要 Blender。
+
+### 查看与验收
+
+查看器和物理检查使用项目环境。
 
 ```sh
 conda env create -f environment.yml
 conda activate iva
-python scripts/download.py
-python scripts/build.py
+python scripts/check.py --exact
 python scripts/view.py
 ```
-
-[下载脚本](scripts/download.py)校验 SHA-256，将 NASA 文件缓存在 `raw/nasa/iss_e/`。已有压缩包时，可将下载命令换成 `python scripts/download.py --archive /path/to/ISS_E.zip`。仓库提供构建脚本和文档，源数据、生成模型与报告保留在本地。
 
 拖动鼠标左键旋转、右键平移、中键缩放。按 **Home** 回到全景。在整站视图中，按 **I** 单独显示当前舱段，用 **Tab** 或 **Shift+Tab** 前后切换。
 
@@ -106,11 +117,30 @@ model = load_model("iss/interior.xml", joints=["destiny_express_07_drawer_02_sli
 
 互锁机构应成组保留。合并后可按名称查询 geom 和 site。需要保留原始 body 名称时传入 `fuse=False`。
 
-在其他项目中执行 `git submodule add https://github.com/HomeworldL/iva-assets.git assets/iva_assets`，即可用子模块固定版本。进入该目录后按上文步骤构建。
+在其他项目中用 Git 子模块固定版本，可直接从父项目运行下载脚本。
+
+```sh
+git submodule add https://github.com/HomeworldL/iva-assets.git assets/iva_assets
+python assets/iva_assets/scripts/download.py
+```
+
+在父项目中加载 `assets/iva_assets/iss/interior.xml` 即可使用整站模型。
 
 ## 验证
 
-执行 `python scripts/check.py` 检查本地构建，也可用 `python scripts/check.py ../export/iss` 检查复制后的模型。检查覆盖整站与 13 个独立模型，无需 Blender 或 FBX。
+执行 `python scripts/check.py` 检查本地构建，也可用 `python scripts/check.py ../export/iss` 检查复制后的模型。检查覆盖整站与 13 个独立模型，无需 Blender 或 FBX。加上 `--exact` 后，还会根据固定的 SHA-256 清单核对全部 14 个 XML、672 个 OBJ 和 151 个 PNG。
+
+### 从原始 FBX 重建
+
+仅在开发资产或复现实验时使用。先运行 `python scripts/download.py` 缓存 NASA 源文件，激活上面的 Conda 环境。将 Blender 4.5 LTS 加入 PATH，或将 `BLENDER_EXE` 指向可执行文件。基准环境为 Blender 4.5.12、Python 3.12.16 和 MuJoCo 4.1.0。
+
+[构建脚本](scripts/build.py)从缓存的 FBX 重新提取网格和材质，拆分扶手与活动件，生成碰撞体并验证模型。构建会覆盖 `iss/` 下的 XML、OBJ 和贴图，请先保存手工修改。
+
+```sh
+python scripts/build.py
+python scripts/check.py --exact
+git diff --stat -- iss/
+```
 
 | 构建命令 | 本地输出 |
 |---|---|
@@ -121,7 +151,7 @@ model = load_model("iss/interior.xml", joints=["destiny_express_07_drawer_02_sli
 
 [MIT 许可](LICENSE)覆盖贡献者原创的代码、配置、文档文字、通行图和仿真定义。分发副本或实质性部分时，请保留版权及许可声明。具体范围和例外见 [NOTICE](NOTICE)。
 
-[ISS E 几何与纹理](https://science.nasa.gov/3d-resources/international-space-station-iss-e-internal/)由 NASA 提供。NASA 和第三方材料、渲染图、动图及 IVA 系列标识均在 MIT 授权范围之外。分发构建后的模型或复用媒体前，应核对 [NASA 媒体使用指南](https://www.nasa.gov/nasa-brand-center/images-and-media/)及相关第三方条款。下游项目可以直接调用脚本，在本地下载并构建。
+[ISS E 几何与纹理](https://science.nasa.gov/3d-resources/international-space-station-iss-e-internal/)由 NASA 提供。NASA 和第三方材料、渲染图、动图及 IVA 系列标识均在 MIT 授权范围之外。分发构建后的模型或复用媒体前，应核对 [NASA 媒体使用指南](https://www.nasa.gov/nasa-brand-center/images-and-media/)及相关第三方条款。
 
 全景图仅为展示增加了补光。本项目独立开发，不代表 NASA，也不暗示 NASA 的认可。
 

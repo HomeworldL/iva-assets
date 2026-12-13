@@ -20,9 +20,7 @@ __pycache__/
 /shared/connectors/*.xml
 /iss_e_pbr.xml
 
-# Generated cabin models and per-module resources.
-/iss/**/*.xml
-/iss/**/meshes/
+# The MJCF and OBJ files are tracked. Restore the NASA textures locally.
 /iss/**/textures/
 /reports/
 /.iss-*/

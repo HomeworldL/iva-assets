@@ -1,0 +1,578 @@
+<mujoco model="columbus">
+  <compiler inertiafromgeom="false" fusestatic="false" />
+  <option gravity="0 0 0" />
+  <default>
+    <default class="iva_visual">
+      <geom contype="0" conaffinity="0" />
+    </default>
+    <default class="iva_collision">
+      <geom contype="0" conaffinity="1" group="3" rgba="0 0 0 0" />
+    </default>
+    <default class="iva_marker">
+      <site type="sphere" size="0.005" rgba="0 0 0 0" />
+    </default>
+  </default>
+  <asset>
+    <texture type="2d" name="EXPRESS_Racks_ATLAS_Diffuse" file="textures/EXPRESS_Racks_ATLAS_Diffuse.png" nchannel="3" />
+    <texture type="2d" name="EXPRESS_Racks_ATLAS_Normal" file="textures/EXPRESS_Racks_ATLAS_Normal.png" nchannel="3" />
+    <texture type="2d" name="EXPRESS_Racks_ATLAS_Metallic" file="textures/EXPRESS_Racks_ATLAS_Metallic.png" nchannel="1" />
+    <material name="EXPRESS_Racks_ATLAS" metallic="1" roughness="0.5">
+      <layer role="rgb" texture="EXPRESS_Racks_ATLAS_Diffuse" />
+      <layer role="normal" texture="EXPRESS_Racks_ATLAS_Normal" />
+      <layer role="metallic" texture="EXPRESS_Racks_ATLAS_Metallic" />
+    </material>
+    <texture type="2d" name="Patches1_Diffuse" file="textures/Patches1_Diffuse.png" nchannel="4" />
+    <material name="Patches1" metallic="0" roughness="0.1">
+      <layer role="rgb" texture="Patches1_Diffuse" />
+    </material>
+    <texture type="2d" name="Generic_HubAndMetals_Diffuse" file="textures/Generic_HubAndMetals_Diffuse.png" nchannel="3" />
+    <texture type="2d" name="Generic_HubAndMetals_Normal" file="textures/Generic_HubAndMetals_Normal.png" nchannel="3" />
+    <texture type="2d" name="Generic_HubAndMetals_Metallic" file="textures/Generic_HubAndMetals_Metallic.png" nchannel="1" />
+    <material name="Generic_HubAndMetals" metallic="1" roughness="0.5">
+      <layer role="rgb" texture="Generic_HubAndMetals_Diffuse" />
+      <layer role="normal" texture="Generic_HubAndMetals_Normal" />
+      <layer role="metallic" texture="Generic_HubAndMetals_Metallic" />
+    </material>
+    <texture type="2d" name="USLab_Racks_03_Diffuse" file="textures/USLab_Racks_03_Diffuse.png" nchannel="4" />
+    <texture type="2d" name="USLab_Racks_03_Normal" file="textures/USLab_Racks_03_Normal.png" nchannel="3" />
+    <texture type="2d" name="USLab_Racks_03_Metallic" file="textures/USLab_Racks_03_Metallic.png" nchannel="1" />
+    <material name="USLab_Racks_03" metallic="1" roughness="0.5">
+      <layer role="rgb" texture="USLab_Racks_03_Diffuse" />
+      <layer role="normal" texture="USLab_Racks_03_Normal" />
+      <layer role="metallic" texture="USLab_Racks_03_Metallic" />
+    </material>
+    <material name="Generic_Lights" metallic="1" roughness="0.5">
+      <layer role="rgb" texture="Generic_HubAndMetals_Diffuse" />
+      <layer role="emissive" texture="Generic_HubAndMetals_Diffuse" />
+      <layer role="normal" texture="Generic_HubAndMetals_Normal" />
+      <layer role="metallic" texture="Generic_HubAndMetals_Metallic" />
+    </material>
+    <texture type="2d" name="Patches2_Diffuse" file="textures/Patches2_Diffuse.png" nchannel="4" />
+    <material name="Patches2" metallic="0" roughness="0.1">
+      <layer role="rgb" texture="Patches2_Diffuse" />
+    </material>
+    <texture type="2d" name="Columbus_Racks01_Diffuse" file="textures/Columbus_Racks01_Diffuse.png" nchannel="3" />
+    <texture type="2d" name="Columbus_Racks01_Normal" file="textures/Columbus_Racks01_Normal.png" nchannel="3" />
+    <texture type="2d" name="Columbus_Racks01_Metallic" file="textures/Columbus_Racks01_Metallic.png" nchannel="1" />
+    <material name="Columbus_Racks01" metallic="1" roughness="0.5">
+      <layer role="rgb" texture="Columbus_Racks01_Diffuse" />
+      <layer role="normal" texture="Columbus_Racks01_Normal" />
+      <layer role="metallic" texture="Columbus_Racks01_Metallic" />
+    </material>
+    <texture type="2d" name="Columbus_Racks03_Diffuse" file="textures/Columbus_Racks03_Diffuse.png" nchannel="3" />
+    <texture type="2d" name="Columbus_Racks03_Normal" file="textures/Columbus_Racks03_Normal.png" nchannel="3" />
+    <texture type="2d" name="Columbus_Racks03_Metallic" file="textures/Columbus_Racks03_Metallic.png" nchannel="1" />
+    <material name="Columbus_Racks03" metallic="1" roughness="0.5">
+      <layer role="rgb" texture="Columbus_Racks03_Diffuse" />
+      <layer role="normal" texture="Columbus_Racks03_Normal" />
+      <layer role="metallic" texture="Columbus_Racks03_Metallic" />
+    </material>
+    <texture type="2d" name="Columbus_Racks02_Diffuse" file="textures/Columbus_Racks02_Diffuse.png" nchannel="3" />
+    <texture type="2d" name="Columbus_Racks02_Normal" file="textures/Columbus_Racks02_Normal.png" nchannel="3" />
+    <texture type="2d" name="Columbus_Racks02_Metallic" file="textures/Columbus_Racks02_Metallic.png" nchannel="1" />
+    <material name="Columbus_Racks02" metallic="1" roughness="0.5">
+      <layer role="rgb" texture="Columbus_Racks02_Diffuse" />
+      <layer role="normal" texture="Columbus_Racks02_Normal" />
+      <layer role="metallic" texture="Columbus_Racks02_Metallic" />
+    </material>
+    <texture type="2d" name="Columbus_Int_Bulkhead_Diffuse" file="textures/Columbus_Int_Bulkhead_Diffuse.png" nchannel="3" />
+    <texture type="2d" name="Columbus_Int_Bulkhead_Normal" file="textures/Columbus_Int_Bulkhead_Normal.png" nchannel="3" />
+    <texture type="2d" name="Columbus_Int_Bulkhead_Metallic" file="textures/Columbus_Int_Bulkhead_Metallic.png" nchannel="1" />
+    <material name="Columbus_Bulkhead" metallic="1" roughness="0.5">
+      <layer role="rgb" texture="Columbus_Int_Bulkhead_Diffuse" />
+      <layer role="normal" texture="Columbus_Int_Bulkhead_Normal" />
+      <layer role="metallic" texture="Columbus_Int_Bulkhead_Metallic" />
+    </material>
+    <mesh name="columbus_shell_aft_00_remainder" file="meshes/columbus_shell_aft_00_remainder.obj" inertia="shell" />
+    <mesh name="Columbus_CollapsedForUnity.Aft__1" file="meshes/Columbus_CollapsedForUnity.Aft__1.obj" inertia="shell" />
+    <mesh name="Columbus_CollapsedForUnity.Aft__2" file="meshes/Columbus_CollapsedForUnity.Aft__2.obj" inertia="shell" />
+    <mesh name="Columbus_CollapsedForUnity.Aft__3" file="meshes/Columbus_CollapsedForUnity.Aft__3.obj" inertia="shell" />
+    <mesh name="columbus_handrail_001" file="meshes/columbus_handrail_001.obj" inertia="shell" />
+    <mesh name="columbus_handrail_002" file="meshes/columbus_handrail_002.obj" inertia="shell" />
+    <mesh name="columbus_handrail_003" file="meshes/columbus_handrail_003.obj" inertia="shell" />
+    <mesh name="columbus_handrail_004" file="meshes/columbus_handrail_004.obj" inertia="shell" />
+    <mesh name="columbus_handrail_005" file="meshes/columbus_handrail_005.obj" inertia="shell" />
+    <mesh name="columbus_handrail_006" file="meshes/columbus_handrail_006.obj" inertia="shell" />
+    <mesh name="columbus_handrail_007" file="meshes/columbus_handrail_007.obj" inertia="shell" />
+    <mesh name="columbus_handrail_008" file="meshes/columbus_handrail_008.obj" inertia="shell" />
+    <mesh name="columbus_handrail_009" file="meshes/columbus_handrail_009.obj" inertia="shell" />
+    <mesh name="Columbus_CollapsedForUnity.Aft.001__0" file="meshes/Columbus_CollapsedForUnity.Aft.001__0.obj" inertia="shell" />
+    <mesh name="Columbus_CollapsedForUnity.Forward__0" file="meshes/Columbus_CollapsedForUnity.Forward__0.obj" inertia="shell" />
+    <mesh name="Columbus_CollapsedForUnity.Forward__1" file="meshes/Columbus_CollapsedForUnity.Forward__1.obj" inertia="shell" />
+    <mesh name="Columbus_CollapsedForUnity.Forward__2" file="meshes/Columbus_CollapsedForUnity.Forward__2.obj" inertia="shell" />
+    <mesh name="columbus_shell_forward_03_remainder" file="meshes/columbus_shell_forward_03_remainder.obj" inertia="shell" />
+    <mesh name="columbus_handrail_010" file="meshes/columbus_handrail_010.obj" inertia="shell" />
+    <mesh name="columbus_handrail_011" file="meshes/columbus_handrail_011.obj" inertia="shell" />
+    <mesh name="columbus_handrail_012" file="meshes/columbus_handrail_012.obj" inertia="shell" />
+    <mesh name="columbus_handrail_013" file="meshes/columbus_handrail_013.obj" inertia="shell" />
+    <mesh name="Columbus_CollapsedForUnity.Forward.001__0" file="meshes/Columbus_CollapsedForUnity.Forward.001__0.obj" inertia="shell" />
+    <mesh name="columbus_shell_nadir_00_remainder" file="meshes/columbus_shell_nadir_00_remainder.obj" inertia="shell" />
+    <mesh name="Columbus_CollapsedForUnity.Nadir__3" file="meshes/Columbus_CollapsedForUnity.Nadir__3.obj" inertia="shell" />
+    <mesh name="Columbus_CollapsedForUnity.Nadir__4" file="meshes/Columbus_CollapsedForUnity.Nadir__4.obj" inertia="shell" />
+    <mesh name="columbus_handrail_014" file="meshes/columbus_handrail_014.obj" inertia="shell" />
+    <mesh name="columbus_handrail_015" file="meshes/columbus_handrail_015.obj" inertia="shell" />
+    <mesh name="columbus_handrail_016" file="meshes/columbus_handrail_016.obj" inertia="shell" />
+    <mesh name="columbus_handrail_017" file="meshes/columbus_handrail_017.obj" inertia="shell" />
+    <mesh name="columbus_handrail_018" file="meshes/columbus_handrail_018.obj" inertia="shell" />
+    <mesh name="columbus_handrail_019" file="meshes/columbus_handrail_019.obj" inertia="shell" />
+    <mesh name="columbus_handrail_020" file="meshes/columbus_handrail_020.obj" inertia="shell" />
+    <mesh name="columbus_handrail_021" file="meshes/columbus_handrail_021.obj" inertia="shell" />
+    <mesh name="columbus_handrail_022" file="meshes/columbus_handrail_022.obj" inertia="shell" />
+    <mesh name="columbus_handrail_023" file="meshes/columbus_handrail_023.obj" inertia="shell" />
+    <mesh name="Columbus_CollapsedForUnity.Nadir.001__0" file="meshes/Columbus_CollapsedForUnity.Nadir.001__0.obj" inertia="shell" />
+    <mesh name="Columbus_CollapsedForUnity.Nadir.COL_D1_A_F__2" file="meshes/Columbus_CollapsedForUnity.Nadir.COL_D1_A_F__2.obj" inertia="shell" />
+    <mesh name="Columbus_CollapsedForUnity.Port__0" file="meshes/Columbus_CollapsedForUnity.Port__0.obj" inertia="shell" />
+    <mesh name="Columbus_CollapsedForUnity.Port__1" file="meshes/Columbus_CollapsedForUnity.Port__1.obj" inertia="shell" />
+    <mesh name="Columbus_CollapsedForUnity.Starboard__1" file="meshes/Columbus_CollapsedForUnity.Starboard__1.obj" inertia="shell" />
+    <mesh name="columbus_handrail_024" file="meshes/columbus_handrail_024.obj" inertia="shell" />
+    <mesh name="columbus_handrail_025" file="meshes/columbus_handrail_025.obj" inertia="shell" />
+    <mesh name="columbus_handrail_026" file="meshes/columbus_handrail_026.obj" inertia="shell" />
+    <mesh name="columbus_handrail_027" file="meshes/columbus_handrail_027.obj" inertia="shell" />
+    <mesh name="columbus_shell_zenith_00_remainder" file="meshes/columbus_shell_zenith_00_remainder.obj" inertia="shell" />
+    <mesh name="Columbus_CollapsedForUnity.Zenith__1" file="meshes/Columbus_CollapsedForUnity.Zenith__1.obj" inertia="shell" />
+    <mesh name="Columbus_CollapsedForUnity.Zenith__3" file="meshes/Columbus_CollapsedForUnity.Zenith__3.obj" inertia="shell" />
+    <mesh name="columbus_handrail_028" file="meshes/columbus_handrail_028.obj" inertia="shell" />
+    <mesh name="columbus_handrail_029" file="meshes/columbus_handrail_029.obj" inertia="shell" />
+    <mesh name="columbus_handrail_030" file="meshes/columbus_handrail_030.obj" inertia="shell" />
+    <mesh name="columbus_handrail_031" file="meshes/columbus_handrail_031.obj" inertia="shell" />
+    <mesh name="columbus_handrail_032" file="meshes/columbus_handrail_032.obj" inertia="shell" />
+    <mesh name="columbus_handrail_033" file="meshes/columbus_handrail_033.obj" inertia="shell" />
+    <mesh name="columbus_handrail_034" file="meshes/columbus_handrail_034.obj" inertia="shell" />
+    <mesh name="columbus_handrail_035" file="meshes/columbus_handrail_035.obj" inertia="shell" />
+    <mesh name="columbus_handrail_036" file="meshes/columbus_handrail_036.obj" inertia="shell" />
+    <mesh name="columbus_handrail_037" file="meshes/columbus_handrail_037.obj" inertia="shell" />
+    <mesh name="Columbus_CollapsedForUnity.Zenith.001__0" file="meshes/Columbus_CollapsedForUnity.Zenith.001__0.obj" inertia="shell" />
+    <mesh name="Columbus_CollapsedForUnity_CASA__0" file="meshes/Columbus_CollapsedForUnity_CASA__0.obj" inertia="shell" />
+    <mesh name="Columbus_Hatch_Port__0" file="meshes/Columbus_Hatch_Port__0.obj" inertia="shell" />
+    <mesh name="Columbus_Patches__0" file="meshes/Columbus_Patches__0.obj" inertia="shell" />
+    <mesh name="Columbus_Patches__1" file="meshes/Columbus_Patches__1.obj" inertia="shell" />
+    <mesh name="EDR2__0" file="meshes/EDR2__0.obj" inertia="shell" />
+    <mesh name="EDR2__1" file="meshes/EDR2__1.obj" inertia="shell" />
+    <mesh name="EXPRESS_Racks_ATLAS_3_Base__0" file="meshes/EXPRESS_Racks_ATLAS_3_Base__0.obj" inertia="shell" />
+    <mesh name="EXPRESS_Racks_ATLAS_ADSEP__0" file="meshes/EXPRESS_Racks_ATLAS_ADSEP__0.obj" inertia="shell" />
+    <mesh name="EXPRESS_Racks_ATLAS_Biofab__0" file="meshes/EXPRESS_Racks_ATLAS_Biofab__0.obj" inertia="shell" />
+    <mesh name="EXPRESS_Racks_ATLAS_Drawer_01__0" file="meshes/EXPRESS_Racks_ATLAS_Drawer_01__0.obj" inertia="shell" />
+    <mesh name="EXPRESS_Racks_ATLAS_Drawer_02__0" file="meshes/EXPRESS_Racks_ATLAS_Drawer_02__0.obj" inertia="shell" />
+    <mesh name="EXPRESS_Racks_ATLAS_Generic_Rack_01__0" file="meshes/EXPRESS_Racks_ATLAS_Generic_Rack_01__0.obj" inertia="shell" />
+    <mesh name="EXPRESS_Racks_ATLAS_Generic_Rack_02__0" file="meshes/EXPRESS_Racks_ATLAS_Generic_Rack_02__0.obj" inertia="shell" />
+    <mesh name="EXPRESS_Racks_ATLAS_Generic_Rack_03__0" file="meshes/EXPRESS_Racks_ATLAS_Generic_Rack_03__0.obj" inertia="shell" />
+    <mesh name="EXPRESS_Racks_ATLAS_SABL__0" file="meshes/EXPRESS_Racks_ATLAS_SABL__0.obj" inertia="shell" />
+    <mesh name="EXPRESS_Racks_ATLAS_Techshot__0" file="meshes/EXPRESS_Racks_ATLAS_Techshot__0.obj" inertia="shell" />
+    <mesh name="EXPRESS_Racks_ATLAS_9B_Base__0" file="meshes/EXPRESS_Racks_ATLAS_9B_Base__0.obj" inertia="shell" />
+    <mesh name="EXPRESS_Rack_ATLAS_Veggie_Lightcap__0" file="meshes/EXPRESS_Rack_ATLAS_Veggie_Lightcap__0.obj" inertia="shell" />
+    <mesh name="EXPRESS_Racks_ATLAS_9_Nanoracks_Alpha_Bravo__0" file="meshes/EXPRESS_Racks_ATLAS_9_Nanoracks_Alpha_Bravo__0.obj" inertia="shell" />
+    <mesh name="EXPRESS_Racks_ATLAS_Manufacturing_Device__0" file="meshes/EXPRESS_Racks_ATLAS_Manufacturing_Device__0.obj" inertia="shell" />
+    <mesh name="EXPRESS_Racks_ATLAS_TangoLab_01__0" file="meshes/EXPRESS_Racks_ATLAS_TangoLab_01__0.obj" inertia="shell" />
+    <mesh name="EXPRESS_Racks_ATLAS_TangoLab_02__0" file="meshes/EXPRESS_Racks_ATLAS_TangoLab_02__0.obj" inertia="shell" />
+    <mesh name="EXPRESS_Racks_ATLAS_XROOTS__0" file="meshes/EXPRESS_Racks_ATLAS_XROOTS__0.obj" inertia="shell" />
+    <mesh name="EXPRESS_Racks_ATLAS_10B_Base__0" file="meshes/EXPRESS_Racks_ATLAS_10B_Base__0.obj" inertia="shell" />
+    <mesh name="EXPRESS_Racks_ATLAS_Plate_Reader__0" file="meshes/EXPRESS_Racks_ATLAS_Plate_Reader__0.obj" inertia="shell" />
+    <mesh name="EXPRESS_Racks_ATLAS_Space_Fibers__0" file="meshes/EXPRESS_Racks_ATLAS_Space_Fibers__0.obj" inertia="shell" />
+    <mesh name="EXPRESS_Racks_ATLAS_Spaceborne_Computer_01__0" file="meshes/EXPRESS_Racks_ATLAS_Spaceborne_Computer_01__0.obj" inertia="shell" />
+    <mesh name="EXPRESS_Racks_ATLAS_Spaceborne_Computer_02__0" file="meshes/EXPRESS_Racks_ATLAS_Spaceborne_Computer_02__0.obj" inertia="shell" />
+    <mesh name="EXPRESS_Racks_ATLAS_STaARS__0" file="meshes/EXPRESS_Racks_ATLAS_STaARS__0.obj" inertia="shell" />
+  </asset>
+  <worldbody>
+    <body name="columbus" pos="0 0 0" quat="1 0 0 0">
+      <body name="columbus_shell" pos="0.0005401029005547 -3.18637999713 -0.004783879197818" quat="1 0 0 0">
+        <body name="columbus_shell_aft" pos="3.051757811789e-06 -3.814697264737e-07 2.980232238076e-09" quat="1 0 0 0">
+          <geom class="iva_visual" type="mesh" name="columbus_shell_aft_visual_00" mesh="columbus_shell_aft_00_remainder" material="Generic_HubAndMetals" />
+          <geom class="iva_visual" type="mesh" name="columbus_shell_aft_visual_01" mesh="Columbus_CollapsedForUnity.Aft__1" material="Columbus_Racks01" />
+          <geom class="iva_visual" type="mesh" name="columbus_shell_aft_visual_02" mesh="Columbus_CollapsedForUnity.Aft__2" material="Columbus_Racks03" />
+          <geom class="iva_visual" type="mesh" name="columbus_shell_aft_visual_03" mesh="Columbus_CollapsedForUnity.Aft__3" material="Columbus_Racks02" />
+          <body name="columbus_handrail_001" pos="-1.016824636336 1.130115727445 0.510533672386" quat="-0.49999989575 0.49999996075 0.50000014225 0.50000000125">
+            <geom class="iva_visual" type="mesh" name="columbus_handrail_001_visual" mesh="columbus_handrail_001" material="Generic_HubAndMetals" user="117" />
+            <site name="columbus_handrail_001_center" class="iva_marker" />
+            <geom class="iva_collision" name="columbus_handrail_001_bar" type="box" size="0.243792822 0.015398597 0.009352925" pos="0 0 0" />
+            <geom class="iva_collision" name="columbus_handrail_001_support_0" type="box" size="0.02311565171818 0.04137316058707 0.01662611893365" pos="-0.2538774674731 -0.02360525462825 7.340889677382e-09" />
+            <geom class="iva_collision" name="columbus_handrail_001_support_1" type="box" size="0.02311566363913 0.04137315995228 0.01662611893356" pos="0.25459755553 -0.02360520469808 7.610206032311e-07" />
+          </body>
+          <body name="columbus_handrail_002" pos="-1.013279609336 1.130115680445 -0.222323801614" quat="-0.499999961 0.4999999285 0.500000077 0.5000000335">
+            <geom class="iva_visual" type="mesh" name="columbus_handrail_002_visual" mesh="columbus_handrail_002" material="Generic_HubAndMetals" user="118" />
+            <site name="columbus_handrail_002_center" class="iva_marker" />
+            <geom class="iva_collision" name="columbus_handrail_002_bar" type="box" size="0.2437928405 0.015398597 0.009352925" pos="0 0 0" />
+            <geom class="iva_collision" name="columbus_handrail_002_support_0" type="box" size="0.02311563680711 0.041373159481 0.01662611893357" pos="-0.2538774546457 -0.02360526649512 4.890935295654e-09" />
+            <geom class="iva_collision" name="columbus_handrail_002_support_1" type="box" size="0.02311564712233 0.04137315899217 0.01662611893356" pos="0.2545976236071 -0.02360524997832 7.622434639032e-07" />
+          </body>
+          <body name="columbus_handrail_003" pos="-1.017315932336 2.143211809445 -0.398110836614" quat="-0.499999934 0.499999939 0.500000066 0.500000061">
+            <geom class="iva_visual" type="mesh" name="columbus_handrail_003_visual" mesh="columbus_handrail_003" material="Generic_HubAndMetals" user="119" />
+            <site name="columbus_handrail_003_center" class="iva_marker" />
+            <geom class="iva_collision" name="columbus_handrail_003_bar" type="box" size="0.2437928155 0.015398597 0.0093528765" pos="0 0 0" />
+            <geom class="iva_collision" name="columbus_handrail_003_support_0" type="box" size="0.02311563726713 0.04137311160817 0.01662616630637" pos="-0.2538774749076 -0.02360523527884 2.296367993329e-09" />
+            <geom class="iva_collision" name="columbus_handrail_003_support_1" type="box" size="0.02311565514852 0.04137311104636 0.01662616630637" pos="0.2545975898186 -0.02360520205542 7.601567887667e-07" />
+          </body>
+          <body name="columbus_handrail_004" pos="-1.014734589336 1.637532279445 0.160084887386" quat="4.985102650334e-08 0.7071068034604 0.7071067589127 -6.328605492269e-08">
+            <geom class="iva_visual" type="mesh" name="columbus_handrail_004_visual" mesh="columbus_handrail_004" material="Generic_HubAndMetals" user="120" />
+            <site name="columbus_handrail_004_center" class="iva_marker" />
+            <geom class="iva_collision" name="columbus_handrail_004_bar" type="box" size="0.4919838155 0.015398566 0.009352923" pos="0 0 0" />
+            <geom class="iva_collision" name="columbus_handrail_004_support_0" type="box" size="0.01662650035008 0.04137315586337 0.02311563212999" pos="-0.5025006013149 -0.023605218342 -3.898187641935e-07" />
+            <geom class="iva_collision" name="columbus_handrail_004_support_1" type="box" size="0.0166265480338 0.04137315600272 0.02311562953218" pos="0.5017805258829 -0.02360528150864 3.732760151618e-07" />
+          </body>
+          <body name="columbus_handrail_005" pos="-1.016824633336 1.064389833445 -0.06147974661402" quat="-0.4999997535001 0.499999805 0.5000002464998 0.5000001949999">
+            <geom class="iva_visual" type="mesh" name="columbus_handrail_005_visual" mesh="columbus_handrail_005" material="Generic_HubAndMetals" user="121" />
+            <site name="columbus_handrail_005_center" class="iva_marker" />
+            <geom class="iva_collision" name="columbus_handrail_005_bar" type="box" size="0.076210469 0.015398597 0.009352882" pos="0 0 0" />
+            <geom class="iva_collision" name="columbus_handrail_005_support_0" type="box" size="0.02311564504817 0.04137316983309 0.01662607093898" pos="-0.08629505111433 -0.02360526469625 -8.700327425171e-08" />
+            <geom class="iva_collision" name="columbus_handrail_005_support_1" type="box" size="0.02311565026362 0.04137316788 0.01662607093894" pos="0.08701526683067 -0.02360520898376 7.535119567487e-07" />
+          </body>
+          <body name="columbus_handrail_006" pos="-1.013279133336 -2.146542993555 -0.175846247614" quat="-0.49999994225 0.49999994725 0.50000005775 0.50000005275">
+            <geom class="iva_visual" type="mesh" name="columbus_handrail_006_visual" mesh="columbus_handrail_006" material="Generic_HubAndMetals" user="122" />
+            <site name="columbus_handrail_006_center" class="iva_marker" />
+            <geom class="iva_collision" name="columbus_handrail_006_bar" type="box" size="0.2437928415 0.015398597 0.009352877" pos="0 0 0" />
+            <geom class="iva_collision" name="columbus_handrail_006_support_0" type="box" size="0.02311566063846 0.04137315873886 0.01662607093894" pos="-0.2538774790292 -0.02360526560151 9.806454581186e-08" />
+            <geom class="iva_collision" name="columbus_handrail_006_support_1" type="box" size="0.02311563073105 0.04137315825003 0.01662607093894" pos="0.254597597723 -0.02360524908477 6.651901141054e-07" />
+          </body>
+          <body name="columbus_handrail_007" pos="-1.013279227336 -1.064428028555 0.175835908386" quat="-0.5000005772487 0.4999993662505 0.5000007252485 0.4999993312505">
+            <geom class="iva_visual" type="mesh" name="columbus_handrail_007_visual" mesh="columbus_handrail_007" material="Generic_HubAndMetals" user="123" />
+            <site name="columbus_handrail_007_center" class="iva_marker" />
+            <geom class="iva_collision" name="columbus_handrail_007_bar" type="box" size="0.483615348 0.015398597 0.0093529445" pos="0 0 0" />
+            <geom class="iva_collision" name="columbus_handrail_007_support_0" type="box" size="0.02311563707462 0.04137318236688 0.01662612927959" pos="-0.4936999917941 -0.02360526789971 8.001385236323e-08" />
+            <geom class="iva_collision" name="columbus_handrail_007_support_1" type="box" size="0.02311566091648 0.04137318211706 0.01662612927952" pos="0.4944201237175 -0.02360525185715 7.576004127808e-07" />
+          </body>
+          <body name="columbus_handrail_008" pos="-1.013279418336 -0.04765316455518 0.175835730386" quat="-0.49999993175 0.50000001175 0.50000007025 0.49999998625">
+            <geom class="iva_visual" type="mesh" name="columbus_handrail_008_visual" mesh="columbus_handrail_008" material="Generic_HubAndMetals" user="124" />
+            <site name="columbus_handrail_008_center" class="iva_marker" />
+            <geom class="iva_collision" name="columbus_handrail_008_bar" type="box" size="0.483615336 0.015398597 0.0093529315" pos="0 0 0" />
+            <geom class="iva_collision" name="columbus_handrail_008_support_0" type="box" size="0.02311563687497 0.04137315696798 0.01662611415231" pos="-0.4936999806871 -0.02360526570138 -1.968383504802e-09" />
+            <geom class="iva_collision" name="columbus_handrail_008_support_1" type="box" size="0.02311566071683 0.04137315671803 0.01662612607323" pos="0.4944201109826 -0.02360524966118 7.718673615438e-07" />
+          </body>
+          <body name="columbus_handrail_009" pos="-1.016824443336 0.04879726444482 -0.211562626614" quat="-0.4999998357501 0.4999997217502 0.5000004122496 0.5000000302499">
+            <geom class="iva_visual" type="mesh" name="columbus_handrail_009_visual" mesh="columbus_handrail_009" material="Generic_HubAndMetals" user="125" />
+            <site name="columbus_handrail_009_center" class="iva_marker" />
+            <geom class="iva_collision" name="columbus_handrail_009_bar" type="box" size="0.0762104545 0.015398597 0.0093529335" pos="0 0 0" />
+            <geom class="iva_collision" name="columbus_handrail_009_support_0" type="box" size="0.02311564897526 0.04137317471009 0.01662611767163" pos="-0.08629504828628 -0.02360526451532 2.449053196178e-08" />
+            <geom class="iva_collision" name="columbus_handrail_009_support_1" type="box" size="0.0231156489753 0.04137317275258 0.0166261176715" pos="0.08701524507193 -0.02360520846025 7.947814740904e-07" />
+          </body>
+        </body>
+        <body name="columbus_shell_aft_001" pos="-0.04801635742188 -3.814697264737e-07 -0.01150641441345" quat="1 0 0 0">
+          <geom class="iva_visual" type="mesh" name="columbus_shell_aft_001_visual" mesh="Columbus_CollapsedForUnity.Aft.001__0" material="Columbus_Bulkhead" />
+        </body>
+        <body name="columbus_shell_forward" pos="3.051757811789e-06 -3.814697264737e-07 2.980232238076e-09" quat="1 0 0 0">
+          <geom class="iva_visual" type="mesh" name="columbus_shell_forward_visual_00" mesh="Columbus_CollapsedForUnity.Forward__0" material="Generic_Lights" />
+          <geom class="iva_visual" type="mesh" name="columbus_shell_forward_visual_01" mesh="Columbus_CollapsedForUnity.Forward__1" material="Columbus_Racks01" />
+          <geom class="iva_visual" type="mesh" name="columbus_shell_forward_visual_02" mesh="Columbus_CollapsedForUnity.Forward__2" material="Columbus_Racks03" />
+          <geom class="iva_visual" type="mesh" name="columbus_shell_forward_visual_03" mesh="columbus_shell_forward_03_remainder" material="Columbus_Bulkhead" />
+          <body name="columbus_handrail_010" pos="1.061448768664 0.3658192834448 0.966619481386" quat="2.333452243742e-08 0.7071068218452 0.7071067405279 3.04055898427e-08">
+            <geom class="iva_visual" type="mesh" name="columbus_handrail_010_visual" mesh="columbus_handrail_010" material="Columbus_Bulkhead" user="126" />
+            <site name="columbus_handrail_010_center" class="iva_marker" />
+            <geom class="iva_collision" name="columbus_handrail_010_bar" type="box" size="0.2463248185 0.0153983105 0.0093528295" pos="0 0 0" />
+            <geom class="iva_collision" name="columbus_handrail_010_support_0" type="box" size="0.02311569026991 0.04137306233715 0.0166261666173" pos="-0.25712954543 0.02360511776492 7.148820575318e-07" />
+            <geom class="iva_collision" name="columbus_handrail_010_support_1" type="box" size="0.02311561133828 0.04137306208284 0.01662616661727" pos="0.256409284 0.02360515432974 5.243967910948e-08" />
+          </body>
+          <body name="columbus_handrail_011" pos="1.061448901664 0.04337762044482 0.05661694638598" quat="-0.50000008275 0.49999981925 0.50000011875 0.49999997925">
+            <geom class="iva_visual" type="mesh" name="columbus_handrail_011_visual" mesh="columbus_handrail_011" material="Columbus_Bulkhead" user="127" />
+            <site name="columbus_handrail_011_center" class="iva_marker" />
+            <geom class="iva_collision" name="columbus_handrail_011_bar" type="box" size="0.534097285 0.0153983105 0.009352952" pos="0 0 0" />
+            <geom class="iva_collision" name="columbus_handrail_011_support_0" type="box" size="0.02311570916365 0.04137301877066 0.01662605023587" pos="-0.5441818963288 0.02360518351281 -1.347197787528e-08" />
+            <geom class="iva_collision" name="columbus_handrail_011_support_1" type="box" size="0.02311563484345 0.04137311004088 0.01662612921209" pos="0.5449020230656 0.02360510590652 -6.90610300412e-07" />
+          </body>
+          <body name="columbus_handrail_012" pos="1.061449082664 1.065569289445 0.05661699238598" quat="-0.49999991775 0.49999994775 0.50000000675 0.50000012775">
+            <geom class="iva_visual" type="mesh" name="columbus_handrail_012_visual" mesh="columbus_handrail_012" material="Columbus_Bulkhead" user="128" />
+            <site name="columbus_handrail_012_center" class="iva_marker" />
+            <geom class="iva_collision" name="columbus_handrail_012_bar" type="box" size="0.534097284 0.015398264 0.0093529715" pos="0 0 0" />
+            <geom class="iva_collision" name="columbus_handrail_012_support_0" type="box" size="0.02311568601589 0.04137301740009 0.01662611924043" pos="-0.5441819221895 0.02360515393225 -9.027071052378e-07" />
+            <geom class="iva_collision" name="columbus_handrail_012_support_1" type="box" size="0.02311563449666 0.04137306567869 0.01662611924043" pos="0.5449019744039 0.02360511251508 -8.037240822965e-07" />
+          </body>
+          <body name="columbus_handrail_013" pos="1.017945944664 1.124103240445 0.630176149386" quat="-0.499999993 0.499999988 0.499999969 0.50000005">
+            <geom class="iva_visual" type="mesh" name="columbus_handrail_013_visual" mesh="columbus_handrail_013" material="Columbus_Bulkhead" user="129" />
+            <site name="columbus_handrail_013_center" class="iva_marker" />
+            <geom class="iva_collision" name="columbus_handrail_013_bar" type="box" size="0.083723565 0.015398266 0.0093529295" pos="0 0 0" />
+            <geom class="iva_collision" name="columbus_handrail_013_support_0" type="box" size="0.02311563498595 0.04137315633011 0.01662611893358" pos="-0.0945283618141 0.02360510317328 7.575668139262e-07" />
+            <geom class="iva_collision" name="columbus_handrail_013_support_1" type="box" size="0.0231156588278 0.04137306104674 0.01662611893359" pos="0.09380821391244 0.02360511024607 1.077475438385e-08" />
+          </body>
+        </body>
+        <body name="columbus_shell_forward_001" pos="3.051757811789e-06 -3.814697264737e-07 2.980232238076e-09" quat="1 0 0 0">
+          <geom class="iva_visual" type="mesh" name="columbus_shell_forward_001_visual" mesh="Columbus_CollapsedForUnity.Forward.001__0" material="Columbus_Bulkhead" />
+        </body>
+        <body name="columbus_shell_nadir" pos="3.051757811789e-06 -3.814697264737e-07 2.980232238076e-09" quat="1 0 0 0">
+          <geom class="iva_visual" type="mesh" name="columbus_shell_nadir_visual_00" mesh="columbus_shell_nadir_00_remainder" material="Generic_HubAndMetals" />
+          <geom class="iva_visual" type="mesh" name="columbus_shell_nadir_visual_03" mesh="Columbus_CollapsedForUnity.Nadir__3" material="Columbus_Racks01" />
+          <geom class="iva_visual" type="mesh" name="columbus_shell_nadir_visual_04" mesh="Columbus_CollapsedForUnity.Nadir__4" material="Columbus_Racks02" />
+          <body name="columbus_handrail_014" pos="-0.007760727335938 1.127861480445 -1.016569506614" quat="0.7071068345731 0.7071067278 7.45997597829e-08 6.61144790493e-08">
+            <geom class="iva_visual" type="mesh" name="columbus_handrail_014_visual" mesh="columbus_handrail_014" material="Generic_HubAndMetals" user="130" />
+            <site name="columbus_handrail_014_center" class="iva_marker" />
+            <geom class="iva_collision" name="columbus_handrail_014_bar" type="box" size="0.2263796335 0.015398266 0.0093528775" pos="0 0 0" />
+            <geom class="iva_collision" name="columbus_handrail_014_support_0" type="box" size="0.02311569523621 0.0413730613434 0.01662607155671" pos="-0.2371843665171 -0.02360510940914 -7.670744886293e-07" />
+            <geom class="iva_collision" name="columbus_handrail_014_support_1" type="box" size="0.02311569540731 0.04137306131687 0.01662607155658" pos="0.2364642489159 -0.023605103752 -5.361045428767e-09" />
+          </body>
+          <body name="columbus_handrail_015" pos="-0.007760894335938 2.141791502445 -1.016569696614" quat="0.7071068345731 0.7071067278 0 -8.4852807336e-09">
+            <geom class="iva_visual" type="mesh" name="columbus_handrail_015_visual" mesh="columbus_handrail_015" material="Generic_HubAndMetals" user="131" />
+            <site name="columbus_handrail_015_center" class="iva_marker" />
+            <geom class="iva_collision" name="columbus_handrail_015_bar" type="box" size="0.2263796315 0.015398266 0.009352973" pos="0 0 0" />
+            <geom class="iva_collision" name="columbus_handrail_015_support_0" type="box" size="0.02311570519208 0.04137306134342 0.01662607155671" pos="-0.2371843544893 -0.02360511014399 -7.646593580268e-07" />
+            <geom class="iva_collision" name="columbus_handrail_015_support_1" type="box" size="0.02311570536318 0.04137306131688 0.01662616692409" pos="0.2364642609438 -0.02360510448685 8.797066460356e-08" />
+          </body>
+          <body name="columbus_handrail_016" pos="-0.007760560335939 0.04008862144482 -1.016569315614" quat="0.7071068872525 0.7071066751205 6.081117406037e-08 5.232589395892e-08">
+            <geom class="iva_visual" type="mesh" name="columbus_handrail_016_visual" mesh="columbus_handrail_016" material="Generic_HubAndMetals" user="132" />
+            <site name="columbus_handrail_016_center" class="iva_marker" />
+            <geom class="iva_collision" name="columbus_handrail_016_bar" type="box" size="0.226379633 0.015398266 0.0093529175" pos="0 0 0" />
+            <geom class="iva_collision" name="columbus_handrail_016_support_0" type="box" size="0.02311569482638 0.0413730627984 0.01662611239944" pos="-0.2371843666241 -0.02360510978491 -7.761873439018e-07" />
+            <geom class="iva_collision" name="columbus_handrail_016_support_1" type="box" size="0.02311569499748 0.04137306277186 0.01662611314432" pos="0.2364642488089 -0.02360510412787 3.584176122562e-09" />
+          </body>
+          <body name="columbus_handrail_017" pos="-0.6041126603359 0.5477480564448 -1.016569410614" quat="0.500000012 0.4999999175 0.5000000825 0.499999988">
+            <geom class="iva_visual" type="mesh" name="columbus_handrail_017_visual" mesh="columbus_handrail_017" material="Generic_HubAndMetals" user="133" />
+            <site name="columbus_handrail_017_center" class="iva_marker" />
+            <geom class="iva_collision" name="columbus_handrail_017_bar" type="box" size="0.4973160475 0.0153982645 0.009352923" pos="0 0 0" />
+            <geom class="iva_collision" name="columbus_handrail_017_support_0" type="box" size="0.01662650533587 0.04137306164376 0.02311568270579" pos="-0.5071127217876 -0.02360510754848 1.427294255788e-07" />
+            <geom class="iva_collision" name="columbus_handrail_017_support_1" type="box" size="0.01662654854924 0.04137306122571 0.02311570654765" pos="0.5078327888414 -0.02360510676784 9.296480547715e-07" />
+          </body>
+          <body name="columbus_handrail_018" pos="0.7478959586641 0.5477482664448 -1.016569410614" quat="0.5000000215 0.499999908 0.500000073 0.4999999975">
+            <geom class="iva_visual" type="mesh" name="columbus_handrail_018_visual" mesh="columbus_handrail_018" material="Generic_HubAndMetals" user="134" />
+            <site name="columbus_handrail_018_center" class="iva_marker" />
+            <geom class="iva_collision" name="columbus_handrail_018_bar" type="box" size="0.4973160285 0.0153982645 0.0093528995" pos="0 0 0" />
+            <geom class="iva_collision" name="columbus_handrail_018_support_0" type="box" size="0.0166265031007 0.0413730622615 0.02311570708947" pos="-0.5071127090153 -0.02360510780913 1.892705858899e-07" />
+            <geom class="iva_collision" name="columbus_handrail_018_support_1" type="box" size="0.01662654854924 0.04137306184346 0.02311570654765" pos="0.5078327695763 -0.02360510702853 9.528891662825e-07" />
+          </body>
+          <body name="columbus_handrail_019" pos="0.6873693056641 -0.5556831505552 -1.016569219614" quat="0.50000000225 0.49999992725 0.50000009175 0.49999997875">
+            <geom class="iva_visual" type="mesh" name="columbus_handrail_019_visual" mesh="columbus_handrail_019" material="Generic_HubAndMetals" user="135" />
+            <site name="columbus_handrail_019_center" class="iva_marker" />
+            <geom class="iva_collision" name="columbus_handrail_019_bar" type="box" size="0.4973160925 0.0153982645 0.0093528995" pos="0 0 0" />
+            <geom class="iva_collision" name="columbus_handrail_019_support_0" type="box" size="0.01662650086143 0.04137306224391 0.02311568216397" pos="-0.5071127528494 -0.02360510757395 1.211028816863e-07" />
+            <geom class="iva_collision" name="columbus_handrail_019_support_1" type="box" size="0.016626559697 0.04137306182809 0.02311570654765" pos="0.5078328359867 -0.02360510780659 9.551634197417e-07" />
+          </body>
+          <body name="columbus_handrail_020" pos="-0.7020576533359 -0.5556833595552 -1.016569219614" quat="0.50000000225 0.49999992725 0.50000009175 0.49999997875">
+            <geom class="iva_visual" type="mesh" name="columbus_handrail_020_visual" mesh="columbus_handrail_020" material="Generic_HubAndMetals" user="136" />
+            <site name="columbus_handrail_020_center" class="iva_marker" />
+            <geom class="iva_collision" name="columbus_handrail_020_bar" type="box" size="0.4973160745 0.0153982645 0.0093528995" pos="0 0 0" />
+            <geom class="iva_collision" name="columbus_handrail_020_support_0" type="box" size="0.01662650086143 0.04137306224391 0.02311568216397" pos="-0.5071127345843 -0.02360510757395 1.209117429374e-07" />
+            <geom class="iva_collision" name="columbus_handrail_020_support_1" type="box" size="0.01662656118704 0.04137306182808 0.02311568270579" pos="0.5078328095965 -0.02360510780659 8.834467060612e-07" />
+          </body>
+          <body name="columbus_handrail_021" pos="-0.01922871933594 -0.05408082755518 -1.016569315614" quat="0.7071068610896 0.7071067012835 6.222538971295e-08 5.868985620653e-08">
+            <geom class="iva_visual" type="mesh" name="columbus_handrail_021_visual" mesh="columbus_handrail_021" material="Generic_HubAndMetals" user="137" />
+            <site name="columbus_handrail_021_center" class="iva_marker" />
+            <geom class="iva_collision" name="columbus_handrail_021_bar" type="box" size="0.482247063 0.0153982655 0.0093529175" pos="0 0 0" />
+            <geom class="iva_collision" name="columbus_handrail_021_support_0" type="box" size="0.02311568302104 0.04137306195847 0.01662611713254" pos="-0.4930517618034 -0.02360510930452 -7.793351033611e-07" />
+            <geom class="iva_collision" name="columbus_handrail_021_support_1" type="box" size="0.02311570693419 0.04137306194741 0.01662611415231" pos="0.4923316662821 -0.0236051043888 -1.190649432173e-08" />
+          </body>
+          <body name="columbus_handrail_022" pos="-0.01922857633594 -1.066709979555 -1.016569124614" quat="0.7071067543165 0.7071068080566 7.071067543165e-08 6.717514166007e-08">
+            <geom class="iva_visual" type="mesh" name="columbus_handrail_022_visual" mesh="columbus_handrail_022" material="Generic_HubAndMetals" user="138" />
+            <site name="columbus_handrail_022_center" class="iva_marker" />
+            <geom class="iva_collision" name="columbus_handrail_022_bar" type="box" size="0.4822470635 0.0153982655 0.0093529235" pos="0 0 0" />
+            <geom class="iva_collision" name="columbus_handrail_022_support_0" type="box" size="0.02311568327324 0.04137306050796 0.01662611893359" pos="-0.4930517617523 -0.02360510944415 -7.613887678271e-07" />
+            <geom class="iva_collision" name="columbus_handrail_022_support_1" type="box" size="0.02311570718639 0.0413730604969 0.0166260712499" pos="0.4923316663332 -0.02360510452824 5.05368561686e-08" />
+          </body>
+          <body name="columbus_handrail_023" pos="0.7417898926641 -1.641091058555 -1.016569029614" quat="0.50000003125 0.49999989825 0.50000006375 0.50000000675">
+            <geom class="iva_visual" type="mesh" name="columbus_handrail_023_visual" mesh="columbus_handrail_023" material="Generic_HubAndMetals" user="139" />
+            <site name="columbus_handrail_023_center" class="iva_marker" />
+            <geom class="iva_collision" name="columbus_handrail_023_bar" type="box" size="0.4973159525 0.015398264 0.0093529235" pos="0 0 0" />
+            <geom class="iva_collision" name="columbus_handrail_023_support_0" type="box" size="0.01662654855333 0.04137306288971 0.02311568378944" pos="-0.5071126570579 -0.02360510810754 1.870033938967e-07" />
+            <geom class="iva_collision" name="columbus_handrail_023_support_1" type="box" size="0.01662659623704 0.04137306246945 0.02311568270579" pos="0.507832646445 -0.02360510631367 9.511637752528e-07" />
+          </body>
+        </body>
+        <body name="columbus_shell_nadir_001" pos="3.051757811789e-06 -3.814697264737e-07 2.980232238076e-09" quat="1 0 0 0">
+          <geom class="iva_visual" type="mesh" name="columbus_shell_nadir_001_visual" mesh="Columbus_CollapsedForUnity.Nadir.001__0" material="Columbus_Bulkhead" />
+        </body>
+        <body name="columbus_shell_nadir_col_d1_a_f" pos="3.051757811789e-06 -0.01243057250977 2.980232238076e-09" quat="1 0 0 0">
+          <geom class="iva_visual" type="mesh" name="columbus_shell_nadir_col_d1_a_f_visual" mesh="Columbus_CollapsedForUnity.Nadir.COL_D1_A_F__2" material="Columbus_Racks02" />
+        </body>
+        <body name="columbus_shell_port" pos="3.051757811789e-06 -3.814697264737e-07 2.980232238076e-09" quat="1 0 0 0">
+          <geom class="iva_visual" type="mesh" name="columbus_shell_port_visual_00" mesh="Columbus_CollapsedForUnity.Port__0" material="Generic_HubAndMetals" />
+          <geom class="iva_visual" type="mesh" name="columbus_shell_port_visual_01" mesh="Columbus_CollapsedForUnity.Port__1" material="Columbus_Bulkhead" />
+        </body>
+        <body name="columbus_shell_starboard" pos="3.051757811789e-06 -3.814697264737e-07 2.980232238076e-09" quat="1 0 0 0">
+          <geom class="iva_visual" type="mesh" name="columbus_shell_starboard_visual_01" mesh="Columbus_CollapsedForUnity.Starboard__1" material="Columbus_Bulkhead" />
+          <body name="columbus_handrail_024" pos="-0.2869937513359 -2.277401025555 0.002192065385979" quat="0.9999999999999 -1.38e-07 -1.925e-07 -3.045e-07">
+            <geom class="iva_visual" type="mesh" name="columbus_handrail_024_visual" mesh="columbus_handrail_024" material="Generic_HubAndMetals" user="140" />
+            <site name="columbus_handrail_024_center" class="iva_marker" />
+            <geom class="iva_collision" name="columbus_handrail_024_bar" type="box" size="0.204063893 0.017460374 0.0093528755" pos="0 0 0" />
+            <geom class="iva_collision" name="columbus_handrail_024_support_0" type="box" size="0.01662647874185 0.02752094563854 0.01662650941709" pos="-0.2159151217653 -0.006397383855034 -7.227832942054e-08" />
+            <geom class="iva_collision" name="columbus_handrail_024_support_1" type="box" size="0.0166264727815 0.02752104100596 0.01662650867209" pos="0.2108048282719 -0.006397410084899 -8.233855366448e-08" />
+          </body>
+          <body name="columbus_handrail_025" pos="0.2870461206641 -2.277401170555 0.002192144385979" quat="1 -1.38e-07 -4.5e-09 -1.105e-07">
+            <geom class="iva_visual" type="mesh" name="columbus_handrail_025_visual" mesh="columbus_handrail_025" material="Generic_HubAndMetals" user="141" />
+            <site name="columbus_handrail_025_center" class="iva_marker" />
+            <geom class="iva_collision" name="columbus_handrail_025_bar" type="box" size="0.2040638455 0.0174604405 0.009352875" pos="0 0 0" />
+            <geom class="iva_collision" name="columbus_handrail_025_support_0" type="box" size="0.01662647417439 0.02752103896363 0.01662650867207" pos="-0.2159150707055 -0.006397437687938 -7.823542643413e-08" />
+            <geom class="iva_collision" name="columbus_handrail_025_support_1" type="box" size="0.01662645331273 0.0275209435962 0.01662650867202" pos="0.210804846549 -0.006397438750261 -8.058584235505e-08" />
+          </body>
+          <body name="columbus_handrail_026" pos="-0.0003474043359386 -2.274861104555 0.286995421386" quat="-0.707106711889 -1.271377867976e-06 0.7071068504819 -1.262185480722e-06">
+            <geom class="iva_visual" type="mesh" name="columbus_handrail_026_visual" mesh="columbus_handrail_026" material="Generic_HubAndMetals" user="142" />
+            <site name="columbus_handrail_026_center" class="iva_marker" />
+            <geom class="iva_collision" name="columbus_handrail_026_bar" type="box" size="0.2040638505 0.0174603475 0.009352939" pos="0 0 0" />
+            <geom class="iva_collision" name="columbus_handrail_026_support_0" type="box" size="0.0166263570944 0.02752107489309 0.0166265207108" pos="-0.2108047929578 -0.006397461742693 1.435446279393e-07" />
+            <geom class="iva_collision" name="columbus_handrail_026_support_1" type="box" size="0.01662642861997 0.02752107489309 0.01662651996573" pos="0.2159150438304 -0.006397456195055 1.381386551223e-07" />
+          </body>
+          <body name="columbus_handrail_027" pos="-0.0003473253359374 -2.274861104555 -0.287044509614" quat="-0.7071067111818 -1.272438526772e-06 0.707106851189 -1.261124819393e-06">
+            <geom class="iva_visual" type="mesh" name="columbus_handrail_027_visual" mesh="columbus_handrail_027" material="Generic_HubAndMetals" user="143" />
+            <site name="columbus_handrail_027_center" class="iva_marker" />
+            <geom class="iva_collision" name="columbus_handrail_027_bar" type="box" size="0.204063928 0.0174603485 0.0093529395" pos="0 0 0" />
+            <geom class="iva_collision" name="columbus_handrail_027_support_0" type="box" size="0.01662652399967 0.0275210748987 0.01662651996573" pos="-0.2108047100744 -0.006397462369491 1.447351446748e-07" />
+            <geom class="iva_collision" name="columbus_handrail_027_support_1" type="box" size="0.01662650909851 0.0275210748987 0.01662652071079" pos="0.2159152071801 -0.006397455541694 1.384756934779e-07" />
+          </body>
+        </body>
+        <body name="columbus_shell_zenith" pos="3.051757811789e-06 -3.814697264737e-07 2.980232238076e-09" quat="1 0 0 0">
+          <geom class="iva_visual" type="mesh" name="columbus_shell_zenith_visual_00" mesh="columbus_shell_zenith_00_remainder" material="Generic_HubAndMetals" />
+          <geom class="iva_visual" type="mesh" name="columbus_shell_zenith_visual_01" mesh="Columbus_CollapsedForUnity.Zenith__1" material="Generic_Lights" />
+          <geom class="iva_visual" type="mesh" name="columbus_shell_zenith_visual_03" mesh="Columbus_CollapsedForUnity.Zenith__3" material="Columbus_Racks01" />
+          <body name="columbus_handrail_028" pos="-0.2805175503359 1.024714266445 1.056064495386" quat="0.7071077555777 0.7071058067941 5.97504406741e-08 5.762912325372e-08">
+            <geom class="iva_visual" type="mesh" name="columbus_handrail_028_visual" mesh="columbus_handrail_028" material="Generic_HubAndMetals" user="144" />
+            <site name="columbus_handrail_028_center" class="iva_marker" />
+            <geom class="iva_collision" name="columbus_handrail_028_bar" type="box" size="0.5340973665 0.0153982645 0.009352946" pos="0 0 0" />
+            <geom class="iva_collision" name="columbus_handrail_028_support_0" type="box" size="0.02311568301127 0.04137308714114 0.01662612989693" pos="-0.5441819455669 0.02360510647527 -1.366525212067e-07" />
+            <geom class="iva_collision" name="columbus_handrail_028_support_1" type="box" size="0.02311564371697 0.04137308714765 0.01662612989818" pos="0.5449021022057 0.02360510973838 -7.735909451408e-07" />
+          </body>
+          <body name="columbus_handrail_029" pos="0.01267332966406 0.01154342144482 1.061447986386" quat="0.7071069102335 0.7071066521396 6.045761875793e-08 5.904340545365e-08">
+            <geom class="iva_visual" type="mesh" name="columbus_handrail_029_visual" mesh="columbus_handrail_029" material="Generic_HubAndMetals" user="145" />
+            <site name="columbus_handrail_029_center" class="iva_marker" />
+            <geom class="iva_collision" name="columbus_handrail_029_bar" type="box" size="0.534097355 0.015398264 0.0093529305" pos="0 0 0" />
+            <geom class="iva_collision" name="columbus_handrail_029_support_0" type="box" size="0.02311568302854 0.04137306332959 0.01662611527288" pos="-0.5441819345597 0.02360510587774 6.610344922484e-09" />
+            <geom class="iva_collision" name="columbus_handrail_029_support_1" type="box" size="0.02311563531631 0.04137306333402 0.01662612905666" pos="0.5449021012777 0.02360510805183 -7.672037800922e-07" />
+          </body>
+          <body name="columbus_handrail_030" pos="0.1312168346641 -0.04643130355518 1.061447986386" quat="0.7071069328609 0.7071066295122 6.68215764889e-08 5.621497704622e-08">
+            <geom class="iva_visual" type="mesh" name="columbus_handrail_030_visual" mesh="columbus_handrail_030" material="Generic_HubAndMetals" user="146" />
+            <site name="columbus_handrail_030_center" class="iva_marker" />
+            <geom class="iva_collision" name="columbus_handrail_030_bar" type="box" size="0.2463248295 0.0153982665 0.0093529175" pos="0 0 0" />
+            <geom class="iva_collision" name="columbus_handrail_030_support_0" type="box" size="0.02311563767244 0.04137306415567 0.01662611441711" pos="-0.2564093805539 0.02360510326692 1.963632138835e-08" />
+            <geom class="iva_collision" name="columbus_handrail_030_support_1" type="box" size="0.02311563536885 0.04137306418885 0.01662611590746" pos="0.2571295752814 0.02360511093721 -7.628258731022e-07" />
+          </body>
+          <body name="columbus_handrail_031" pos="0.9466215046641 0.6482111304448 1.061447843386" quat="0.500000069 0.499999926 0.500000036 0.499999969">
+            <geom class="iva_visual" type="mesh" name="columbus_handrail_031_visual" mesh="columbus_handrail_031" material="Generic_HubAndMetals" user="147" />
+            <site name="columbus_handrail_031_center" class="iva_marker" />
+            <geom class="iva_collision" name="columbus_handrail_031_bar" type="box" size="0.2463248375 0.015398267 0.009352925" pos="0 0 0" />
+            <geom class="iva_collision" name="columbus_handrail_031_support_0" type="box" size="0.02311564546134 0.04137306347905 0.01662611893356" pos="-0.2564093868481 0.02360510237442 -1.432784568073e-10" />
+            <geom class="iva_collision" name="columbus_handrail_031_support_1" type="box" size="0.0231156336455 0.04137306394349 0.0166261666173" pos="0.2571295748425 0.02360511438581 -8.056367503031e-07" />
+          </body>
+          <body name="columbus_handrail_032" pos="0.9466216476641 -0.3834839785552 1.061448034386" quat="0.50000002025 0.49999987825 0.50000008375 0.50000001775">
+            <geom class="iva_visual" type="mesh" name="columbus_handrail_032_visual" mesh="columbus_handrail_032" material="Generic_HubAndMetals" user="148" />
+            <site name="columbus_handrail_032_center" class="iva_marker" />
+            <geom class="iva_collision" name="columbus_handrail_032_bar" type="box" size="0.2463248415 0.0153982665 0.0093529245" pos="0 0 0" />
+            <geom class="iva_collision" name="columbus_handrail_032_support_0" type="box" size="0.02311563567359 0.04137306344997 0.01662611893348" pos="-0.2564093796364 0.02360510260494 -1.839878223733e-09" />
+            <geom class="iva_collision" name="columbus_handrail_032_support_1" type="box" size="0.0231156424956 0.04137306390997 0.0166261666173" pos="0.2571296009024 0.02360511359371 -8.03698962026e-07" />
+          </body>
+          <body name="columbus_handrail_033" pos="0.9466218386641 -1.453561886555 1.061448224386" quat="0.50000002 0.499999878 0.500000084 0.500000018">
+            <geom class="iva_visual" type="mesh" name="columbus_handrail_033_visual" mesh="columbus_handrail_033" material="Generic_HubAndMetals" user="149" />
+            <site name="columbus_handrail_033_center" class="iva_marker" />
+            <geom class="iva_collision" name="columbus_handrail_033_bar" type="box" size="0.2463247185 0.0153982665 0.009352925" pos="0 0 0" />
+            <geom class="iva_collision" name="columbus_handrail_033_support_0" type="box" size="0.02311563864984 0.04137306344998 0.01662611893348" pos="-0.2564093546224 0.02360510333981 -2.361130364142e-09" />
+            <geom class="iva_collision" name="columbus_handrail_033_support_1" type="box" size="0.0231156356841 0.04137306390996 0.0166261666173" pos="0.2571294551671 0.02360511432853 -8.037072854513e-07" />
+          </body>
+          <body name="columbus_handrail_034" pos="-0.08316518733594 -1.065996917555 1.061448177386" quat="0.7071068080566 0.7071067543165 6.470026801996e-08 6.328605451133e-08">
+            <geom class="iva_visual" type="mesh" name="columbus_handrail_034_visual" mesh="columbus_handrail_034" material="Generic_HubAndMetals" user="150" />
+            <site name="columbus_handrail_034_center" class="iva_marker" />
+            <geom class="iva_collision" name="columbus_handrail_034_bar" type="box" size="0.5340973315 0.015398264 0.0093529235" pos="0 0 0" />
+            <geom class="iva_collision" name="columbus_handrail_034_support_0" type="box" size="0.02311565931278 0.04137306045326 0.01662611893349" pos="-0.5441819347584 0.02360510545205 -9.641662414121e-08" />
+            <geom class="iva_collision" name="columbus_handrail_034_support_1" type="box" size="0.02311565928426 0.04137306045769 0.01662611893359" pos="0.5449021010791 0.02360510762587 -8.530709554987e-07" />
+          </body>
+          <body name="columbus_handrail_035" pos="0.03661925566406 -1.131120375555 1.061448177386" quat="0.7071067543165 0.7071068080566 6.470026801996e-08 6.328605451133e-08">
+            <geom class="iva_visual" type="mesh" name="columbus_handrail_035_visual" mesh="columbus_handrail_035" material="Generic_HubAndMetals" user="151" />
+            <site name="columbus_handrail_035_center" class="iva_marker" />
+            <geom class="iva_collision" name="columbus_handrail_035_bar" type="box" size="0.5340973315 0.015398264 0.0093529235" pos="0 0 0" />
+            <geom class="iva_collision" name="columbus_handrail_035_support_0" type="box" size="0.02311568315464 0.041373060439 0.01662607124992" pos="-0.544181958209 0.02360510546632 4.252060355377e-08" />
+            <geom class="iva_collision" name="columbus_handrail_035_support_1" type="box" size="0.02311561160055 0.04137306044342 0.01662607124988" pos="0.5449021014704 0.02360510763999 -7.141337685247e-07" />
+          </body>
+          <body name="columbus_handrail_036" pos="0.03661939866406 -2.153312171555 1.061448367386" quat="0.7071086231925 0.7071049391758 1.202078396599e-08 1.060657408764e-08">
+            <geom class="iva_visual" type="mesh" name="columbus_handrail_036_visual" mesh="columbus_handrail_036" material="Generic_HubAndMetals" user="152" />
+            <site name="columbus_handrail_036_center" class="iva_marker" />
+            <geom class="iva_collision" name="columbus_handrail_036_bar" type="box" size="0.53409733 0.015398264 0.0093529235" pos="0 0 0" />
+            <geom class="iva_collision" name="columbus_handrail_036_support_0" type="box" size="0.02311568158891 0.0413731115511 0.01662599688499" pos="-0.5441819581578 0.02360510903891 1.525993377181e-07" />
+            <geom class="iva_collision" name="columbus_handrail_036_support_1" type="box" size="0.02311561003482 0.04137311155503 0.01662609225442" pos="0.5449021015214 0.02360511121713 -6.708732580053e-07" />
+          </body>
+          <body name="columbus_handrail_037" pos="-0.5383518613359 2.145358148445 1.053575071386" quat="0.7071067277999 0.707106834573 3.04055892954e-07 2.79307157481e-07">
+            <geom class="iva_visual" type="mesh" name="columbus_handrail_037_visual" mesh="columbus_handrail_037" material="Generic_HubAndMetals" user="153" />
+            <site name="columbus_handrail_037_center" class="iva_marker" />
+            <geom class="iva_collision" name="columbus_handrail_037_bar" type="box" size="0.121996189 0.015398315 0.009352976" pos="0 0 0" />
+            <geom class="iva_collision" name="columbus_handrail_037_support_0" type="box" size="0.02311569039248 0.04137306165145 0.01662607155697" pos="-0.132080811126 0.02360515042053 -1.828774337694e-08" />
+            <geom class="iva_collision" name="columbus_handrail_037_support_1" type="box" size="0.02311570181436 0.04137306172884 0.01662607155671" pos="0.1328008917445 0.02360515961383 -7.539099998229e-07" />
+          </body>
+        </body>
+        <body name="columbus_shell_zenith_001" pos="3.051757811789e-06 -3.814697264737e-07 2.980232238076e-09" quat="1 0 0 0">
+          <geom class="iva_visual" type="mesh" name="columbus_shell_zenith_001_visual" mesh="Columbus_CollapsedForUnity.Zenith.001__0" material="Columbus_Bulkhead" />
+        </body>
+        <body name="columbus_shell_casa" pos="4.577636717684e-06 3.814697265625e-06 -4.619359970093e-07" quat="1 0 0 0">
+          <geom class="iva_visual" type="mesh" name="columbus_shell_casa_visual" mesh="Columbus_CollapsedForUnity_CASA__0" material="Columbus_Racks02" />
+        </body>
+        <body name="columbus_hatch_port" pos="-0.0004486083984379 0.0009725570678711 0.01314734071493" quat="0.6053999143525 -0.4817410652571 -0.4957674454566 0.3945011150457">
+          <geom class="iva_visual" type="mesh" name="columbus_hatch_port_visual" mesh="Columbus_Hatch_Port__0" material="Generic_HubAndMetals" />
+        </body>
+        <body name="columbus_patches" pos="4.577636717684e-06 3.814697265625e-06 -4.619359970093e-07" quat="1 0 0 0">
+          <geom class="iva_visual" type="mesh" name="columbus_patches_visual_00" mesh="Columbus_Patches__0" material="Patches1" />
+          <geom class="iva_visual" type="mesh" name="columbus_patches_visual_01" mesh="Columbus_Patches__1" material="Patches2" />
+        </body>
+        <body name="columbus_edr2" pos="-1.195442199707 0.5523401260376 -0.6149349212646" quat="1 0 0 0">
+          <geom class="iva_visual" type="mesh" name="columbus_edr2_visual_00" mesh="EDR2__0" material="USLab_Racks_03" />
+          <geom class="iva_visual" type="mesh" name="columbus_edr2_visual_01" mesh="EDR2__1" material="Columbus_Racks01" />
+        </body>
+        <body name="columbus_express_03" pos="-1.110314941406 1.632068824768 0.2295554161072" quat="0.7071067235854 0 0 0.7071068387877">
+          <geom class="iva_visual" type="mesh" name="columbus_express_03_visual" mesh="EXPRESS_Racks_ATLAS_3_Base__0" material="EXPRESS_Racks_ATLAS" />
+          <body name="columbus_express_03_adsep" pos="0.2408239364626 1.486643704141e-06 -0.2065466165543" quat="1 0 0 4.521957023587e-24">
+            <geom class="iva_visual" type="mesh" name="columbus_express_03_adsep_visual" mesh="EXPRESS_Racks_ATLAS_ADSEP__0" material="EXPRESS_Racks_ATLAS" />
+          </body>
+          <body name="columbus_express_03_biofab" pos="0.2408201217654 1.486644325865e-06 0.2033539772034" quat="1 0 0 4.521957023587e-24">
+            <geom class="iva_visual" type="mesh" name="columbus_express_03_biofab_visual" mesh="EXPRESS_Racks_ATLAS_Biofab__0" material="EXPRESS_Racks_ATLAS" />
+          </body>
+          <body name="columbus_express_03_drawer_01" pos="-0.2408380508423 3.923750035995e-08 -0.7359667778015" quat="1 0 0 4.521957023587e-24">
+            <geom class="iva_visual" type="mesh" name="columbus_express_03_drawer_01_visual" mesh="EXPRESS_Racks_ATLAS_Drawer_01__0" material="EXPRESS_Racks_ATLAS" />
+          </body>
+          <body name="columbus_express_03_drawer_02" pos="0.2408185958865 1.486644574555e-06 -0.7359667778015" quat="1 0 0 4.521957023587e-24">
+            <geom class="iva_visual" type="mesh" name="columbus_express_03_drawer_02_visual" mesh="EXPRESS_Racks_ATLAS_Drawer_02__0" material="EXPRESS_Racks_ATLAS" />
+          </body>
+          <body name="columbus_express_03_generic_rack_01" pos="0.2408224105837 1.48664395283e-06 -0.4757965087891" quat="1 0 0 4.521957023587e-24">
+            <geom class="iva_visual" type="mesh" name="columbus_express_03_generic_rack_01_visual" mesh="EXPRESS_Racks_ATLAS_Generic_Rack_01__0" material="EXPRESS_Racks_ATLAS" />
+          </body>
+          <body name="columbus_express_03_generic_rack_02" pos="-0.2408334732053 1.565115660185e-06 -0.4757968902588" quat="1 0 0 4.521957023587e-24">
+            <geom class="iva_visual" type="mesh" name="columbus_express_03_generic_rack_02_visual" mesh="EXPRESS_Racks_ATLAS_Generic_Rack_02__0" material="EXPRESS_Racks_ATLAS" />
+          </body>
+          <body name="columbus_express_03_generic_rack_03" pos="-0.2408899307248 1.565124858161e-06 -0.2065462112427" quat="1 0 0 4.521957023587e-24">
+            <geom class="iva_visual" type="mesh" name="columbus_express_03_generic_rack_03_visual" mesh="EXPRESS_Racks_ATLAS_Generic_Rack_03__0" material="EXPRESS_Racks_ATLAS" />
+          </body>
+          <body name="columbus_express_03_sabl" pos="0.2408201217654 1.486644325865e-06 0.4726046562195" quat="1 0 0 4.521957023587e-24">
+            <geom class="iva_visual" type="mesh" name="columbus_express_03_sabl_visual" mesh="EXPRESS_Racks_ATLAS_SABL__0" material="EXPRESS_Racks_ATLAS" />
+          </body>
+          <body name="columbus_express_03_techshot" pos="-0.2408349990842 1.565115908875e-06 0.3379804611206" quat="1 0 0 4.521957023587e-24">
+            <geom class="iva_visual" type="mesh" name="columbus_express_03_techshot_visual" mesh="EXPRESS_Racks_ATLAS_Techshot__0" material="EXPRESS_Racks_ATLAS" />
+          </body>
+        </body>
+        <body name="columbus_express_9b" pos="1.134838867188 0.5489179611206 0.2029942035675" quat="-0.7071067235854 0 0 0.7071068387877">
+          <geom class="iva_visual" type="mesh" name="columbus_express_9b_visual" mesh="EXPRESS_Racks_ATLAS_9B_Base__0" material="EXPRESS_Racks_ATLAS" />
+          <body name="columbus_express_9b_veggie_lightcap" pos="-0.2429588708161 0.2395583710615 0.1920855522156" quat="-0.7071067235854 5.760115686804e-08 -5.760117429548e-08 0.7071068387877">
+            <geom class="iva_visual" type="mesh" name="columbus_express_9b_veggie_lightcap_visual" mesh="EXPRESS_Rack_ATLAS_Veggie_Lightcap__0" material="EXPRESS_Racks_ATLAS" />
+          </body>
+          <body name="columbus_express_9b_nanoracks_alpha_bravo" pos="0.2410619451501 0.1744507228677 0.4726020812988" quat="1 0 0 -4.521957023587e-24">
+            <geom class="iva_visual" type="mesh" name="columbus_express_9b_nanoracks_alpha_bravo_visual" mesh="EXPRESS_Racks_ATLAS_9_Nanoracks_Alpha_Bravo__0" material="EXPRESS_Racks_ATLAS" />
+          </body>
+          <body name="columbus_express_9b_manufacturing_device" pos="0.2410442068076 0.1744522487437 -0.3351519584656" quat="1 0 0 -4.521957023587e-24">
+            <geom class="iva_visual" type="mesh" name="columbus_express_9b_manufacturing_device_visual" mesh="EXPRESS_Racks_ATLAS_Manufacturing_Device__0" material="EXPRESS_Racks_ATLAS" />
+          </body>
+          <body name="columbus_express_9b_tango_lab_01" pos="0.2410730077722 0.1744507228695 0.2033515453339" quat="1 0 0 -4.521957023587e-24">
+            <geom class="iva_visual" type="mesh" name="columbus_express_9b_tango_lab_01_visual" mesh="EXPRESS_Racks_ATLAS_TangoLab_01__0" material="EXPRESS_Racks_ATLAS" />
+          </body>
+          <body name="columbus_express_9b_tango_lab_02" pos="0.2410728170371 0.1744522487484 -0.06589903831482" quat="1 0 0 -4.521957023587e-24">
+            <geom class="iva_visual" type="mesh" name="columbus_express_9b_tango_lab_02_visual" mesh="EXPRESS_Racks_ATLAS_TangoLab_02__0" material="EXPRESS_Racks_ATLAS" />
+          </body>
+          <body name="columbus_express_9b_xroots" pos="-0.2408876419065 -1.565124488678e-06 -0.335142993927" quat="1 0 0 -4.521957023587e-24">
+            <geom class="iva_visual" type="mesh" name="columbus_express_9b_xroots_visual" mesh="EXPRESS_Racks_ATLAS_XROOTS__0" material="EXPRESS_Racks_ATLAS" />
+          </body>
+        </body>
+        <body name="columbus_express_10b" pos="0.2101654052734 0.533211517334 1.121273994446" quat="0.4999999781443 0.5 0.5000000218557 0.5">
+          <geom class="iva_visual" type="mesh" name="columbus_express_10b_visual" mesh="EXPRESS_Racks_ATLAS_10B_Base__0" material="EXPRESS_Racks_ATLAS" />
+          <body name="columbus_express_10b_plate_reader" pos="-0.2409013601671 -1.464974519472e-08 -0.3351471052567" quat="1 -1.213234715123e-24 -1.213234598402e-24 -4.557538546709e-32">
+            <geom class="iva_visual" type="mesh" name="columbus_express_10b_plate_reader_visual" mesh="EXPRESS_Racks_ATLAS_Plate_Reader__0" material="EXPRESS_Racks_ATLAS" />
+          </body>
+          <body name="columbus_express_10b_space_fibers" pos="-7.343004226468e-05 2.476673124141e-06 -0.0658889770541" quat="1 -1.213234715123e-24 -1.213234598402e-24 -4.557538546709e-32">
+            <geom class="iva_visual" type="mesh" name="columbus_express_10b_space_fibers_visual" mesh="EXPRESS_Racks_ATLAS_Space_Fibers__0" material="EXPRESS_Racks_ATLAS" />
+          </body>
+          <body name="columbus_express_10b_spaceborne_computer_01" pos="0.0002483161339326 1.160254914367e-07 0.4726013183702" quat="1 -1.213234715123e-24 -1.213234598402e-24 -4.557538546709e-32">
+            <geom class="iva_visual" type="mesh" name="columbus_express_10b_spaceborne_computer_01_visual" mesh="EXPRESS_Racks_ATLAS_Spaceborne_Computer_01__0" material="EXPRESS_Racks_ATLAS" />
+          </body>
+          <body name="columbus_express_10b_spaceborne_computer_02" pos="0.0002480418011503 2.106972043059e-06 0.2033462524522" quat="1 -1.213234715123e-24 -1.213234598402e-24 -4.557538546709e-32">
+            <geom class="iva_visual" type="mesh" name="columbus_express_10b_spaceborne_computer_02_visual" mesh="EXPRESS_Racks_ATLAS_Spaceborne_Computer_02__0" material="EXPRESS_Racks_ATLAS" />
+          </body>
+          <body name="columbus_express_10b_sta_ars" pos="0.2407556680309 -3.007518389886e-07 -0.3351425065661" quat="1 -1.213234715123e-24 -1.213234598402e-24 -4.557538546709e-32">
+            <geom class="iva_visual" type="mesh" name="columbus_express_10b_sta_ars_visual" mesh="EXPRESS_Racks_ATLAS_STaARS__0" material="EXPRESS_Racks_ATLAS" />
+          </body>
+        </body>
+      </body>
+      <site class="iva_marker" name="columbus_port_harmony" pos="0 0 0" quat="-0.500000033168 0.499999966832 0.5000000814152 0.4999999185848" />
+      <geom class="iva_collision" name="columbus_entry_xn" type="box" size="0.231 0.4975 1.2" pos="-0.969 -0.4975 0" />
+      <geom class="iva_collision" name="columbus_entry_xp" type="box" size="0.231 0.4975 1.2" pos="0.969 -0.4975 0" />
+      <geom class="iva_collision" name="columbus_entry_zn" type="box" size="1.2 0.4975 0.231" pos="0 -0.4975 -0.969" />
+      <geom class="iva_collision" name="columbus_entry_zp" type="box" size="1.2 0.4975 0.231" pos="0 -0.4975 0.969" />
+      <geom class="iva_collision" name="columbus_rack_bank_xn" type="box" size="0.042 2.2825 1.2" pos="-1.158 -3.2775 0" />
+      <geom class="iva_collision" name="columbus_rack_bank_xp" type="box" size="0.042 2.2825 1.2" pos="1.158 -3.2775 0" />
+      <geom class="iva_collision" name="columbus_rack_bank_zn" type="box" size="1.2 2.2825 0.042" pos="0 -3.2775 -1.158" />
+      <geom class="iva_collision" name="columbus_rack_bank_zp" type="box" size="1.2 2.2825 0.042" pos="0 -3.2775 1.158" />
+      <geom class="iva_collision" name="columbus_overhead_unit" type="box" size="0.82 0.44 0.135" pos="0 -4.83 0.985" />
+      <geom class="iva_collision" name="columbus_end" type="box" size="1.2 0.065 1.2" pos="0 -5.625 0" />
+    </body>
+  </worldbody>
+</mujoco>

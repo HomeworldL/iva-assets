@@ -1,0 +1,495 @@
+<mujoco model="pmm">
+  <compiler inertiafromgeom="false" fusestatic="false" />
+  <option gravity="0 0 0" />
+  <default>
+    <default class="iva_visual">
+      <geom contype="0" conaffinity="0" />
+    </default>
+    <default class="iva_collision">
+      <geom contype="0" conaffinity="1" group="3" rgba="0 0 0 0" />
+    </default>
+    <default class="iva_marker">
+      <site type="sphere" size="0.005" rgba="0 0 0 0" />
+    </default>
+  </default>
+  <asset>
+    <material name="Generic_Misc_Details" metallic="0" roughness="0.5" rgba="0.8000000119209 0.8000000119209 0.8000000119209 1" />
+    <texture type="2d" name="USLab_Racks_03_Diffuse" file="textures/USLab_Racks_03_Diffuse.png" nchannel="4" />
+    <texture type="2d" name="USLab_Racks_03_Normal" file="textures/USLab_Racks_03_Normal.png" nchannel="3" />
+    <texture type="2d" name="USLab_Racks_03_Metallic" file="textures/USLab_Racks_03_Metallic.png" nchannel="1" />
+    <material name="USLab_Racks_03" metallic="1" roughness="0.5">
+      <layer role="rgb" texture="USLab_Racks_03_Diffuse" />
+      <layer role="normal" texture="USLab_Racks_03_Normal" />
+      <layer role="metallic" texture="USLab_Racks_03_Metallic" />
+    </material>
+    <texture type="2d" name="Generic_HubAndMetals_Diffuse" file="textures/Generic_HubAndMetals_Diffuse.png" nchannel="3" />
+    <texture type="2d" name="Generic_HubAndMetals_Normal" file="textures/Generic_HubAndMetals_Normal.png" nchannel="3" />
+    <texture type="2d" name="Generic_HubAndMetals_Metallic" file="textures/Generic_HubAndMetals_Metallic.png" nchannel="1" />
+    <material name="Generic_Lights" metallic="1" roughness="0.5">
+      <layer role="rgb" texture="Generic_HubAndMetals_Diffuse" />
+      <layer role="emissive" texture="Generic_HubAndMetals_Diffuse" />
+      <layer role="normal" texture="Generic_HubAndMetals_Normal" />
+      <layer role="metallic" texture="Generic_HubAndMetals_Metallic" />
+    </material>
+    <texture type="2d" name="PMM_01_Diffuse" file="textures/PMM_01_Diffuse.png" nchannel="3" />
+    <texture type="2d" name="PMM_01_Normal" file="textures/PMM_01_Normal.png" nchannel="3" />
+    <texture type="2d" name="PMM_01_Metallic" file="textures/PMM_01_Metallic.png" nchannel="1" />
+    <material name="PMM_01" metallic="1" roughness="0.5">
+      <layer role="rgb" texture="PMM_01_Diffuse" />
+      <layer role="normal" texture="PMM_01_Normal" />
+      <layer role="metallic" texture="PMM_01_Metallic" />
+    </material>
+    <material name="Generic_Hub" metallic="0" roughness="0.5" rgba="0.8000000119209 0.8000000119209 0.8000000119209 1" />
+    <mesh name="PMM.Hatch.Aft__0" file="meshes/PMM.Hatch.Aft__0.obj" inertia="shell" />
+    <mesh name="PMM_AftBulkhead__0" file="meshes/PMM_AftBulkhead__0.obj" inertia="shell" />
+    <mesh name="PMM_AftBulkhead__1" file="meshes/PMM_AftBulkhead__1.obj" inertia="shell" />
+    <mesh name="PMM_AftBulkhead__2" file="meshes/PMM_AftBulkhead__2.obj" inertia="shell" />
+    <mesh name="PMM_NoRack.DECK__0" file="meshes/PMM_NoRack.DECK__0.obj" inertia="shell" />
+    <mesh name="PMM_NoRack.OVHD__0" file="meshes/PMM_NoRack.OVHD__0.obj" inertia="shell" />
+    <mesh name="PMM_NoRack.PORT__0" file="meshes/PMM_NoRack.PORT__0.obj" inertia="shell" />
+    <mesh name="PMM_NoRack.STBD__0" file="meshes/PMM_NoRack.STBD__0.obj" inertia="shell" />
+    <mesh name="PMM_PressureHull__0" file="meshes/PMM_PressureHull__0.obj" inertia="shell" />
+    <mesh name="PMM_PressureHull__1" file="meshes/PMM_PressureHull__1.obj" inertia="shell" />
+    <mesh name="PMM_Racks_Nadir__0" file="meshes/PMM_Racks_Nadir__0.obj" inertia="shell" />
+    <mesh name="PMM_Racks_Nadir__1" file="meshes/PMM_Racks_Nadir__1.obj" inertia="shell" />
+    <mesh name="pmm_racks_nadir_02_remainder" file="meshes/pmm_racks_nadir_02_remainder.obj" inertia="shell" />
+    <mesh name="pmm_handrail_001" file="meshes/pmm_handrail_001.obj" inertia="shell" />
+    <mesh name="pmm_handrail_002" file="meshes/pmm_handrail_002.obj" inertia="shell" />
+    <mesh name="pmm_handrail_003" file="meshes/pmm_handrail_003.obj" inertia="shell" />
+    <mesh name="pmm_handrail_004" file="meshes/pmm_handrail_004.obj" inertia="shell" />
+    <mesh name="pmm_handrail_005" file="meshes/pmm_handrail_005.obj" inertia="shell" />
+    <mesh name="pmm_handrail_006" file="meshes/pmm_handrail_006.obj" inertia="shell" />
+    <mesh name="pmm_handrail_007" file="meshes/pmm_handrail_007.obj" inertia="shell" />
+    <mesh name="pmm_handrail_008" file="meshes/pmm_handrail_008.obj" inertia="shell" />
+    <mesh name="pmm_handrail_009" file="meshes/pmm_handrail_009.obj" inertia="shell" />
+    <mesh name="pmm_handrail_010" file="meshes/pmm_handrail_010.obj" inertia="shell" />
+    <mesh name="PMM_Racks_Port__1" file="meshes/PMM_Racks_Port__1.obj" inertia="shell" />
+    <mesh name="pmm_racks_port_02_remainder" file="meshes/pmm_racks_port_02_remainder.obj" inertia="shell" />
+    <mesh name="pmm_handrail_011" file="meshes/pmm_handrail_011.obj" inertia="shell" />
+    <mesh name="pmm_handrail_012" file="meshes/pmm_handrail_012.obj" inertia="shell" />
+    <mesh name="pmm_handrail_013" file="meshes/pmm_handrail_013.obj" inertia="shell" />
+    <mesh name="pmm_handrail_014" file="meshes/pmm_handrail_014.obj" inertia="shell" />
+    <mesh name="pmm_handrail_015" file="meshes/pmm_handrail_015.obj" inertia="shell" />
+    <mesh name="pmm_handrail_016" file="meshes/pmm_handrail_016.obj" inertia="shell" />
+    <mesh name="pmm_handrail_017" file="meshes/pmm_handrail_017.obj" inertia="shell" />
+    <mesh name="pmm_handrail_018" file="meshes/pmm_handrail_018.obj" inertia="shell" />
+    <mesh name="pmm_handrail_019" file="meshes/pmm_handrail_019.obj" inertia="shell" />
+    <mesh name="pmm_handrail_020" file="meshes/pmm_handrail_020.obj" inertia="shell" />
+    <mesh name="PMM_Racks_Stbd__0" file="meshes/PMM_Racks_Stbd__0.obj" inertia="shell" />
+    <mesh name="PMM_Racks_Stbd__1" file="meshes/PMM_Racks_Stbd__1.obj" inertia="shell" />
+    <mesh name="pmm_racks_stbd_02_remainder" file="meshes/pmm_racks_stbd_02_remainder.obj" inertia="shell" />
+    <mesh name="pmm_handrail_021" file="meshes/pmm_handrail_021.obj" inertia="shell" />
+    <mesh name="pmm_handrail_022" file="meshes/pmm_handrail_022.obj" inertia="shell" />
+    <mesh name="pmm_handrail_023" file="meshes/pmm_handrail_023.obj" inertia="shell" />
+    <mesh name="pmm_handrail_024" file="meshes/pmm_handrail_024.obj" inertia="shell" />
+    <mesh name="pmm_handrail_025" file="meshes/pmm_handrail_025.obj" inertia="shell" />
+    <mesh name="pmm_handrail_026" file="meshes/pmm_handrail_026.obj" inertia="shell" />
+    <mesh name="pmm_handrail_027" file="meshes/pmm_handrail_027.obj" inertia="shell" />
+    <mesh name="pmm_handrail_028" file="meshes/pmm_handrail_028.obj" inertia="shell" />
+    <mesh name="pmm_handrail_029" file="meshes/pmm_handrail_029.obj" inertia="shell" />
+    <mesh name="pmm_handrail_030" file="meshes/pmm_handrail_030.obj" inertia="shell" />
+    <mesh name="PMM_Racks_Zenith__0" file="meshes/PMM_Racks_Zenith__0.obj" inertia="shell" />
+    <mesh name="pmm_racks_zenith_01_remainder" file="meshes/pmm_racks_zenith_01_remainder.obj" inertia="shell" />
+    <mesh name="pmm_handrail_031" file="meshes/pmm_handrail_031.obj" inertia="shell" />
+    <mesh name="pmm_handrail_032" file="meshes/pmm_handrail_032.obj" inertia="shell" />
+    <mesh name="pmm_handrail_033" file="meshes/pmm_handrail_033.obj" inertia="shell" />
+    <mesh name="pmm_handrail_034" file="meshes/pmm_handrail_034.obj" inertia="shell" />
+    <mesh name="pmm_handrail_035" file="meshes/pmm_handrail_035.obj" inertia="shell" />
+    <mesh name="pmm_handrail_036" file="meshes/pmm_handrail_036.obj" inertia="shell" />
+    <mesh name="pmm_handrail_037" file="meshes/pmm_handrail_037.obj" inertia="shell" />
+    <mesh name="pmm_handrail_038" file="meshes/pmm_handrail_038.obj" inertia="shell" />
+    <mesh name="pmm_handrail_039" file="meshes/pmm_handrail_039.obj" inertia="shell" />
+    <mesh name="pmm_handrail_040" file="meshes/pmm_handrail_040.obj" inertia="shell" />
+  </asset>
+  <worldbody>
+    <body name="pmm" pos="0 0 0" quat="1 0 0 0">
+      <body name="pmm_shell" pos="3.185839160819 0.001323400042102 0.005674817914569" quat="8.007760673189e-08 -0.707106754494 0.7071068078791 8.00776009889e-08">
+        <body name="pmm_hatch_aft" pos="0.01158664328899 -1.021856308858 -0.1811865758317" quat="0.6054001170992 -0.4817406957075 -0.495767275347 0.3945014689585">
+          <geom class="iva_visual" type="mesh" name="pmm_hatch_aft_visual" mesh="PMM.Hatch.Aft__0" material="Generic_Hub" />
+        </body>
+        <body name="pmm_aft_bulkhead" pos="0.003096736450706 2.18329544044 -0.8813657216291" quat="-1.37660110402e-07 -0.7071066814385 0.7071068809345 1.376974205297e-07">
+          <geom class="iva_visual" type="mesh" name="pmm_aft_bulkhead_visual_00" mesh="PMM_AftBulkhead__0" material="Generic_Misc_Details" />
+          <geom class="iva_visual" type="mesh" name="pmm_aft_bulkhead_visual_01" mesh="PMM_AftBulkhead__1" material="PMM_01" />
+          <geom class="iva_visual" type="mesh" name="pmm_aft_bulkhead_visual_02" mesh="PMM_AftBulkhead__2" material="Generic_Hub" />
+        </body>
+        <body name="pmm_no_rack_deck" pos="0.01625594491065 -0.1303943646306 0.0168985784488" quat="-0.4999998663856 -0.5000000521541 0.5000000889109 0.4999999925494">
+          <geom class="iva_visual" type="mesh" name="pmm_no_rack_deck_visual" mesh="PMM_NoRack.DECK__0" material="USLab_Racks_03" />
+        </body>
+        <body name="pmm_no_rack_ovhd" pos="0.01625594491065 -0.1303943646306 0.0168985784488" quat="0.4999998663856 -0.5000000521541 0.5000000889109 -0.4999999925494">
+          <geom class="iva_visual" type="mesh" name="pmm_no_rack_ovhd_visual" mesh="PMM_NoRack.OVHD__0" material="USLab_Racks_03" />
+        </body>
+        <body name="pmm_no_rack_port" pos="0.01625594491065 -0.1303943646306 0.0168985784488" quat="-5.338508100881e-08 -0.7071067235854 0.7071068387877 5.338507715211e-08">
+          <geom class="iva_visual" type="mesh" name="pmm_no_rack_port_visual" mesh="PMM_NoRack.PORT__0" material="USLab_Racks_03" />
+        </body>
+        <body name="pmm_no_rack_stbd" pos="0.01625594491065 -0.1303943646306 0.0168985784488" quat="-0.7071067235854 -3.512470397766e-08 3.512471797723e-08 0.7071068387877">
+          <geom class="iva_visual" type="mesh" name="pmm_no_rack_stbd_visual" mesh="PMM_NoRack.STBD__0" material="USLab_Racks_03" />
+        </body>
+        <body name="pmm_pressure_hull" pos="-0.001377866147664 0.01871986399563 0.004818555000323" quat="1 -2.641164675738e-12 1.583799956695e-11 -3.773984239988e-08">
+          <geom class="iva_visual" type="mesh" name="pmm_pressure_hull_visual_00" mesh="PMM_PressureHull__0" material="PMM_01" />
+          <geom class="iva_visual" type="mesh" name="pmm_pressure_hull_visual_01" mesh="PMM_PressureHull__1" material="Generic_Hub" />
+        </body>
+        <body name="pmm_racks_nadir" pos="0.01625670785011 -0.1303943646307 0.01689857844863" quat="1 -2.641164675738e-12 1.583799956695e-11 -3.773984239988e-08">
+          <geom class="iva_visual" type="mesh" name="pmm_racks_nadir_visual_00" mesh="PMM_Racks_Nadir__0" material="Generic_Lights" />
+          <geom class="iva_visual" type="mesh" name="pmm_racks_nadir_visual_01" mesh="PMM_Racks_Nadir__1" material="PMM_01" />
+          <geom class="iva_visual" type="mesh" name="pmm_racks_nadir_visual_02" mesh="pmm_racks_nadir_02_remainder" material="Generic_Hub" />
+          <body name="pmm_handrail_001" pos="-0.2805175330416 1.024714205667 1.056064432564" quat="-5.781289679668e-08 5.955400542032e-08 -0.7071058067959 0.7071077555758">
+            <geom class="iva_visual" type="mesh" name="pmm_handrail_001_visual" mesh="pmm_handrail_001" material="Generic_Hub" user="199" />
+            <site name="pmm_handrail_001_center" class="iva_marker" />
+            <geom class="iva_collision" name="pmm_handrail_001_bar" type="box" size="0.5340973345 0.0153982635 0.0093529455" pos="0 0 0" />
+            <geom class="iva_collision" name="pmm_handrail_001_support_0" type="box" size="0.02311564233937 0.04137308467255 0.01662612890716" pos="-0.5449020691725 -0.02360510791079 -7.733012015298e-07" />
+            <geom class="iva_collision" name="pmm_handrail_001_support_1" type="box" size="0.02311568162561 0.04137308466724 0.01662612890591" pos="0.544181913678 -0.02360510523242 -1.36343585767e-07" />
+          </body>
+          <body name="pmm_handrail_002" pos="0.01267332915907 0.01154342066117 1.061447923162" quat="-5.887362590565e-08 6.061454515664e-08 -0.7071066521414 0.7071069102316">
+            <geom class="iva_visual" type="mesh" name="pmm_handrail_002_visual" mesh="pmm_handrail_002" material="Generic_Hub" user="200" />
+            <site name="pmm_handrail_002_center" class="iva_marker" />
+            <geom class="iva_collision" name="pmm_handrail_002_bar" type="box" size="0.5340973235 0.0153982635 0.00935293" pos="0 0 0" />
+            <geom class="iva_collision" name="pmm_handrail_002_support_0" type="box" size="0.02311563393833 0.04137306087568 0.01662612806564" pos="-0.5449020685318 -0.02360510685654 -7.673093938253e-07" />
+            <geom class="iva_collision" name="pmm_handrail_002_support_1" type="box" size="0.02311568165714 0.04137306087023 0.01662611428187" pos="0.5441819023978 -0.02360510418033 6.524425921403e-09" />
+          </body>
+          <body name="pmm_handrail_003" pos="0.131216827158 -0.04643130034099 1.061447923316" quat="-5.639875081801e-08 6.662495469208e-08 -0.707106629514 0.707106932859">
+            <geom class="iva_visual" type="mesh" name="pmm_handrail_003_visual" mesh="pmm_handrail_003" material="Generic_Hub" user="201" />
+            <site name="pmm_handrail_003_center" class="iva_marker" />
+            <geom class="iva_collision" name="pmm_handrail_003_bar" type="box" size="0.246324815 0.015398266 0.009352917" pos="0 0 0" />
+            <geom class="iva_collision" name="pmm_handrail_003_support_0" type="box" size="0.02311563399086 0.04137306171375 0.01662611491644" pos="-0.2571295596599 -0.02360510919138 -7.623839868402e-07" />
+            <geom class="iva_collision" name="pmm_handrail_003_support_1" type="box" size="0.02311563629483 0.04137306168177 0.01662611342609" pos="0.2564093655662 -0.0236051017962 2.008745603535e-08" />
+          </body>
+          <body name="pmm_handrail_004" pos="0.9466214481707 0.6482110916442 1.061447779661" quat="-0.4999999688813 0.5000000361096 -0.4999999261214 0.5000000688877">
+            <geom class="iva_visual" type="mesh" name="pmm_handrail_004_visual" mesh="pmm_handrail_004" material="Generic_Hub" user="202" />
+            <site name="pmm_handrail_004_center" class="iva_marker" />
+            <geom class="iva_collision" name="pmm_handrail_004_bar" type="box" size="0.246324823 0.015398266 0.009352924" pos="0 0 0" />
+            <geom class="iva_collision" name="pmm_handrail_004_support_0" type="box" size="0.02311563226751 0.04137306147278 0.01662616562442" pos="-0.2571295596809 -0.02360511343461 -8.055859196943e-07" />
+            <geom class="iva_collision" name="pmm_handrail_004_support_1" type="box" size="0.02311564408354 0.04137306100836 0.01662611794067" pos="0.2564093714006 -0.02360510142591 -8.315080221588e-11" />
+          </body>
+          <body name="pmm_handrail_005" pos="0.9466215911519 -0.3834839563558 1.061447970656" quat="-0.5000000176313 0.5000000838596 -0.4999998783714 0.5000000201377">
+            <geom class="iva_visual" type="mesh" name="pmm_handrail_005_visual" mesh="pmm_handrail_005" material="Generic_Hub" user="203" />
+            <site name="pmm_handrail_005_center" class="iva_marker" />
+            <geom class="iva_collision" name="pmm_handrail_005_bar" type="box" size="0.246324827 0.0153982655 0.009352924" pos="0 0 0" />
+            <geom class="iva_collision" name="pmm_handrail_005_support_0" type="box" size="0.02311564111787 0.04137306143926 0.01662616562442" pos="-0.2571295862348 -0.02360511264796 -8.03629385742e-07" />
+            <geom class="iva_collision" name="pmm_handrail_005_support_1" type="box" size="0.0231156342956 0.04137306097927 0.0166261179406" pos="0.2564093636949 -0.02360510166189 -1.761004319797e-09" />
+          </body>
+          <body name="pmm_handrail_006" pos="0.9466217821325 -1.453561800356 1.06144816165" quat="-0.5000000178813 0.5000000841096 -0.4999998781214 0.5000000198877">
+            <geom class="iva_visual" type="mesh" name="pmm_handrail_006_visual" mesh="pmm_handrail_006" material="Generic_Hub" user="204" />
+            <site name="pmm_handrail_006_center" class="iva_marker" />
+            <geom class="iva_collision" name="pmm_handrail_006_bar" type="box" size="0.246324704 0.0153982655 0.0093529245" pos="0 0 0" />
+            <geom class="iva_collision" name="pmm_handrail_006_support_0" type="box" size="0.02311563430611 0.04137306143925 0.01662616562442" pos="-0.2571294402809 -0.02360511238845 -8.036182706853e-07" />
+            <geom class="iva_collision" name="pmm_handrail_006_support_1" type="box" size="0.02311563727177 0.04137306097928 0.0166261179406" pos="0.2564093388992 -0.02360510140242 -2.262817950377e-09" />
+          </body>
+          <body name="pmm_handrail_007" pos="-0.08316518286052 -1.065996853337 1.06144811386" quat="-6.311627494066e-08 6.485717130214e-08 -0.7071067543184 0.7071068080547">
+            <geom class="iva_visual" type="mesh" name="pmm_handrail_007_visual" mesh="pmm_handrail_007" material="Generic_Hub" user="205" />
+            <site name="pmm_handrail_007_center" class="iva_marker" />
+            <geom class="iva_collision" name="pmm_handrail_007_bar" type="box" size="0.5340972995 0.0153982635 0.009352923" pos="0 0 0" />
+            <geom class="iva_collision" name="pmm_handrail_007_support_0" type="box" size="0.02311565790627 0.04137305799935 0.01662611794257" pos="-0.5449020690652 -0.02360510673246 -8.524012663925e-07" />
+            <geom class="iva_collision" name="pmm_handrail_007_support_1" type="box" size="0.02311565794138 0.0413730579939 0.01662611794248" pos="0.5441819018645 -0.02360510405652 -9.572716761809e-08" />
+          </body>
+          <body name="pmm_handrail_008" pos="0.0366192531383 -1.131120308339 1.061448113733" quat="6.346982215433e-08 -6.450361191837e-08 0.7071068080585 -0.7071067543146">
+            <geom class="iva_visual" type="mesh" name="pmm_handrail_008_visual" mesh="pmm_handrail_008" material="Generic_Hub" user="206" />
+            <site name="pmm_handrail_008_center" class="iva_marker" />
+            <geom class="iva_collision" name="pmm_handrail_008_bar" type="box" size="0.5340972995 0.015398263 0.009352923" pos="0 0 0" />
+            <geom class="iva_collision" name="pmm_handrail_008_support_0" type="box" size="0.02311561022256 0.04137305796843 0.01662607025891" pos="-0.5449020693544 -0.0236051063223 -7.143479496072e-07" />
+            <geom class="iva_collision" name="pmm_handrail_008_support_1" type="box" size="0.02311568176897 0.0413730579652 0.01662607025895" pos="0.5441819254028 -0.02360510473338 4.232622735634e-08" />
+          </body>
+          <body name="pmm_handrail_009" pos="0.03661939611972 -2.153312043339 1.061448304727" quat="-1.079058404388e-08 1.182436772498e-08 -0.7071049391728 0.7071086231955">
+            <geom class="iva_visual" type="mesh" name="pmm_handrail_009_visual" mesh="pmm_handrail_009" material="Generic_Hub" user="207" />
+            <site name="pmm_handrail_009_center" class="iva_marker" />
+            <geom class="iva_collision" name="pmm_handrail_009_bar" type="box" size="0.534097298 0.015398263 0.009352923" pos="0 0 0" />
+            <geom class="iva_collision" name="pmm_handrail_009_support_0" type="box" size="0.02311560865683 0.04137310907993 0.0166260912634" pos="-0.544902069424 -0.02360510890483 -6.710141748963e-07" />
+            <geom class="iva_collision" name="pmm_handrail_009_support_1" type="box" size="0.02311568020324 0.0413731090772 0.01662599589398" pos="0.5441819253331 -0.02360510731136 1.524769187872e-07" />
+          </body>
+          <body name="pmm_handrail_010" pos="-0.5383518295856 2.108880363671 1.053575008959" quat="2.794909191127e-07 -3.038592368587e-07 0.7071068345749 -0.707106727798">
+            <geom class="iva_visual" type="mesh" name="pmm_handrail_010_visual" mesh="pmm_handrail_010" material="Generic_Hub" user="208" />
+            <site name="pmm_handrail_010_center" class="iva_marker" />
+            <geom class="iva_collision" name="pmm_handrail_010_bar" type="box" size="0.1219961815 0.015398314 0.009352975" pos="0 0 0" />
+            <geom class="iva_collision" name="pmm_handrail_010_support_0" type="box" size="0.02311570043637 0.04137305925385 0.01662607056574" pos="-0.1328008841866 -0.02360515776096 -7.540284671943e-07" />
+            <geom class="iva_collision" name="pmm_handrail_010_support_1" type="box" size="0.02311568900681 0.04137305917765 0.016626070566" pos="0.1320808028881 -0.02360514870898 -1.840143029792e-08" />
+          </body>
+        </body>
+        <body name="pmm_racks_port" pos="0.01625670785011 -0.1303943646307 0.01689857844863" quat="0.7071068921728 5.337678764365e-08 0.7071066702003 -5.337677077061e-08">
+          <geom class="iva_visual" type="mesh" name="pmm_racks_port_visual_01" mesh="PMM_Racks_Port__1" material="PMM_01" />
+          <geom class="iva_visual" type="mesh" name="pmm_racks_port_visual_02" mesh="pmm_racks_port_02_remainder" material="Generic_Hub" />
+          <body name="pmm_handrail_011" pos="-0.2805175337396 1.024714205961 -1.056064431964" quat="0.7071077557649 -0.7071058066069 -5.960522134291e-08 5.77739346935e-08">
+            <geom class="iva_visual" type="mesh" name="pmm_handrail_011_visual" mesh="pmm_handrail_011" material="Generic_Hub" user="209" />
+            <site name="pmm_handrail_011_center" class="iva_marker" />
+            <geom class="iva_collision" name="pmm_handrail_011_bar" type="box" size="0.5340973345 0.0153982635 0.0093529455" pos="0 0 0" />
+            <geom class="iva_collision" name="pmm_handrail_011_support_0" type="box" size="0.02311568162763 0.0413730846744 0.01662612890809" pos="-0.5441819129867 0.02360510576397 1.360483826134e-07" />
+            <geom class="iva_collision" name="pmm_handrail_011_support_1" type="box" size="0.02311564233918 0.04137308468 0.01662612890933" pos="0.5449020698659 0.02360510858129 7.729807200447e-07" />
+          </body>
+          <body name="pmm_handrail_012" pos="0.01267332835106 0.01154342055482 -1.061447922939" quat="0.7071069100658 -0.7071066523073 -6.066605456508e-08 5.883485252688e-08">
+            <geom class="iva_visual" type="mesh" name="pmm_handrail_012_visual" mesh="pmm_handrail_012" material="Generic_Hub" user="210" />
+            <site name="pmm_handrail_012_center" class="iva_marker" />
+            <geom class="iva_collision" name="pmm_handrail_012_bar" type="box" size="0.5340973235 0.0153982635 0.00935293" pos="0 0 0" />
+            <geom class="iva_collision" name="pmm_handrail_012_support_0" type="box" size="0.02311568165916 0.04137306086744 0.01662611427995" pos="-0.5441819015964 0.02360510433455 -6.393211952893e-09" />
+            <geom class="iva_collision" name="pmm_handrail_012_support_1" type="box" size="0.02311563393852 0.04137306087317 0.01662612806373" pos="0.5449020693353 0.02360510714972 7.674211700125e-07" />
+          </body>
+          <body name="pmm_handrail_013" pos="0.1312168273511 -0.04643130044519 -1.061447922625" quat="0.7071069330467 -0.7071066293263 -6.667644639014e-08 5.635997773231e-08">
+            <geom class="iva_visual" type="mesh" name="pmm_handrail_013_visual" mesh="pmm_handrail_013" material="Generic_Hub" user="211" />
+            <site name="pmm_handrail_013_center" class="iva_marker" />
+            <geom class="iva_collision" name="pmm_handrail_013_bar" type="box" size="0.246324815 0.015398266 0.009352917" pos="0 0 0" />
+            <geom class="iva_collision" name="pmm_handrail_013_support_0" type="box" size="0.02311563629465 0.04137306168893 0.01662611342827" pos="-0.2564093657639 0.02360510245537 -1.999584650116e-08" />
+            <geom class="iva_collision" name="pmm_handrail_013_support_1" type="box" size="0.02311563399106 0.04137306172119 0.01662611491861" pos="0.2571295594622 0.02360510991592 7.62466461534e-07" />
+          </body>
+          <body name="pmm_handrail_014" pos="0.9466214483513 0.6482110915548 -1.061447779706" quat="0.5000000362788 -0.4999999687211 0.500000068984 -0.4999999260161">
+            <geom class="iva_visual" type="mesh" name="pmm_handrail_014_visual" mesh="pmm_handrail_014" material="Generic_Hub" user="212" />
+            <site name="pmm_handrail_014_center" class="iva_marker" />
+            <geom class="iva_collision" name="pmm_handrail_014_bar" type="box" size="0.246324823 0.015398266 0.009352924" pos="0 0 0" />
+            <geom class="iva_collision" name="pmm_handrail_014_support_0" type="box" size="0.0231156322677 0.04137306148041 0.0166261656239" pos="-0.2571295597509 0.02360511352979 -8.057659270332e-07" />
+            <geom class="iva_collision" name="pmm_handrail_014_support_1" type="box" size="0.02311564408354 0.04137306101481 0.01662611794015" pos="0.2564093713304 0.02360510124966 -2.724793099484e-10" />
+          </body>
+          <body name="pmm_handrail_015" pos="0.9466215913511 -0.3834839564452 -1.06144797084" quat="0.5000000837787 -0.5000000177212 0.500000019984 -0.4999998785161">
+            <geom class="iva_visual" type="mesh" name="pmm_handrail_015_visual" mesh="pmm_handrail_015" material="Generic_Hub" user="213" />
+            <site name="pmm_handrail_015_center" class="iva_marker" />
+            <geom class="iva_collision" name="pmm_handrail_015_bar" type="box" size="0.246324827 0.0153982655 0.009352924" pos="0 0 0" />
+            <geom class="iva_collision" name="pmm_handrail_015_support_0" type="box" size="0.02311564112456 0.04137306143013 0.0166261656239" pos="-0.2571295863478 0.0236051123407 -8.038279585912e-07" />
+            <geom class="iva_collision" name="pmm_handrail_015_support_1" type="box" size="0.02311563429579 0.04137306097118 0.01662611794008" pos="0.2564093635884 0.02360510159453 -1.96889877839e-09" />
+          </body>
+          <body name="pmm_handrail_016" pos="0.9466217823509 -1.453561800445 -1.061448161076" quat="0.5000000840287 -0.5000000179712 0.500000019734 -0.4999998782661">
+            <geom class="iva_visual" type="mesh" name="pmm_handrail_016_visual" mesh="pmm_handrail_016" material="Generic_Hub" user="214" />
+            <site name="pmm_handrail_016_center" class="iva_marker" />
+            <geom class="iva_collision" name="pmm_handrail_016_bar" type="box" size="0.246324704 0.0153982655 0.0093529245" pos="0 0 0" />
+            <geom class="iva_collision" name="pmm_handrail_016_support_0" type="box" size="0.0231156343063 0.04137306143013 0.0166261656239" pos="-0.2571294403874 0.02360511283893 -8.038361056124e-07" />
+            <geom class="iva_collision" name="pmm_handrail_016_support_1" type="box" size="0.02311563726528 0.04137306097119 0.01662611794008" pos="0.256409338786 0.02360510209279 -2.489974596301e-09" />
+          </body>
+          <body name="pmm_handrail_017" pos="-0.08316518264915 -1.065996853445 -1.06144811382" quat="0.7071068078889 -0.7071067544842 -6.490875875547e-08 6.307750155542e-08">
+            <geom class="iva_visual" type="mesh" name="pmm_handrail_017_visual" mesh="pmm_handrail_017" material="Generic_Hub" user="215" />
+            <site name="pmm_handrail_017_center" class="iva_marker" />
+            <geom class="iva_collision" name="pmm_handrail_017_bar" type="box" size="0.5340972995 0.0153982635 0.009352923" pos="0 0 0" />
+            <geom class="iva_collision" name="pmm_handrail_017_support_0" type="box" size="0.0231156579434 0.04137305799111 0.01662611794056" pos="-0.5441819020825 0.02360510402769 9.586025980293e-08" />
+            <geom class="iva_collision" name="pmm_handrail_017_support_1" type="box" size="0.02311565790647 0.04137305799684 0.01662611794066" pos="0.5449020688493 0.02360510684259 8.525146791075e-07" />
+          </body>
+          <body name="pmm_handrail_018" pos="0.03661925335086 -1.131120308445 -1.061448113638" quat="-0.7071067545023 0.7071068078708 6.455523916647e-08 -6.343105963135e-08">
+            <geom class="iva_visual" type="mesh" name="pmm_handrail_018_visual" mesh="pmm_handrail_018" material="Generic_Hub" user="216" />
+            <site name="pmm_handrail_018_center" class="iva_marker" />
+            <geom class="iva_collision" name="pmm_handrail_018_bar" type="box" size="0.5340972995 0.015398263 0.009352923" pos="0 0 0" />
+            <geom class="iva_collision" name="pmm_handrail_018_support_0" type="box" size="0.02311568177099 0.04137305796189 0.01662607025677" pos="-0.544181925622 0.02360510475988 -4.222754709793e-08" />
+            <geom class="iva_collision" name="pmm_handrail_018_support_1" type="box" size="0.02311561022276 0.0413730579654 0.01662607025674" pos="0.5449020691373 0.02360510648775 7.144268232787e-07" />
+          </body>
+          <body name="pmm_handrail_019" pos="0.03661939635068 -2.153312043445 -1.061448304488" quat="0.7071086230296 -0.7071049393387 -1.187528103739e-08 1.075109759399e-08">
+            <geom class="iva_visual" type="mesh" name="pmm_handrail_019_visual" mesh="pmm_handrail_019" material="Generic_Hub" user="217" />
+            <site name="pmm_handrail_019_center" class="iva_marker" />
+            <geom class="iva_collision" name="pmm_handrail_019_bar" type="box" size="0.534097298 0.015398263 0.009352923" pos="0 0 0" />
+            <geom class="iva_collision" name="pmm_handrail_019_support_0" type="box" size="0.02311568020526 0.04137310907441 0.01662599589207" pos="-0.5441819255707 0.02360510748185 -1.523481282864e-07" />
+            <geom class="iva_collision" name="pmm_handrail_019_support_1" type="box" size="0.02311560865703 0.04137310907743 0.01662609126149" pos="0.5449020691885 0.02360510921427 6.711275710725e-07" />
+          </body>
+          <body name="pmm_handrail_020" pos="-0.5383518293943 2.108880364149 -1.053575008455" quat="-0.7071067276323 0.7071068347407 3.039108648975e-07 -2.794521942181e-07">
+            <geom class="iva_visual" type="mesh" name="pmm_handrail_020_visual" mesh="pmm_handrail_020" material="Generic_Hub" user="218" />
+            <site name="pmm_handrail_020_center" class="iva_marker" />
+            <geom class="iva_collision" name="pmm_handrail_020_bar" type="box" size="0.1219961815 0.015398314 0.009352975" pos="0 0 0" />
+            <geom class="iva_collision" name="pmm_handrail_020_support_0" type="box" size="0.02311568900883 0.0413730591841 0.01662607056792" pos="-0.1320808030861 0.02360514919809 1.79411763692e-08" />
+            <geom class="iva_collision" name="pmm_handrail_020_support_1" type="box" size="0.02311570043657 0.04137305926058 0.01662607056766" pos="0.1328008839905 0.02360515828366 7.535633890256e-07" />
+          </body>
+        </body>
+        <body name="pmm_racks_stbd" pos="0.01625670785011 -0.1303943646307 0.01689857844863" quat="0.7071068921728 5.337678764365e-08 0.7071066702003 -5.337677077061e-08">
+          <geom class="iva_visual" type="mesh" name="pmm_racks_stbd_visual_00" mesh="PMM_Racks_Stbd__0" material="Generic_Lights" />
+          <geom class="iva_visual" type="mesh" name="pmm_racks_stbd_visual_01" mesh="PMM_Racks_Stbd__1" material="PMM_01" />
+          <geom class="iva_visual" type="mesh" name="pmm_racks_stbd_visual_02" mesh="pmm_racks_stbd_02_remainder" material="Generic_Hub" />
+          <body name="pmm_handrail_021" pos="-0.2805175333237 1.024714205373 1.056064432036" quat="-0.707105806625 0.7071077557467 5.748442758002e-08 -5.989578160197e-08">
+            <geom class="iva_visual" type="mesh" name="pmm_handrail_021_visual" mesh="pmm_handrail_021" material="Generic_Hub" user="219" />
+            <site name="pmm_handrail_021_center" class="iva_marker" />
+            <geom class="iva_collision" name="pmm_handrail_021_bar" type="box" size="0.5340973345 0.0153982635 0.0093529455" pos="0 0 0" />
+            <geom class="iva_collision" name="pmm_handrail_021_support_0" type="box" size="0.02311568163932 0.04137308468581 0.01662612890787" pos="-0.5441819134442 -0.02360510525244 1.366391884985e-07" />
+            <geom class="iva_collision" name="pmm_handrail_021_support_1" type="box" size="0.02311564233918 0.04137308469322 0.01662612890912" pos="0.5449020694201 -0.02360510896135 7.73569040385e-07" />
+          </body>
+          <body name="pmm_handrail_022" pos="0.01267332858555 0.01154342077917 1.061447923061" quat="-0.7071066523254 0.7071069100477 5.889837651289e-08 -6.06026787535e-08">
+            <geom class="iva_visual" type="mesh" name="pmm_handrail_022_visual" mesh="pmm_handrail_022" material="Generic_Hub" user="220" />
+            <site name="pmm_handrail_022_center" class="iva_marker" />
+            <geom class="iva_collision" name="pmm_handrail_022_bar" type="box" size="0.5340973235 0.0153982635 0.00935293" pos="0 0 0" />
+            <geom class="iva_collision" name="pmm_handrail_022_support_0" type="box" size="0.02311568165659 0.04137306086431 0.01662611427974" pos="-0.5441819018218 -0.02360510430831 -6.615686930569e-09" />
+            <geom class="iva_collision" name="pmm_handrail_022_support_1" type="box" size="0.02311563393852 0.04137306086965 0.01662612806352" pos="0.5449020691074 -0.0236051069282 7.671982660724e-07" />
+          </body>
+          <body name="pmm_handrail_023" pos="0.1312168265856 -0.04643130022084 1.061447923375" quat="-0.7071066293444 0.7071069330286 5.642350107578e-08 -6.66130956859e-08">
+            <geom class="iva_visual" type="mesh" name="pmm_handrail_023_visual" mesh="pmm_handrail_023" material="Generic_Hub" user="221" />
+            <site name="pmm_handrail_023_center" class="iva_marker" />
+            <geom class="iva_collision" name="pmm_handrail_023_bar" type="box" size="0.246324815 0.015398266 0.009352917" pos="0 0 0" />
+            <geom class="iva_collision" name="pmm_handrail_023_support_0" type="box" size="0.02311563629465 0.0413730616858 0.01662611342806" pos="-0.2564093649919 -0.02360510175043 -2.02184170222e-08" />
+            <geom class="iva_collision" name="pmm_handrail_023_support_1" type="box" size="0.02311563399106 0.04137306171767 0.0166261149184" pos="0.2571295602343 -0.02360510911911 7.622436532014e-07" />
+          </body>
+          <body name="pmm_handrail_024" pos="0.9466214485857 0.6482110917791 1.061447780294" quat="-0.4999999687788 0.5000000362212 -0.499999925984 0.500000069016">
+            <geom class="iva_visual" type="mesh" name="pmm_handrail_024_visual" mesh="pmm_handrail_024" material="Generic_Hub" user="222" />
+            <site name="pmm_handrail_024_center" class="iva_marker" />
+            <geom class="iva_collision" name="pmm_handrail_024_bar" type="box" size="0.246324823 0.015398266 0.009352924" pos="0 0 0" />
+            <geom class="iva_collision" name="pmm_handrail_024_support_0" type="box" size="0.0231156322677 0.04137306148134 0.01662616562463" pos="-0.2571295595284 -0.02360511292834 -8.059944574638e-07" />
+            <geom class="iva_collision" name="pmm_handrail_024_support_1" type="box" size="0.02311564408354 0.04137306101586 0.01662611794089" pos="0.2564093715528 -0.02360510067436 -5.010156092083e-10" />
+          </body>
+          <body name="pmm_handrail_025" pos="0.9466215915857 -0.3834839562209 1.061447971161" quat="-0.5000000175289 0.5000000839711 -0.4999998782339 0.5000000202661">
+            <geom class="iva_visual" type="mesh" name="pmm_handrail_025_visual" mesh="pmm_handrail_025" material="Generic_Hub" user="223" />
+            <site name="pmm_handrail_025_center" class="iva_marker" />
+            <geom class="iva_collision" name="pmm_handrail_025_bar" type="box" size="0.246324827 0.0153982655 0.009352924" pos="0 0 0" />
+            <geom class="iva_collision" name="pmm_handrail_025_support_0" type="box" size="0.02311564111104 0.04137306144783 0.01662616562463" pos="-0.2571295860753 -0.0236051122697 -8.0405669633e-07" />
+            <geom class="iva_collision" name="pmm_handrail_025_support_1" type="box" size="0.02311563429579 0.04137306098677 0.01662611794082" pos="0.2564093638473 -0.02360510103835 -2.197642496801e-09" />
+          </body>
+          <body name="pmm_handrail_026" pos="0.9466217815857 -1.453561800221 1.061448161924" quat="-0.5000000180289 0.5000000839711 -0.4999998782339 0.5000000197661">
+            <geom class="iva_visual" type="mesh" name="pmm_handrail_026_visual" mesh="pmm_handrail_026" material="Generic_Hub" user="224" />
+            <site name="pmm_handrail_026_center" class="iva_marker" />
+            <geom class="iva_collision" name="pmm_handrail_026_bar" type="box" size="0.246324704 0.0153982655 0.0093529245" pos="0 0 0" />
+            <geom class="iva_collision" name="pmm_handrail_026_support_0" type="box" size="0.0231156343063 0.04137306143106 0.01662616562463" pos="-0.2571294401649 -0.02360511197763 -8.030650493918e-07" />
+            <geom class="iva_collision" name="pmm_handrail_026_support_1" type="box" size="0.02311563726455 0.04137306097223 0.01662611794082" pos="0.2564093390078 -0.02360510125764 -1.718924192221e-09" />
+          </body>
+          <body name="pmm_handrail_027" pos="-0.08316518241445 -1.065996853221 1.06144811418" quat="-0.7071067545023 0.7071068078708 6.314102555073e-08 -6.484527314036e-08">
+            <geom class="iva_visual" type="mesh" name="pmm_handrail_027_visual" mesh="pmm_handrail_027" material="Generic_Hub" user="225" />
+            <site name="pmm_handrail_027_center" class="iva_marker" />
+            <geom class="iva_collision" name="pmm_handrail_027_bar" type="box" size="0.5340972995 0.0153982635 0.009352923" pos="0 0 0" />
+            <geom class="iva_collision" name="pmm_handrail_027_support_0" type="box" size="0.02311565794083 0.04137305798798 0.01662611794035" pos="-0.544181902308 -0.02360510376378 9.563758643187e-08" />
+            <geom class="iva_collision" name="pmm_handrail_027_support_1" type="box" size="0.02311565790647 0.04137305799332 0.01662611794044" pos="0.5449020686211 -0.02360510638339 8.522919167798e-07" />
+          </body>
+          <body name="pmm_handrail_028" pos="0.03661925358556 -1.131120308221 1.061448113363" quat="0.7071068078889 -0.7071067544842 -6.34945452465e-08 6.449171495765e-08">
+            <geom class="iva_visual" type="mesh" name="pmm_handrail_028_visual" mesh="pmm_handrail_028" material="Generic_Hub" user="226" />
+            <site name="pmm_handrail_028_center" class="iva_marker" />
+            <geom class="iva_collision" name="pmm_handrail_028_bar" type="box" size="0.5340972995 0.015398263 0.009352923" pos="0 0 0" />
+            <geom class="iva_collision" name="pmm_handrail_028_support_0" type="box" size="0.02311568176843 0.04137305795978 0.01662607025698" pos="-0.5441819258476 -0.02360510513117 -4.245030872131e-08" />
+            <geom class="iva_collision" name="pmm_handrail_028_support_1" type="box" size="0.02311561022276 0.04137305796289 0.01662607025694" pos="0.5449020689092 -0.02360510666377 7.1420415035e-07" />
+          </body>
+          <body name="pmm_handrail_029" pos="0.03661939658558 -2.153312043221 1.061448304512" quat="-0.7071049393568 0.7071086230115 1.081561617455e-08 -1.181275306479e-08">
+            <geom class="iva_visual" type="mesh" name="pmm_handrail_029_visual" mesh="pmm_handrail_029" material="Generic_Hub" user="227" />
+            <site name="pmm_handrail_029_center" class="iva_marker" />
+            <geom class="iva_collision" name="pmm_handrail_029_bar" type="box" size="0.534097298 0.015398263 0.009352923" pos="0 0 0" />
+            <geom class="iva_collision" name="pmm_handrail_029_support_0" type="box" size="0.0231156802027 0.04137310907126 0.01662599589185" pos="-0.5441819257965 -0.02360510755454 -1.525678175983e-07" />
+            <geom class="iva_collision" name="pmm_handrail_029_support_1" type="box" size="0.02311560865703 0.04137310907388 0.01662609126127" pos="0.5449020689602 -0.02360510909168 6.709017523077e-07" />
+          </body>
+          <body name="pmm_handrail_030" pos="-0.538351829669 2.108880364185 1.053575008546" quat="0.7071068347589 -0.707106727614 -2.795156164142e-07 3.038473389237e-07">
+            <geom class="iva_visual" type="mesh" name="pmm_handrail_030_visual" mesh="pmm_handrail_030" material="Generic_Hub" user="228" />
+            <site name="pmm_handrail_030_center" class="iva_marker" />
+            <geom class="iva_collision" name="pmm_handrail_030_bar" type="box" size="0.1219961815 0.015398314 0.009352975" pos="0 0 0" />
+            <geom class="iva_collision" name="pmm_handrail_030_support_0" type="box" size="0.02311568900627 0.04137305918199 0.01662607056813" pos="-0.1320808028023 -0.0236051491293 1.790689587236e-08" />
+            <geom class="iva_collision" name="pmm_handrail_030_support_1" type="box" size="0.02311570043656 0.04137305925807 0.01662607056788" pos="0.1328008842717 -0.02360515816766 7.535291516765e-07" />
+          </body>
+        </body>
+        <body name="pmm_racks_zenith" pos="0.01625670785011 -0.1303943646307 0.01689857844863" quat="1 -2.644743785556e-12 -5.95887854594e-08 -7.548877269152e-08">
+          <geom class="iva_visual" type="mesh" name="pmm_racks_zenith_visual_00" mesh="PMM_Racks_Zenith__0" material="PMM_01" />
+          <geom class="iva_visual" type="mesh" name="pmm_racks_zenith_visual_01" mesh="pmm_racks_zenith_01_remainder" material="Generic_Hub" />
+          <body name="pmm_handrail_031" pos="-0.2805175336149 1.024714205499 -1.056064431996" quat="5.968236461581e-08 -5.732898798609e-08 0.7071077555795 -0.7071058067922">
+            <geom class="iva_visual" type="mesh" name="pmm_handrail_031_visual" mesh="pmm_handrail_031" material="Generic_Hub" user="229" />
+            <site name="pmm_handrail_031_center" class="iva_marker" />
+            <geom class="iva_collision" name="pmm_handrail_031_bar" type="box" size="0.5340973345 0.0153982635 0.0093529455" pos="0 0 0" />
+            <geom class="iva_collision" name="pmm_handrail_031_support_0" type="box" size="0.02311564234464 0.04137308468718 0.0166261289072" pos="-0.5449020697142 0.02360510895608 -7.737425319083e-07" />
+            <geom class="iva_collision" name="pmm_handrail_031_support_1" type="box" size="0.02311568163269 0.04137308467995 0.01662612890595" pos="0.5441819131487 0.02360510533587 -1.362367736246e-07" />
+          </body>
+          <body name="pmm_handrail_032" pos="0.01267332899794 0.01154342062917 -1.061447923349" quat="6.038983483006e-08 -5.87432060208e-08 0.7071069102354 -0.7071066521377">
+            <geom class="iva_visual" type="mesh" name="pmm_handrail_032_visual" mesh="pmm_handrail_032" material="Generic_Hub" user="230" />
+            <site name="pmm_handrail_032_center" class="iva_marker" />
+            <geom class="iva_collision" name="pmm_handrail_032_bar" type="box" size="0.5340973235 0.0153982635 0.00935293" pos="0 0 0" />
+            <geom class="iva_collision" name="pmm_handrail_032_support_0" type="box" size="0.02311563393305 0.04137306087356 0.01662612806569" pos="-0.5449020686978 0.02360510659579 -7.676146410104e-07" />
+            <geom class="iva_collision" name="pmm_handrail_032_support_1" type="box" size="0.02311568164996 0.0413730608684 0.01662611428191" pos="0.54418190223 0.0236051040644 6.765989005175e-09" />
+          </body>
+          <body name="pmm_handrail_033" pos="0.1312168273739 -0.04643130042321 -1.061447923326" quat="6.71073380563e-08 -5.626833264561e-08 0.7071069328628 -0.7071066295103">
+            <geom class="iva_visual" type="mesh" name="pmm_handrail_033_visual" mesh="pmm_handrail_033" material="Generic_Hub" user="231" />
+            <site name="pmm_handrail_033_center" class="iva_marker" />
+            <geom class="iva_collision" name="pmm_handrail_033_bar" type="box" size="0.246324815 0.015398266 0.009352917" pos="0 0 0" />
+            <geom class="iva_collision" name="pmm_handrail_033_support_0" type="box" size="0.0231156339961 0.04137306172839 0.01662611491648" pos="-0.2571295594124 0.02360510940917 -7.623380595644e-07" />
+            <geom class="iva_collision" name="pmm_handrail_033_support_1" type="box" size="0.0231156362896 0.04137306169449 0.01662611342614" pos="0.2564093658136 0.0236051015708 1.987812550848e-08" />
+          </body>
+          <body name="pmm_handrail_034" pos="0.9466214479426 0.6482110921232 -1.061447780185" quat="0.5000000359534 -0.4999999687864 0.5000000690492 -0.499999926211">
+            <geom class="iva_visual" type="mesh" name="pmm_handrail_034_visual" mesh="pmm_handrail_034" material="Generic_Hub" user="232" />
+            <site name="pmm_handrail_034_center" class="iva_marker" />
+            <geom class="iva_collision" name="pmm_handrail_034_bar" type="box" size="0.246324823 0.015398266 0.009352924" pos="0 0 0" />
+            <geom class="iva_collision" name="pmm_handrail_034_support_0" type="box" size="0.02311563226223 0.04137306147428 0.01662616562496" pos="-0.2571295592014 0.0236051129141 -8.054824893605e-07" />
+            <geom class="iva_collision" name="pmm_handrail_034_support_1" type="box" size="0.02311564408354 0.04137306100984 0.01662611794122" pos="0.2564093718853 0.02360510090001 2.778573638534e-10" />
+          </body>
+          <body name="pmm_handrail_035" pos="0.9466215908145 -0.3834839558768 -1.06144797119" quat="0.5000000839534 -0.5000000177864 0.5000000200492 -0.499999878211">
+            <geom class="iva_visual" type="mesh" name="pmm_handrail_035_visual" mesh="pmm_handrail_035" material="Generic_Hub" user="233" />
+            <site name="pmm_handrail_035_center" class="iva_marker" />
+            <geom class="iva_collision" name="pmm_handrail_035_bar" type="box" size="0.246324827 0.0153982655 0.009352924" pos="0 0 0" />
+            <geom class="iva_collision" name="pmm_handrail_035_support_0" type="box" size="0.02311564111772 0.04137306144076 0.01662616562496" pos="-0.25712958575 0.02360511211651 -8.031597746923e-07" />
+            <geom class="iva_collision" name="pmm_handrail_035_support_1" type="box" size="0.02311563430083 0.04137306098075 0.01662611794115" pos="0.2564093641744 0.02360510112506 -1.54677719244e-09" />
+          </body>
+          <body name="pmm_handrail_036" pos="0.9466217815835 -1.453561799877 -1.061448161196" quat="0.5000000839534 -0.5000000177864 0.5000000200492 -0.499999878211">
+            <geom class="iva_visual" type="mesh" name="pmm_handrail_036_visual" mesh="pmm_handrail_036" material="Generic_Hub" user="234" />
+            <site name="pmm_handrail_036_center" class="iva_marker" />
+            <geom class="iva_collision" name="pmm_handrail_036_bar" type="box" size="0.246324704 0.0153982655 0.0093529245" pos="0 0 0" />
+            <geom class="iva_collision" name="pmm_handrail_036_support_0" type="box" size="0.02311563430083 0.04137306144076 0.01662616562496" pos="-0.2571294398014 0.02360511284565 -8.031939814634e-07" />
+            <geom class="iva_collision" name="pmm_handrail_036_support_1" type="box" size="0.02311563726665 0.04137306098076 0.01662611794114" pos="0.2564093393788 0.02360510185423 -1.580949276006e-09" />
+          </body>
+          <body name="pmm_handrail_037" pos="-0.08316518266978 -1.065996853605 -1.061448114226" quat="6.463251940193e-08 -6.29858473228e-08 0.7071068080585 -0.7071067543146">
+            <geom class="iva_visual" type="mesh" name="pmm_handrail_037_visual" mesh="pmm_handrail_037" material="Generic_Hub" user="235" />
+            <site name="pmm_handrail_037_center" class="iva_marker" />
+            <geom class="iva_collision" name="pmm_handrail_037_bar" type="box" size="0.5340972995 0.0153982635 0.009352923" pos="0 0 0" />
+            <geom class="iva_collision" name="pmm_handrail_037_support_0" type="box" size="0.023115657901 0.04137305799723 0.01662611794262" pos="-0.5449020688793 0.02360510629278 -8.529420259563e-07" />
+            <geom class="iva_collision" name="pmm_handrail_037_support_1" type="box" size="0.0231156579342 0.04137305799207 0.01662611794252" pos="0.5441819020485 0.02360510376165 -9.572129785161e-08" />
+          </body>
+          <body name="pmm_handrail_038" pos="0.03661925324572 -1.131120308563 -1.061448113633" quat="-6.463253083043e-08 6.298585447082e-08 -0.7071067543184 0.7071068080547">
+            <geom class="iva_visual" type="mesh" name="pmm_handrail_038_visual" mesh="pmm_handrail_038" material="Generic_Hub" user="236" />
+            <site name="pmm_handrail_038_center" class="iva_marker" />
+            <geom class="iva_collision" name="pmm_handrail_038_bar" type="box" size="0.5340972995 0.015398263 0.009352923" pos="0 0 0" />
+            <geom class="iva_collision" name="pmm_handrail_038_support_0" type="box" size="0.02311561021729 0.04137305798286 0.01662607025886" pos="-0.5449020692154 0.02360510690053 -7.148451930828e-07" />
+            <geom class="iva_collision" name="pmm_handrail_038_support_1" type="box" size="0.02311568177606 0.04137305797771 0.0166260702589" pos="0.5441819255543 0.02360510436954 4.237551824542e-08" />
+          </body>
+          <body name="pmm_handrail_039" pos="0.03661939640033 -2.153312043563 -1.061448304638" quat="1.230624151013e-08 -1.065969697882e-08 0.7071086231992 -0.7071049391691">
+            <geom class="iva_visual" type="mesh" name="pmm_handrail_039_visual" mesh="pmm_handrail_039" material="Generic_Hub" user="237" />
+            <site name="pmm_handrail_039_center" class="iva_marker" />
+            <geom class="iva_collision" name="pmm_handrail_039_bar" type="box" size="0.534097298 0.015398263 0.009352923" pos="0 0 0" />
+            <geom class="iva_collision" name="pmm_handrail_039_support_0" type="box" size="0.02311560866207 0.04137310909456 0.01662609126345" pos="-0.5449020691118 0.02360510947203 -6.709684432886e-07" />
+            <geom class="iva_collision" name="pmm_handrail_039_support_1" type="box" size="0.02311568022084 0.04137310908991 0.01662599589403" pos="0.5441819256577 0.02360510693692 1.519839689726e-07" />
+          </body>
+          <body name="pmm_handrail_040" pos="-0.5383518295869 2.108880364038 -1.053575008865" quat="-3.036346044051e-07 2.79360519981e-07 -0.7071067278018 0.7071068345711">
+            <geom class="iva_visual" type="mesh" name="pmm_handrail_040_visual" mesh="pmm_handrail_040" material="Generic_Hub" user="238" />
+            <site name="pmm_handrail_040_center" class="iva_marker" />
+            <geom class="iva_collision" name="pmm_handrail_040_bar" type="box" size="0.1219961815 0.015398314 0.009352975" pos="0 0 0" />
+            <geom class="iva_collision" name="pmm_handrail_040_support_0" type="box" size="0.02311570043109 0.04137305925151 0.0166260705657" pos="-0.1328008841926 0.02360515783696 -7.537279484663e-07" />
+            <geom class="iva_collision" name="pmm_handrail_040_support_1" type="box" size="0.02311568899964 0.04137305917561 0.01662607056596" pos="0.1320808028801 0.02360514881997 -1.796821595852e-08" />
+          </body>
+        </body>
+      </body>
+      <site class="iva_marker" name="pmm_port_tranquility" pos="0 0 0" quat="0.7071071869182 -3.335859655084e-08 -0.7071063754547 -3.335863483261e-08" />
+      <geom class="iva_collision" name="pmm_entry_yn" type="box" size="0.57 0.709 2.16" pos="0.57 -1.451 0" />
+      <geom class="iva_collision" name="pmm_entry_yp" type="box" size="0.57 0.709 2.16" pos="0.57 1.451 0" />
+      <geom class="iva_collision" name="pmm_entry_zn" type="box" size="0.57 2.16 0.709" pos="0.57 0 -1.451" />
+      <geom class="iva_collision" name="pmm_entry_zp" type="box" size="0.57 2.16 0.709" pos="0.57 0 1.451" />
+      <geom class="iva_collision" name="pmm_bank_0_yn" type="box" size="0.045 0.5125 2.16" pos="1.185 -1.6475 0" />
+      <geom class="iva_collision" name="pmm_bank_0_yp" type="box" size="0.045 0.5125 2.16" pos="1.185 1.6475 0" />
+      <geom class="iva_collision" name="pmm_bank_0_zn" type="box" size="0.045 2.16 0.5125" pos="1.185 0 -1.6475" />
+      <geom class="iva_collision" name="pmm_bank_0_zp" type="box" size="0.045 2.16 0.5125" pos="1.185 0 1.6475" />
+      <geom class="iva_collision" name="pmm_bank_1_yn" type="box" size="0.55 0.5125 2.16" pos="2.8 -1.6475 0" />
+      <geom class="iva_collision" name="pmm_bank_1_yp" type="box" size="0.55 0.5125 2.16" pos="2.8 1.6475 0" />
+      <geom class="iva_collision" name="pmm_bank_1_zn" type="box" size="0.55 2.16 0.5125" pos="2.8 0 -1.6475" />
+      <geom class="iva_collision" name="pmm_bank_1_zp" type="box" size="0.55 2.16 0.5125" pos="2.8 0 1.6475" />
+      <geom class="iva_collision" name="pmm_bank_2_yn" type="box" size="0.56 0.5125 2.16" pos="4.95 -1.6475 0" />
+      <geom class="iva_collision" name="pmm_bank_2_yp" type="box" size="0.56 0.5125 2.16" pos="4.95 1.6475 0" />
+      <geom class="iva_collision" name="pmm_bank_2_zn" type="box" size="0.56 2.16 0.5125" pos="4.95 0 -1.6475" />
+      <geom class="iva_collision" name="pmm_bank_2_zp" type="box" size="0.56 2.16 0.5125" pos="4.95 0 1.6475" />
+      <geom class="iva_collision" name="pmm_bay_0_00" type="box" size="0.045 0.5841292394998 0.515" pos="1.74 2.135 0" quat="0.5 0.5 0.5 0.5" />
+      <geom class="iva_collision" name="pmm_bay_0_01" type="box" size="0.045 0.5841292394998 0.515" pos="1.74 1.84896423708 1.0675" quat="0.3535533905933 0.6123724356958 0.3535533905933 0.6123724356958" />
+      <geom class="iva_collision" name="pmm_bay_0_02" type="box" size="0.045 0.5841292394998 0.515" pos="1.74 1.0675 1.84896423708" quat="0.1830127018922 0.6830127018922 0.1830127018922 0.6830127018922" />
+      <geom class="iva_collision" name="pmm_bay_0_03" type="box" size="0.045 0.5841292394998 0.515" pos="1.74 1.30731045809e-16 2.135" quat="2.164890140589e-17 0.7071067811865 2.164890140589e-17 0.7071067811865" />
+      <geom class="iva_collision" name="pmm_bay_0_04" type="box" size="0.045 0.5841292394998 0.515" pos="1.74 -1.0675 1.84896423708" quat="-0.1830127018922 0.6830127018922 -0.1830127018922 0.6830127018922" />
+      <geom class="iva_collision" name="pmm_bay_0_05" type="box" size="0.045 0.5841292394998 0.515" pos="1.74 -1.84896423708 1.0675" quat="-0.3535533905933 0.6123724356958 -0.3535533905933 0.6123724356958" />
+      <geom class="iva_collision" name="pmm_bay_0_06" type="box" size="0.045 0.5841292394998 0.515" pos="1.74 -2.135 2.61462091618e-16" quat="-0.5 0.5 -0.5 0.5" />
+      <geom class="iva_collision" name="pmm_bay_0_07" type="box" size="0.045 0.5841292394998 0.515" pos="1.74 -1.84896423708 -1.0675" quat="0.6123724356958 -0.3535533905933 0.6123724356958 -0.3535533905933" />
+      <geom class="iva_collision" name="pmm_bay_0_08" type="box" size="0.045 0.5841292394998 0.515" pos="1.74 -1.0675 -1.84896423708" quat="0.6830127018922 -0.1830127018922 0.6830127018922 -0.1830127018922" />
+      <geom class="iva_collision" name="pmm_bay_0_09" type="box" size="0.045 0.5841292394998 0.515" pos="1.74 -3.921931374269e-16 -2.135" quat="0.7071067811865 -6.494670421766e-17 0.7071067811865 -6.494670421766e-17" />
+      <geom class="iva_collision" name="pmm_bay_0_10" type="box" size="0.045 0.5841292394998 0.515" pos="1.74 1.0675 -1.84896423708" quat="0.6830127018922 0.1830127018922 0.6830127018922 0.1830127018922" />
+      <geom class="iva_collision" name="pmm_bay_0_11" type="box" size="0.045 0.5841292394998 0.515" pos="1.74 1.84896423708 -1.0675" quat="0.6123724356958 0.3535533905933 0.6123724356958 0.3535533905933" />
+      <geom class="iva_collision" name="pmm_nadir" type="box" size="0.51 1.16 0.5125" pos="1.74 0 -1.6475" />
+      <geom class="iva_collision" name="pmm_jamb_0_0" type="box" size="0.51 0.58 0.58" pos="1.74 -1.58 -1.58" />
+      <geom class="iva_collision" name="pmm_jamb_0_1" type="box" size="0.51 0.58 0.58" pos="1.74 -1.58 1.58" />
+      <geom class="iva_collision" name="pmm_jamb_0_2" type="box" size="0.51 0.58 0.58" pos="1.74 1.58 -1.58" />
+      <geom class="iva_collision" name="pmm_jamb_0_3" type="box" size="0.51 0.58 0.58" pos="1.74 1.58 1.58" />
+      <geom class="iva_collision" name="pmm_bay_1_00" type="box" size="0.045 0.5841292394998 0.525" pos="3.87 2.135 0" quat="0.5 0.5 0.5 0.5" />
+      <geom class="iva_collision" name="pmm_bay_1_01" type="box" size="0.045 0.5841292394998 0.525" pos="3.87 1.84896423708 1.0675" quat="0.3535533905933 0.6123724356958 0.3535533905933 0.6123724356958" />
+      <geom class="iva_collision" name="pmm_bay_1_02" type="box" size="0.045 0.5841292394998 0.525" pos="3.87 1.0675 1.84896423708" quat="0.1830127018922 0.6830127018922 0.1830127018922 0.6830127018922" />
+      <geom class="iva_collision" name="pmm_bay_1_03" type="box" size="0.045 0.5841292394998 0.525" pos="3.87 1.30731045809e-16 2.135" quat="2.164890140589e-17 0.7071067811865 2.164890140589e-17 0.7071067811865" />
+      <geom class="iva_collision" name="pmm_bay_1_04" type="box" size="0.045 0.5841292394998 0.525" pos="3.87 -1.0675 1.84896423708" quat="-0.1830127018922 0.6830127018922 -0.1830127018922 0.6830127018922" />
+      <geom class="iva_collision" name="pmm_bay_1_05" type="box" size="0.045 0.5841292394998 0.525" pos="3.87 -1.84896423708 1.0675" quat="-0.3535533905933 0.6123724356958 -0.3535533905933 0.6123724356958" />
+      <geom class="iva_collision" name="pmm_bay_1_06" type="box" size="0.045 0.5841292394998 0.525" pos="3.87 -2.135 2.61462091618e-16" quat="-0.5 0.5 -0.5 0.5" />
+      <geom class="iva_collision" name="pmm_bay_1_07" type="box" size="0.045 0.5841292394998 0.525" pos="3.87 -1.84896423708 -1.0675" quat="0.6123724356958 -0.3535533905933 0.6123724356958 -0.3535533905933" />
+      <geom class="iva_collision" name="pmm_bay_1_08" type="box" size="0.045 0.5841292394998 0.525" pos="3.87 -1.0675 -1.84896423708" quat="0.6830127018922 -0.1830127018922 0.6830127018922 -0.1830127018922" />
+      <geom class="iva_collision" name="pmm_bay_1_09" type="box" size="0.045 0.5841292394998 0.525" pos="3.87 -3.921931374269e-16 -2.135" quat="0.7071067811865 -6.494670421766e-17 0.7071067811865 -6.494670421766e-17" />
+      <geom class="iva_collision" name="pmm_bay_1_10" type="box" size="0.045 0.5841292394998 0.525" pos="3.87 1.0675 -1.84896423708" quat="0.6830127018922 0.1830127018922 0.6830127018922 0.1830127018922" />
+      <geom class="iva_collision" name="pmm_bay_1_11" type="box" size="0.045 0.5841292394998 0.525" pos="3.87 1.84896423708 -1.0675" quat="0.6123724356958 0.3535533905933 0.6123724356958 0.3535533905933" />
+      <geom class="iva_collision" name="pmm_jamb_1_0" type="box" size="0.52 0.58 0.58" pos="3.87 -1.58 -1.58" />
+      <geom class="iva_collision" name="pmm_jamb_1_1" type="box" size="0.52 0.58 0.58" pos="3.87 -1.58 1.58" />
+      <geom class="iva_collision" name="pmm_jamb_1_2" type="box" size="0.52 0.58 0.58" pos="3.87 1.58 -1.58" />
+      <geom class="iva_collision" name="pmm_jamb_1_3" type="box" size="0.52 0.58 0.58" pos="3.87 1.58 1.58" />
+      <geom class="iva_collision" name="pmm_aft_00" type="box" size="0.045 0.5225009252407 0.5023932046178" pos="5.788902823401 1.452617920582 0" quat="0.6827347923396 0.6827347923396 0.1840467422394 0.1840467422394" />
+      <geom class="iva_collision" name="pmm_aft_01" type="box" size="0.045 0.5225009252407 0.5023932046178" pos="5.788902823401 1.258004021216 0.7263089602909" quat="0.4827664014153 0.8361759354386 0.1301406994928 0.2254103036541" />
+      <geom class="iva_collision" name="pmm_aft_02" type="box" size="0.045 0.5225009252407 0.5023932046178" pos="5.788902823401 0.7263089602909 1.258004021216" quat="0.2498982780438 0.9326330703834 0.0673657831434 0.2514125253828" />
+      <geom class="iva_collision" name="pmm_aft_03" type="box" size="0.045 0.5225009252407 0.5023932046178" pos="5.788902823401 8.894719434123e-17 1.452617920582" quat="2.956091641146e-17 0.9655328028307 7.968819553633e-18 0.2602813989856" />
+      <geom class="iva_collision" name="pmm_aft_04" type="box" size="0.045 0.5225009252407 0.5023932046178" pos="5.788902823401 -0.7263089602909 1.258004021216" quat="-0.2498982780438 0.9326330703834 -0.0673657831434 0.2514125253828" />
+      <geom class="iva_collision" name="pmm_aft_05" type="box" size="0.045 0.5225009252407 0.5023932046178" pos="5.788902823401 -1.258004021216 0.7263089602909" quat="-0.4827664014153 0.8361759354386 -0.1301406994928 0.2254103036541" />
+      <geom class="iva_collision" name="pmm_aft_06" type="box" size="0.045 0.5225009252407 0.5023932046178" pos="5.788902823401 -1.452617920582 1.778943886825e-16" quat="-0.6827347923396 0.6827347923396 -0.1840467422394 0.1840467422394" />
+      <geom class="iva_collision" name="pmm_aft_07" type="box" size="0.045 0.5225009252407 0.5023932046178" pos="5.788902823401 -1.258004021216 -0.7263089602909" quat="0.8361759354386 -0.4827664014153 0.2254103036541 -0.1301406994928" />
+      <geom class="iva_collision" name="pmm_aft_08" type="box" size="0.045 0.5225009252407 0.5023932046178" pos="5.788902823401 -0.7263089602909 -1.258004021216" quat="0.9326330703834 -0.2498982780438 0.2514125253828 -0.0673657831434" />
+      <geom class="iva_collision" name="pmm_aft_09" type="box" size="0.045 0.5225009252407 0.5023932046178" pos="5.788902823401 -2.668415830237e-16 -1.452617920582" quat="0.9655328028307 -8.868274923438e-17 0.2602813989856 -2.39064586609e-17" />
+      <geom class="iva_collision" name="pmm_aft_10" type="box" size="0.045 0.5225009252407 0.5023932046178" pos="5.788902823401 0.7263089602909 -1.258004021216" quat="0.9326330703834 0.2498982780438 0.2514125253828 0.0673657831434" />
+      <geom class="iva_collision" name="pmm_aft_11" type="box" size="0.045 0.5225009252407 0.5023932046178" pos="5.788902823401 1.258004021216 -0.7263089602909" quat="0.8361759354386 0.4827664014153 0.2254103036541 0.1301406994928" />
+      <geom class="iva_collision" name="pmm_end" type="box" size="0.05 1.23 1.23" pos="6.05 0 0" />
+    </body>
+  </worldbody>
+</mujoco>
