@@ -15,6 +15,7 @@ import numpy as np
 from catalog import CATALOG, HIERARCHY, SOURCE_ROOT, body_names, catalog
 from frames import measure_frames
 from handrails import identify
+from mjcf_defaults import VISUAL, write_defaults
 from rail_meshes import label_path, rail_frame, split_rails
 from scipy.spatial.transform import Rotation
 from station import CACHE, GROUPS, ROOT, directory, model_path
@@ -27,6 +28,7 @@ def fmt(v):
 
 
 def save(root, path):
+    write_defaults(root)
     ET.indent(root, space="  ")
     path.write_text(ET.tostring(root, encoding="unicode") + "\n", encoding="utf-8")
 
@@ -141,12 +143,7 @@ def add_rail_bodies(root, key, index):
     for name, rail in sorted(index["handrails"].items()):
         if rail["module"] != key:
             continue
-        attrs = {
-            "name": rail["site"],
-            "type": "sphere",
-            "size": "0.005",
-            "rgba": "0 0 0 0",
-        }
+        attrs = {"name": rail["site"], "class": "iva_marker"}
         parent = bodies[rail["parent"]]
         bar = parent.find(f"geom[@name='{rail['geom']}']")
         transform = {k: bar.get(k) for k in ("pos", "quat")}
@@ -206,13 +203,11 @@ def build_module(key, scene, arrays, origin, sites, names, index, rack_visuals):
             geom = add(
                 body,
                 "geom",
+                {"class": VISUAL},
                 type="mesh",
                 name=label,
                 mesh=part,
                 material=mat,
-                contype="0",
-                conaffinity="0",
-                mass="0",
             )
             if rail:
                 geom.attrib.update(pose(np.linalg.inv(frame) @ mesh_frame))
@@ -234,10 +229,8 @@ def build_module(key, scene, arrays, origin, sites, names, index, rack_visuals):
         add(
             root,
             "site",
+            {"class": "iva_marker"},
             name=name,
-            type="sphere",
-            size="0.005",
-            rgba="0 0 0 0",
             **pose(np.linalg.inv(local_to_station) @ frame),
         )
     assert len(list(world.iter("body"))) == len(records)
@@ -353,7 +346,7 @@ def main():
     args = parser.parse_args()
     if not __debug__:
         parser.error("Python optimization disables validation. Run without -O.")
-    print("1/3  Reading NASA ISS E with Blender", flush=True)
+    print("1/4  Reading NASA ISS E with Blender", flush=True)
     subprocess.run(
         [
             blender_executable(args.blender),
@@ -368,7 +361,7 @@ def main():
         cwd=ROOT,
         check=True,
     )
-    print("2/3  Building PBR modules and assembly", flush=True)
+    print("2/4  Building PBR modules and assembly", flush=True)
     scene = json.loads((CACHE / "source.json").read_bytes())
     with np.load(CACHE / "reference.npz") as arrays:
         origins, sites = measure_frames(scene, arrays)
@@ -394,11 +387,14 @@ def main():
     CATALOG.write_text(
         json.dumps(index, indent=2, allow_nan=False) + "\n", encoding="utf-8"
     )
-    print("3/3  Validating source, geometry, hierarchy and materials", flush=True)
+    print("3/4  Validating source, geometry, hierarchy and materials", flush=True)
     cmd = [sys.executable, "scripts/check_iss.py"]
     if args.render:
         cmd.append("--render")
     subprocess.run(cmd, cwd=ROOT, check=True)
+    print("4/4  Building and validating Destiny mechanisms", flush=True)
+    subprocess.run([sys.executable, "scripts/destiny.py"], cwd=ROOT, check=True)
+    subprocess.run([sys.executable, "scripts/check_destiny.py"], cwd=ROOT, check=True)
     print(
         f"Verified {len(GROUPS) + 1} runtime models, hierarchy and {len(index['racks'])} rack views. Assembly: {model_path()}"
     )

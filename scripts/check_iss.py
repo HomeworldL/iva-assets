@@ -14,6 +14,7 @@ import numpy as np
 from catalog import CATALOG, HIERARCHY, SOURCE_ROOT, body_names, catalog
 from frames import RINGS, measure_frames
 from handrails import identify
+from mjcf_defaults import check_defaults
 from rail_meshes import COUNTS, label_path, split_rails, unpack
 from station import (
     CACHE,
@@ -35,9 +36,11 @@ def check_tree(path, model, scene, key, detailed, index):
         "Rebuild the FBX cache at the current scale"
     )
     tree = ET.parse(path)
+    check_defaults(tree)
     assert {e.tag for e in tree.iter()} <= {
         "mujoco",
         "compiler",
+        "default",
         "asset",
         "texture",
         "material",
@@ -492,18 +495,23 @@ def check_catalog(scene, ref, origins, index):
     assert len(express) == 12 and len(racks) == 34
     assert sum(len(r["members"]) for r in express) == 97
     assert sum(len(r["drawers"]) for r in express) == 13
-    station = {g.get("name"): g.attrib for g in ET.parse(model_path()).iter("geom")}
+    station = {
+        g.get("name"): g.attrib
+        for g in ET.parse(model_path()).find("worldbody").iter("geom")
+    }
     assert station.keys() == index["geoms"].keys()
     rack_geoms = set()
     for name, rack in racks.items():
         path = ROOT / rack["xml"]
         tree = ET.parse(path)
-        for g in tree.iter("geom"):
+        check_defaults(tree)
+        geoms = tree.findall("worldbody//geom")
+        for g in geoms:
             target = station[g.get("name")]
             assert all(
                 g.get(k) == v for k, v in target.items() if k not in ("pos", "quat")
             )
-        assert {g.get("name") for g in tree.iter("geom")} == set(rack["geoms"])
+        assert {g.get("name") for g in geoms} == set(rack["geoms"])
         assert rack_geoms.isdisjoint(rack["geoms"])
         rack_geoms.update(rack["geoms"])
         model = mj.MjModel.from_xml_path(rack["xml"])

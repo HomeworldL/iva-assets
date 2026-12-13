@@ -11,6 +11,8 @@ __pycache__/
 /iss_e.json
 /modules/*/handrails.json
 /iss_e.xml
+/iss_e_operations.xml
+/modules/destiny/racks.json
 /MUJOCO_LOG.TXT
 /modules/*/assets/
 /modules/*/*.xml

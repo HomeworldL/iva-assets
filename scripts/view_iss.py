@@ -1,4 +1,4 @@
-"""Inspect the static MJCF in MuJoCo with an orbit camera and interior presets."""
+"""Inspect the MJCF in MuJoCo with an orbit camera and interior presets."""
 
 import argparse
 import json
@@ -22,7 +22,7 @@ class View(NamedTuple):
     group: str
 
 
-def load_fused(path, module=None):
+def load_fused(path, module=None, operations=False):
     """Capture group metadata before MuJoCo removes the fixed body tree."""
     spec = mj.MjSpec.from_file(path)
     origins = {
@@ -38,8 +38,10 @@ def load_fused(path, module=None):
         owners[geom.name] = parent.name
     spec.compiler.fusestatic = True
     model = spec.compile()
-    if model.nbody != 1 or model.ngeom != len(owners):
-        raise ValueError("Expected a fully fused static ISS model")
+    if model.nbody != (1 + model.njnt if operations else 1) or model.ngeom != len(
+        owners
+    ):
+        raise ValueError("Unexpected body or geom count after static fusion")
     return model, origins, owners
 
 
@@ -87,6 +89,8 @@ def overview(model, data, geoms, aspect):
     basis = np.column_stack((right, np.cross(right, forward), forward))
     points = []
     for gid in geoms:
+        if model.geom_type[gid] != mj.mjtGeom.mjGEOM_MESH:
+            continue
         mid = model.geom_dataid[gid]
         start = model.mesh_vertadr[mid]
         vertices = model.mesh_vert[start : start + model.mesh_vertnum[mid]]
@@ -135,6 +139,8 @@ class Filament:
             name = model.body(bid).name
             owners[bid] = name if name in GROUPS else owners[model.body_parentid[bid]]
         for gid, mid in enumerate(model.geom_matid):
+            if mid < 0 and model.geom_rgba[gid, 3] == 0:
+                continue  # Hidden mechanical contact proxies have no material.
             obj = self.scene.get_renderable(mj.mjtObj.mjOBJ_GEOM, gid)
             owner = (
                 geom_groups[model.geom(gid).name]
@@ -196,15 +202,80 @@ def render_views(m, d):
     return images
 
 
-def run(window, path, smoke, module=None):
-    model, origins, owners = load_fused(path, module)
+def mechanism_camera(model, data, name):
+    cam = free_camera(model, 43)
+    if name.startswith("destiny_express_07"):
+        cam.lookat[:] = data.body(name).xpos + [0, -0.15, 0.035]
+        cam.azimuth, cam.elevation, cam.distance = 116, -18, 1.00
+    elif not name.startswith("destiny_melfi_"):
+        body = data.body(name)
+        rot = body.xmat.reshape(3, 3)
+        cam.lookat[:] = body.xpos - 0.12 * rot[:, 1]
+        forward = rot @ np.array([0.25, 1, -0.12])
+        cam.azimuth = np.rad2deg(np.arctan2(forward[1], forward[0]))
+        cam.elevation = np.rad2deg(np.arctan2(forward[2], np.linalg.norm(forward[:2])))
+        cam.distance = (
+            1.34 if name.startswith("destiny_lab1") and "_bin_" not in name else 0.95
+        )
+        model.vis.global_.fovy = 69 if cam.distance > 1 else 50
+    else:
+        # The dewar base is fixed and gets fused. Locate its centre via the
+        # hinge anchor, which stays at the pivot as the door moves.
+        jid = model.joint(name + "_door_hinge").id
+        cam.lookat[:] = data.xanchor[jid] + [0, 0.142, 0.19]
+        cam.azimuth, cam.elevation, cam.distance = -64, -22, 1.0
+    return cam
+
+
+MECHANISMS = (
+    [f"destiny_express_07_drawer_{i:02d}" for i in (2, 1)]
+    + ["destiny_melfi_" + q for q in ("tl", "tr", "bl", "br")]
+    + [
+        "destiny_express_01_drawer_02",
+        "destiny_express_02_drawer_01",
+        "destiny_express_06_drawer",
+    ]
+)
+
+
+def mechanism_views(model):
+    extra = [
+        model.body(b).name
+        for b in model.jnt_bodyid
+        if model.body(b).name not in MECHANISMS
+        and not model.body(b).name.startswith("destiny_melfi_")
+    ]
+    return MECHANISMS + sorted(extra)
+
+
+def preview_motion(model, data, name, phase, tray="tl"):
+    """Interpolate inspection poses, without applying forces to the simulation."""
+    data.qpos[:] = 0
+    if not name.startswith("destiny_melfi_"):
+        sequence = [model.joint(model.body(name).jntadr[0]).name]
+    else:
+        sequence = [
+            name + "_latch_hinge",
+            name + "_door_hinge",
+            name + "_tray_" + tray + "_slide",
+        ]
+    for i, joint in enumerate(sequence):
+        fraction = np.clip(phase - i, 0, 1)
+        data.joint(joint).qpos[0] = model.joint(joint).range[1] * fraction
+    mj.mj_forward(model, data)
+
+
+def run(window, path, smoke, module=None, operations=False):
+    model, origins, owners = load_fused(path, module, operations)
     print(
-        f"Viewer: {model.nbody} body (world), {model.ngeom} geoms, {model.nsite} sites",
+        f"Viewer: {model.nbody} bodies incl. world, {model.ngeom} geoms, {model.nsite} sites",
         flush=True,
     )
     data = mj.MjData(model)
     mj.mj_forward(model, data)
     views = presets(data, module, origins) if module is None or module in GROUPS else []
+    if operations:
+        views = mechanism_views(model)
     scene = mj.MjvScene(model, maxgeom=2000)
     engine = Filament(model, data, owners)
     assert set(engine.groups) == set(origins)
@@ -215,12 +286,24 @@ def run(window, path, smoke, module=None):
     camera = None
     wide = False
     fitted_aspect = None
+    phase = target = 0
+    trays = ("tl", "tr", "bl", "br")
+    tray_index = 0
+    previous = glfw.get_time()
 
     def title():
         mode = module or (f"Solo {engine.isolated}" if engine.isolated else "Station")
         controls = "" if module else "I: solo/all   Tab: group   "
         group = module or views[index].group
-        label = f"Overview ({group})" if wide else views[index].name
+        label = (
+            f"Overview ({group})"
+            if wide
+            else (views[index] if operations else views[index].name)
+        )
+        if operations:
+            if views[index].startswith("destiny_melfi_"):
+                label += f"  tray {trays[tray_index].upper()} (T)"
+            controls = f"{index + 1}/{len(views)}   1-9: presets   Space: next   Backspace: reverse   "
         shortcuts = "Left/Right: views   " if views else ""
         glfw.set_window_title(
             window,
@@ -240,8 +323,16 @@ def run(window, path, smoke, module=None):
         title()
 
     def preset(i, keep_overview=False):
-        nonlocal index, camera, wide, fitted_aspect
+        nonlocal index, camera, wide, fitted_aspect, phase, target
         index = i % len(views)
+        if operations:
+            wide, fitted_aspect = False, None
+            phase = target = 0
+            preview_motion(model, data, views[index], phase)
+            engine.scene.update(data)
+            camera = mechanism_camera(model, data, views[index])
+            title()
+            return
         if engine.isolated:
             engine.isolate(views[index].group)
         if keep_overview:
@@ -252,10 +343,26 @@ def run(window, path, smoke, module=None):
             title()
 
     def select(win, code, scan, action, mods):
+        nonlocal target, tray_index
         if action != glfw.PRESS:
             return
         if code == glfw.KEY_ESCAPE:
             glfw.set_window_should_close(win, True)
+        elif (
+            operations
+            and code == glfw.KEY_T
+            and views[index].startswith("destiny_melfi_")
+            and max(phase, target) <= 2
+        ):
+            tray_index = (tray_index + 1) % len(trays)
+            title()
+        elif operations and code in (glfw.KEY_SPACE, glfw.KEY_BACKSPACE):
+            maximum = 3 if views[index].startswith("destiny_melfi_") else 1
+            target = (
+                min(maximum, target + 1)
+                if code == glfw.KEY_SPACE
+                else max(0, target - 1)
+            )
         elif code in (glfw.KEY_HOME, glfw.KEY_0):
             fit()
         elif not module and code == glfw.KEY_I:
@@ -267,8 +374,8 @@ def run(window, path, smoke, module=None):
         elif not module and code == glfw.KEY_TAB:
             groups = list(GROUPS)
             step = -1 if mods & glfw.MOD_SHIFT else 1
-            target = groups[(groups.index(views[index].group) + step) % len(groups)]
-            first = next(i for i, view in enumerate(views) if view.group == target)
+            group = groups[(groups.index(views[index].group) + step) % len(groups)]
+            first = next(i for i, view in enumerate(views) if view.group == group)
             preset(first, keep_overview=wide and engine.isolated is not None)
         elif views and code in (glfw.KEY_RIGHT, glfw.KEY_LEFT):
             preset(index if wide else index + (1 if code == glfw.KEY_RIGHT else -1))
@@ -315,13 +422,24 @@ def run(window, path, smoke, module=None):
                 drag(button, shift, dx / height, dy / height)
                 break
 
-    fit()
+    if operations:
+        preset(0)
+    else:
+        fit()
     glfw.set_key_callback(window, select)
     glfw.set_cursor_pos_callback(window, cursor)
     glfw.set_scroll_callback(window, scroll)
     restored = False
     while not glfw.window_should_close(window):
         glfw.poll_events()
+        if operations:
+            now = glfw.get_time()
+            step = 1.4 * (now - previous)
+            previous = now
+            if phase != target:
+                phase += np.clip(target - phase, -step, step)
+                preview_motion(model, data, views[index], phase, trays[tray_index])
+                engine.scene.update(data)
         size = glfw.get_framebuffer_size(window)
         if min(size) <= 0:
             glfw.wait_events_timeout(0.1)
@@ -342,6 +460,20 @@ def run(window, path, smoke, module=None):
             GL.glPixelStorei(GL.GL_PACK_ALIGNMENT, 1)
             GL.glReadPixels(0, 0, *size, GL.GL_RGB, GL.GL_UNSIGNED_BYTE, pixels)
             assert np.abs(pixels[::-1].astype(float) - frame).mean() < 2
+            if operations:
+                assert pixels.std() > 8 and not data.ncon
+                maximum = 3 if views[index].startswith("destiny_melfi_") else 1
+                if target < maximum:
+                    if maximum == 3 and target == 2:
+                        select(window, glfw.KEY_T, 0, glfw.PRESS, 0)
+                    select(window, glfw.KEY_SPACE, 0, glfw.PRESS, 0)
+                    previous -= 1
+                elif index + 1 < len(views):
+                    preset(index + 1)
+                else:
+                    print("Destiny mechanisms OK")
+                    break
+                continue
             if wide:
                 assert pixels.std() > 4
                 distance = camera.distance
@@ -410,6 +542,11 @@ def main():
     selection = parser.add_mutually_exclusive_group()
     selection.add_argument("--rack", help="open one rack or section from iss_e.json")
     selection.add_argument(
+        "--operations",
+        action="store_true",
+        help="inspect Destiny rack and locker motion",
+    )
+    selection.add_argument(
         "--module",
         nargs="?",
         const="destiny",
@@ -425,6 +562,9 @@ def main():
     args = parser.parse_args()
     os.chdir(ROOT)
     path = model_path(args.module)
+    if args.operations:
+        path = ROOT / "modules/destiny/destiny_operations.xml"
+        args.module = "destiny"
     if args.rack:
         racks = json.loads(CATALOG.read_bytes())["racks"]
         if args.rack not in racks:
@@ -447,6 +587,7 @@ def main():
             path.relative_to(ROOT).as_posix(),
             args.smoke,
             args.module or args.rack,
+            args.operations,
         )
     finally:
         glfw.terminate()

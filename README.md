@@ -19,6 +19,9 @@ The build invokes Blender, exports the meshes and original textures, writes 14 r
 | Output | Contents |
 |---|---|
 | `iss_e.xml` | Entire ISS E interior assembly |
+| `iss_e_operations.xml` | Whole station with 68 passive joints and 638 contact geoms in Destiny. Other modules remain visual only |
+| `modules/destiny/destiny_operations.xml` | Standalone Destiny with 24 rack bays, 57 contact-enabled rails, open end ports and the same mechanisms |
+| `modules/destiny/racks.json` | 24 rack positions, original face ranges, source changes and inferred parts |
 | `modules/<name>/<name>.xml` | 12 individually loadable modules or facility groups |
 | `shared/connectors/connectors.xml` | Nine independent connector rings |
 | `modules/<name>/handrails.json` | Station-wide instance IDs, meshes, visual geoms, bodies, center sites, source faces and candidates awaiting review |
@@ -36,6 +39,8 @@ Use `model.body("destiny_handrail_aft_029")`, `model.geom("destiny_handrail_aft_
 ```sh
 python scripts/view_iss.py
 python scripts/view_iss.py --module destiny
+python scripts/view_iss.py --operations
+python scripts/check_destiny.py
 python scripts/view_iss.py --rack destiny_express_01
 python scripts/check_iss.py --render
 python scripts/segment_rails.py
@@ -49,7 +54,9 @@ The viewer snapshots the module origins and geom ownership before compiling all 
 
 In the full station, press `I` to isolate the selected group or restore the assembly. Use `Tab` or `Shift+Tab` to cycle groups. The isolated overview fits each new group. Use the arrow keys (left/right) to enter and cycle interior presets. Press Esc to quit.
 
-The viewer supplies its own free camera and headlight at runtime. The station MJCF contains 38 interface sites and 248 handrail center sites and no lights, cameras or joints. Contact is disabled. The Destiny interior spans about 8.383 m along X. This is a simulation scale for the pinned FBX. Flight hardware dimensions have not been independently calibrated.
+The viewer supplies its own free camera and headlight at runtime. The reference `iss_e.xml` contains 38 interface sites and 248 handrail center sites and no lights, cameras or joints. Contact is disabled in this reference. The Destiny interior spans about 8.383 m along X. This is a simulation scale for the pinned FBX. Flight hardware dimensions have not been independently calibrated.
+
+In `--operations`, use Left and Right to cycle 48 presets. Keys 1–2 select EXPRESS 07 drawers, 3–6 select MELFI doors and 7–9 select EXPRESS 01, 02 and 06 drawers. Space advances one step and Backspace reverses one step. T cycles trays before extension. The viewer interpolates joint positions. The [mechanism checks and assumptions](modules/destiny/README.md) describe the inferred service panels, separate force tests and limits of contact coverage.
 
 The inputs, generated models, geometry, images and reports stay local. This independent project uses NASA source material. See [NASA media guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/). No NASA endorsement is implied.
 
