@@ -1,8 +1,6 @@
 # ISS E 米制装配
 
-本地生成入口为 `iss_e.xml`，使用 MuJoCo 4.1 的 Filament PBR 材质。原始 FBX 放在 `raw/nasa/iss_e/`，该目录只放一个解压后的 FBX 文件。
-
-唯一装配来源为 [NASA ISS E Internal](https://science.nasa.gov/3d-resources/international-space-station-iss-e-internal/) 的 FBX。整站沿用 FBX 原点和轴向，单舱只平移原点，统一按米表示长度。分组根节点使用所在目录名。参见[命名、扶手索引与机柜加载](iss-catalog.md)。
+本文描述 `iss_e.xml` 及其分组参考版。[安装与下载](../README.md) · [零重力操作版及碰撞](station-contacts.md) · [语义索引](iss-catalog.md)
 
 ## 保真约定
 
@@ -17,22 +15,13 @@
 
 ## 尺度约定
 
-[station.py](../scripts/station.py) 将每个 Blender 导入单位换算为 0.1 m。这是针对当前 FBX 的仿真约定，未逐舱进行实物尺寸标定。提交 `a4c70b3` 保留了换算前的基线。
+[提取脚本](../scripts/extract_iss.py) 对 Blender 导入的顶点、对象和骨骼平移统一乘 0.1。OBJ、MJCF 和相机预设都以米表示，无需再次缩放。该比例只适用于固定版本的 ISS E FBX，未经实物标定。
 
-[提取脚本](../scripts/extract_iss.py) 将网格世界坐标、对象及骨骼平移同时乘以 0.1。旋转、法线、UV 和材质保持不变。OBJ、MJCF、相机预设都已采用米，下游加载时无需再次缩放。更新旧工作目录时运行 `python scripts/build_iss.py`，同时刷新提取缓存与模型。
-
-| 测量范围 | 基线导入单位 | 当前尺寸 |
-|---|---:|---:|
-| Destiny 内部网格 X 向跨度 | 83.83116 | 8.38312 m |
-| Harmony 内部网格 X 向跨度 | 61.80509 | 6.18051 m |
-| Kibo 内部网格 Y 向跨度 | 103.34170 | 10.33417 m |
-| ISS E 内景轴对齐包围盒 X × Y × Z | 226.654 × 205.851 × 85.386 | 22.665 × 20.585 × 8.539 m |
-
-以上为可视网格范围。验收脚本在单舱和整站分别检查 Destiny 的 X 向跨度，以检测漏缩放或重复缩放。
+整站可视包围盒为 22.665 × 20.585 × 8.539 m。Destiny、Harmony 的 X 向跨度分别为 8.383 m 和 6.181 m，Kibo 的 Y 向跨度为 10.334 m。验收脚本在单舱和整站分别检查 Destiny 的跨度。
 
 ## 局部坐标与接口
 
-[frames.py](../scripts/frames.py) 从 ISS E 网格计算局部原点和接口。这些是项目定义的几何参考，未经 NASA 实物接口标定。所有分组轴向与整站平行。单舱根位姿为单位变换，整站只在对应根节点写入平移 `O`，因此 `p_station = O + p_local`。下级对象保持原装配位置。用旧版整站坐标访问独立舱段时需先减去 `O`。
+[frames.py](../scripts/frames.py) 从 ISS E 网格计算局部原点和接口。这些是项目定义的几何参考，未经 NASA 实物接口标定。所有分组轴向与整站平行。单舱根位姿为单位变换，整站只在对应根节点写入平移 `O`，因此 `p_station = O + p_local`。下级对象保持原装配位置。用整站坐标访问独立舱段时需先减去 `O`。
 
 | 分组 | 原点依据 |
 |---|---|
@@ -42,7 +31,7 @@
 | Cupola、BEAM、Bishop | 朝 Tranquility 一侧的候选边缘中心 |
 | connectors | 整站原点 |
 
-整站的 286 个透明 site 包含 248 个 扶手中心点和 38 个连接参考点。以下仅列连接参考点，均挂在所属分组的根 body 上。9 个连接环各有两个端面，共 18 个。17 个端面各有一个对应舱侧 site，另有 3 个单侧候选。它们没有碰撞、约束或动力学作用。
+整站的 286 个透明 site 包含 248 个扶手中心点和 38 个连接参考点。以下仅列连接参考点，均挂在所属分组的根 body 上。9 个连接环各有两个端面，共 18 个。17 个端面各有一个对应舱侧 site，另有 3 个单侧候选。它们没有碰撞、约束或动力学作用。
 
 | 连接环 | 负端所属舱段 | 正端所属舱段 |
 |---|---|---|
@@ -76,20 +65,11 @@
 | `←` / `→` | 从全景进入当前预设，之后按顺序切换预设 |
 | `Esc` | 退出 |
 
-`view_iss.py` 先读取分组根位置和各 geom 的归属，再在内存中启用 `fusestatic`。整站、单组与机柜预览均编译成仅含 world 的模型。正式 XML 不变。
-
-整站启动时默认选中 Destiny。按 `I`，再用 `Tab` 或 `Shift+Tab` 可逐舱看全景。隔离目标跟随选中的分组，鼠标移动不改变选择。连接环单独归入 `connectors`。使用 `--module` 时只加载该组，禁用隔离与跨组切换。
-
-~~~powershell
-conda activate iva
-python scripts/view_iss.py
-python scripts/view_iss.py --module destiny
-python scripts/view_iss.py --rack destiny_express_01
-~~~
+查看器在内存中合并静态 body。参考版只剩 world，含 Destiny 机构的操作版保留 world 和 68 个可动 body。XML 保留完整层级。
 
 ## 组成
 
-[station.py](../scripts/station.py) 中的 `GROUPS` 将 MJCF 根名称映射到源 FBX 对象。每个分组单独加载时与整站装配时使用同一名称。已有代码如果按名称查找分组根节点，请使用表中第一列，例如将 `model.body("US_Lab")` 改为 `model.body("destiny")`。更新本地模型后再运行依赖新名称的脚本。
+[station.py](../scripts/station.py) 中的 `GROUPS` 定义了分组与 FBX 原名的对应关系。
 
 | MJCF 根名称 | FBX 组 | 原网格 | 可视几何 | 三角面 |
 |---|---|---:|---:|---:|
@@ -110,16 +90,7 @@ python scripts/view_iss.py --rack destiny_express_01
 
 ## 重新生成与验收
 
-本地使用 Blender 4.5.12、Python 3.12 和 MuJoCo 4.1。首次安装运行 `conda env create -f environment.yml`。在仓库根目录启动构建。
-
-~~~powershell
-conda activate iva
-python scripts/build_iss.py
-~~~
-
-构建脚本按命令行参数 `--blender`、环境变量 `BLENDER_EXE` 和系统 PATH 查找 Blender，Windows 上还会尝试系统盘和仓库所在磁盘的常见安装位置。原始 FBX 的 SHA-256 应为 `bb884b3f5fdae3fe6116bd2241b44e8efb2f804de8785840431f400ebfa09816`。
-
-默认执行全部结构与几何检查，无需打开窗口。可选 `python scripts/build_iss.py --render` 额外检查 15 个视角。若已构建并保留本地缓存，可单独运行 `python scripts/check_iss.py` 或 `python scripts/check_iss.py --render`。使用 `python scripts/view_iss.py --smoke` 检查实际窗口回读。
+按 [README](../README.md) 下载并构建。构建前核对 [FBX 的 SHA-256](../scripts/station.py)。默认验收无需图形窗口。可用 `python scripts/build_iss.py --render` 增加 15 个渲染视角，用 `python scripts/view_iss.py --smoke` 检查窗口回读和切换。
 
 验收报告保存在 `build/iss_e/` 下。
 

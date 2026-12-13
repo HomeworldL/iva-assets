@@ -1,8 +1,6 @@
 # Destiny · FBX 层级、扶手和机柜
 
-从仓库根目录运行 `python scripts/build_iss.py`，由固定版本的 NASA ISS E FBX 生成 `destiny.xml`、`handrails.json` 和 `assets/`。模型保留 66 个原始网格对象对应的 67,138 个三角面、UV、法线及材质，按材质槽和扶手分为 137 个可视 geom。未添加关节、碰撞、光源或相机。
-
-同一次构建还产生操作版 [destiny_operations.xml](destiny_operations.xml)、整站 [iss_e_operations.xml](../../iss_e_operations.xml) 和 [racks.json](racks.json)。这些本地输出不提交。原始版仍可用于逐面核验。
+参考版 `destiny.xml` 保留 66 个源网格的 67,138 个三角面、137 个视觉 geom 和 57 根扶手。操作版 `destiny_operations.xml` 包含 638 个碰撞件和 68 个被动关节。整站使用 `iss_e_operations.xml`。两种操作版均为零重力。
 
 ## 查看操作版
 
@@ -56,35 +54,28 @@ python scripts/view_iss.py --operations
 
 `destiny_melfi_tl_door_hinge`、`destiny_melfi_tl_latch_hinge` 和 `destiny_melfi_tl_tray_tl_slide` 分别控制左上门、其锁柄和该门内的左上托盘。托盘与门同属一个固定圆舱，开门不会带着托盘翻转。后缀 `tl/tr/bl/br` 为本项目按正面视角分配的位置名。每个圆舱局部 +X 向右、+Y 向上、+Z 朝过道。
 
-ER07 质量参考同类空抽屉，S1 采用估计质量。惯量、质心、阻尼、摩擦和滑动行程均为仿真假设。舱段接触仅覆盖 Destiny。电线、小型紧固件及贴花未各自建碰撞体。屏幕、支臂、CEVIS 和工作站按主要外形近似。接触互锁允许少量柔顺和间隙，直接改写 qpos 会绕过物理阻挡。
+ER07 质量参考同类空抽屉，S1 采用估计质量。惯量、质心、阻尼、摩擦和滑动行程均为仿真假设。全站各舱均有碰撞，只有 Destiny 有活动机构。电线、小型紧固件及贴花未各自建碰撞体。屏幕、支臂、CEVIS 和工作站按主要外形近似。接触互锁允许少量柔顺和间隙，直接改写 qpos 会绕过物理阻挡。
 
 ## MJCF 属性与几何分工
 
-构建器从 [mjcf_defaults.py](../../scripts/mjcf_defaults.py) 选出每个文件实际用到的命名类，写在本文件的 `<default>` 中。每个 geom 只承担一种职责。
+在 `worldbody` 中用 `iva_visual` 识别视觉件。碰撞件使用 `iva_collision` 或其 MELFI 子类。287 对共用尺寸和位姿的几何各自输出视觉件和碰撞件。原名用于接触查询，视觉件加 `_visual` 后缀。可查 `racks.json` 的 `operations.paired_visuals`。扶手等一对多关系由所属 body 表达。
 
-| 类 | 显示 | 接触 | 例子 |
-|---|---|---|---|
-| `iva_visual` | 是 | 否 | 原始纹理网格、盖板装饰、把手外观 |
-| `iva_collision` 及其子类 | 否 | 是 | 扶手的简化杆体和两端支撑、舱口凸体、把手碰撞面、互锁件 |
+关节和接触模板见 [mjcf_defaults.py](../../scripts/mjcf_defaults.py)。质量、质心和惯量由活动 body 的 `inertial` 单独给出，编译选项 `inertiafromgeom="false"`。接入其他 MJCF 时应保留模板和编译选项。
 
-操作版中，287 个原先兼作碰撞体的可见部件各拆成两个 geom。它们由同一份尺寸和位姿生成，挂在同一 body 下。原名继续用于接触查询，新增的视觉件加 `_visual` 后缀。以 ER07 为例，`destiny_express_07_drawer_02_left_handle` 用于碰撞，`destiny_express_07_drawer_02_left_handle_visual` 用于渲染和分割。可用 `racks.json` 中的 `operations.paired_visuals` 从原名查找新视觉件。此映射只覆盖这 287 对，扶手等原本就有独立碰撞形状的部件仍可对应多个碰撞件。
+| 机构 | 数量 | 质量 (kg) | 阻尼 | 干摩擦损失 |
+|---|---:|---:|---:|---:|
+| EXPRESS 抽屉 | 5 | 11.79 | 9 | 2 |
+| 检修门及翻盖 | 29 | 0.57–3.42 | 0.38 | 0.08 |
+| 抽拉盒 | 10 | 2.4 | 5 | 1.1 |
+| MELFI 圆门 | 4 | 3 | 0.27 | 0.09 |
+| MELFI 锁柄 | 4 | 0.16 | 0.06 | 0.025 |
+| MELFI 托盘 | 16 | 1.25 | 3 | 1 |
 
-MELFI 专用类继承 `iva_collision` 的透明外观和 group 3，仅覆盖需要改变的接触掩码。每个圆舱的托盘凸包与拉环共用同一托盘子类。
-
-接口和扶手中心使用 `iva_marker`，抓取与操作点使用 `iva_target`。同类关节共享阻尼、摩擦和限位求解参数，轴向、范围和枢轴保留在关节实例上。构建器设置 `inertiafromgeom="false"`，每个可动刚体的质量、质心和惯量均由 `<inertial>` 提供。组合到其他 MJCF 时需一并保留这些设置和类定义。
-
-读取 XML 时只遍历 `worldbody` 下的实例。筛选 `class="iva_visual"` 可得到全部视觉件。碰撞件包含 MELFI 子类，可用编译后的 `(model.geom_contype | model.geom_conaffinity) != 0` 筛选。重新编译后请按名称解析 ID。
-
-| 操作版 | 视觉件 | 碰撞件 | geom 总数 |
-|---|---:|---:|---:|
-| Destiny | 1073 | 638 | 1711 |
-| 整站 | 1530 | 638 | 2168 |
-
-运行 `python scripts/bench_operations.py` 可在内存中将这 287 对恢复为共用几何，与分离版交替计时。两版都开启静态合并，在静止、ER07 抽屉、MELFI 锁门、P4 柜门、O5 滑箱五种工况下逐步核对 250 步关节位置、速度和接触数量。每种工况测量 20 组，每组重复 4 次 250 步，报告 CPU 物理步进中位数，排除重置、渲染、机器人和策略。原始数据写入 `build/iss_e/operations-benchmark.json`。
+滑动关节阻尼和干摩擦分别使用 N·s/m 和 N，转动关节使用 N·m·s/rad 和 N·m。数值是仿真假设。
 
 ## 操作版碰撞与配对
 
-单舱和整站各有 **638 个参与接触的 geom**，包括 436 个盒、158 个胶囊、8 个圆柱、4 个球和 32 个凸网格。清单 `operations.contact_geoms` 列出全部接触件。所有碰撞件均透明，兼容字段 `operations.contact_only` 与该列表相同。质量与惯量由运动 body 的 `inertial` 单独提供。
+Destiny 在单舱和整站中均有 **638 个参与接触的 geom**，包括 436 个盒、158 个胶囊、8 个圆柱、4 个球和 32 个凸网格。清单 `operations.contact_geoms` 只列 Destiny 的接触件。所有碰撞件均透明，兼容字段 `operations.contact_only` 与该列表相同。质量与惯量由运动 body 的 `inertial` 单独提供。
 
 | 部位 | 简化方式 | 数量 |
 |---|---|---:|
@@ -98,9 +89,9 @@ MELFI 专用类继承 `iva_collision` 的透明外观和 group 3，仅覆盖需�
 
 所有托盘共用 `destiny_melfi_tray_hull` 网格。构建脚本从隔热块、底板、加强筋和五个分格的顶点生成凸包，保留手指穿入拉环的空间。凸包会填平主体凹槽，暂不支持向分格内放置样品的精细接触。
 
-默认外部物体使用 `contype="1" conaffinity="1"`，能接触除 8 个互锁件外的 630 个碰撞体。接入自定义机器人时，需保留外部物体的 `contype` 最低位，避免占用机构内部的第 1 至 8 位（从 0 起算）。按 `tl/tr/bl/br` 顺序，每个圆舱独占两位，分别用于凸轮和固定挡块之间的接触、门与锁柄对本舱托盘的接触。抽屉行程由滑动关节约束。除了 MELFI 同一圆舱内的门与托盘、凸轮与挡块，固定设施与其他机构之间不求解内部接触。外部机器人仍能与指定表面接触。
+在 Destiny 内，默认外部物体使用 `contype="1" conaffinity="1"`，能接触除 8 个互锁件外的 630 个碰撞体。接入自定义机器人时，需保留外部物体的 `contype` 最低位，避免占用机构内部的第 1 至 8 位（从 0 起算）。按 `tl/tr/bl/br` 顺序，每个圆舱独占两位，分别用于凸轮和固定挡块之间的接触、门与锁柄对本舱托盘的接触。抽屉行程由滑动关节约束。除了 MELFI 同一圆舱内的门与托盘、凸轮与挡块，固定设施与其他机构之间不求解内部接触。外部机器人仍能与指定表面接触。
 
-`scripts/check_destiny.py` 在单舱与整站分别检查柜位、原始几何、碰撞件名称和配对规则，并施力测试锁门、解锁、托盘阻挡、抽屉限位与回程。另将每个托盘分别伸出 50、150、280 mm，在旧版 250 个碰撞体测得的首次接触角和再打开 0.25° 的位置核对关门间隙，共 48 组。单舱还执行逐关节扫掠，检查被掩码过滤的相邻表面。用 12 mm 半径探头检查 57 根握杆并施力拉动 44 个机构。用 100 mm 半径探头沿中轴穿舱，检查两端边界和 24 个柜位的 216 条采样路径。采样不能保证任意机器人姿态都可通过。
+[检查脚本](../../scripts/check_destiny.py) 在单舱与整站分别验证柜位、原始面、碰撞配对、机械互锁、回程限位和 48 组关门间隙。单舱还逐关节扫掠，以小球探测 57 根握杆、拉动 44 个机构，检查两端通道和 216 条舱壁路径。
 
 ## 层级
 
@@ -132,56 +123,4 @@ destiny
 
 ## 分割标签
 
-| 部位 | 语义名称 | 实例 ID |
-|---|---|---:|
-| 背景与其他几何 | 其余像素 | 0 |
-| 后部 | `destiny_handrail_aft_001` 至 `_030` | 1–30 |
-| 前部 | `destiny_handrail_fwd_001` 至 `_027` | 31–57 |
-
-`handrails.json` schema 3 中的 `body` 对应独立扶手，`parent` 对应源节点。分割使用 `instance_id`。本版编号沿用固定 FBX 的语义名称顺序。MuJoCo 编译时分配的 geom 数字 ID 在整站与单舱之间会改变。索引同时收录于 `iss_e.json`，整站 248 个编号互不重复。
-
-每套扶手使用一个 OBJ。脚本从同一材质槽提取杆件和两端支座，再根据源连通分量包围盒中心距离分配邻接安装片。标准支座使用 50 mm 搜索半径，入口的 232 面支座使用 80 mm。检查安装片面数和唯一归属，要求原网格所有三角面恰好出现一次。特殊支座直接沿用 FBX 形状。几何判定属于本项目对模型的标注，未校准实物。编号只覆盖本版识别到的 57 根。
-
-例如实例 29 使用以下名称。
-
-| 类型 | 名称 |
-|---|---|
-| 语义 ID 和 mesh | `destiny_handrail_aft_029` |
-| 视觉 geom | `destiny_handrail_aft_029_visual` |
-| 透明 site | `destiny_handrail_aft_029_center` |
-| 扶手 body | `destiny_handrail_aft_029` |
-| 父 body | `destiny_metals_aft` |
-
-site 放在杆件包围盒中心，局部 +X 沿杆件长轴，+Y 沿截面宽轴，+Z 由叉积确定。该坐标系不预设机器人抓握姿态。JSON 的 `axes` 按行存储三个轴，对应 MuJoCo 的 `site_xmat` 转置。长度单位为米。网格文件局部坐标与 site 一致，MuJoCo 加载 mesh 后可能重新居中，因此任务坐标优先读取 site。
-
-## 查看和导出
-
-~~~powershell
-conda activate iva
-python scripts/view_iss.py --module destiny
-python scripts/segment_destiny.py
-~~~
-
-[分割脚本](../../scripts/segment_rails.py) 使用 MuJoCo Classic 的物体编号和类型生成单通道、8 位无损 PNG。输出在 `build/iss_e/destiny_masks/`。以 `_id.png` 为训练标签，`_overlay.png` 仅用于查看。五组示例分别保存彩色图、标签图和叠加图。`instances/` 保存逐根定向检查的标签图，仍包含同一视角内其他可见的扶手。`coverage.json` 记录相机位置和目标扶手可见像素数。Classic 可能跳过单通道金属贴图，检查 PBR 外观使用 Filament Viewer。
-
-分割导出会在创建 Classic 渲染器前关闭离屏多重采样，避免边缘像素混合不同实例的编号。该设置只作用于脚本内的模型，MJCF 不保存渲染设置。
-
-从其他任务调用时，将 `scripts/` 加入模块搜索路径，使用同一模型创建 LUT。对每个相机帧调用一次 `instance_mask`。
-
-~~~python
-import json
-from pathlib import Path
-from segment_destiny import instance_lut, instance_mask
-import mujoco
-
-rails = json.loads(Path("modules/destiny/handrails.json").read_bytes())["handrails"]
-lut = instance_lut(model, rails)
-model.vis.quality.offsamples = 0
-with mujoco.Renderer(model) as renderer:
-    renderer.enable_segmentation_rendering()
-    renderer.update_scene(data, camera=cam)
-    labels = instance_mask(renderer.render(), lut)
-rail_29 = labels == 29
-~~~
-
-[整站构建与验收](../../docs/iss-e.md) · [语义索引](../../docs/iss-catalog.md)
+参考版与操作版使用相同的 `handrails.json`。后部扶手 ID 为 1–30，前部为 31–57。运行 `python scripts/segment_rails.py --module destiny`，输出位于 `build/iss_e/destiny_masks/`。详见[分割与坐标查询](../../docs/iss-catalog.md)。

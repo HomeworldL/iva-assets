@@ -11,7 +11,7 @@ import mujoco as mj
 import numpy as np
 from catalog import CATALOG
 from OpenGL import GL
-from station import CACHE, GROUPS, ROOT, VIEWS, model_path
+from station import CACHE, GROUPS, ROOT, VIEWS, model_path, operations_path
 
 
 class View(NamedTuple):
@@ -89,12 +89,17 @@ def overview(model, data, geoms, aspect):
     basis = np.column_stack((right, np.cross(right, forward), forward))
     points = []
     for gid in geoms:
+        if model.geom_matid[gid] < 0 and model.geom_rgba[gid, 3] == 0:
+            continue
+        rotation = data.geom_xmat[gid].reshape(3, 3)
         if model.geom_type[gid] != mj.mjtGeom.mjGEOM_MESH:
+            center = (rotation @ model.geom_aabb[gid, :3] + data.geom_xpos[gid]) @ basis
+            radius = np.abs(basis.T @ rotation) @ model.geom_aabb[gid, 3:]
+            points.append(np.stack([center - radius, center + radius]))
             continue
         mid = model.geom_dataid[gid]
         start = model.mesh_vertadr[mid]
         vertices = model.mesh_vert[start : start + model.mesh_vertnum[mid]]
-        rotation = data.geom_xmat[gid].reshape(3, 3)
         points.append(vertices @ (rotation.T @ basis) + data.geom_xpos[gid] @ basis)
     xyz = np.concatenate(points)
     z = xyz[:, 2]
@@ -151,6 +156,8 @@ class Filament:
                 owner = model.body(1).name
             assert owner is not None
             self.groups.setdefault(owner, {})[gid] = obj
+            if mid < 0:
+                continue
             mat = obj.get_material()
             assert abs(mat.roughness - model.mat_roughness[mid]) < 1e-5
             for role in ("metallic", "normal"):
@@ -265,8 +272,29 @@ def preview_motion(model, data, name, phase, tray="tl"):
     mj.mj_forward(model, data)
 
 
-def run(window, path, smoke, module=None, operations=False):
-    model, origins, owners = load_fused(path, module, operations)
+def show_contacts(model):
+    """Viewer-only colors. Keep the operation XML transparent and unmodified."""
+    model.geom_matid[:] = -1
+    model.geom_rgba[:] = 0
+    for i in np.flatnonzero(model.geom_contype | model.geom_conaffinity):
+        model.geom_group[i] = 0
+        name = model.geom(i).name
+        color = (0.44, 0.59, 0.72)
+        if "_handrail_" in name:
+            color = (1, 0.57, 0.09)
+        elif name.startswith("connectors_"):
+            color = (0.13, 0.80, 0.66)
+        elif "_closed_collision" in name:
+            color = (0.96, 0.27, 0.18)
+        elif model.geom_bodyid[i] != 0:
+            color = (0.51, 0.78, 0.34)
+        model.geom_rgba[i] = (*color, 1)
+
+
+def run(window, path, smoke, module=None, operations=False, collisions=False):
+    model, origins, owners = load_fused(path, module, operations or collisions)
+    if collisions:
+        show_contacts(model)
     print(
         f"Viewer: {model.nbody} bodies incl. world, {model.ngeom} geoms, {model.nsite} sites",
         flush=True,
@@ -276,7 +304,7 @@ def run(window, path, smoke, module=None, operations=False):
     views = presets(data, module, origins) if module is None or module in GROUPS else []
     if operations:
         views = mechanism_views(model)
-    scene = mj.MjvScene(model, maxgeom=2000)
+    scene = mj.MjvScene(model, maxgeom=max(2000, model.ngeom + model.nsite))
     engine = Filament(model, data, owners)
     assert set(engine.groups) == set(origins)
     glfw.make_context_current(window)
@@ -293,6 +321,8 @@ def run(window, path, smoke, module=None, operations=False):
 
     def title():
         mode = module or (f"Solo {engine.isolated}" if engine.isolated else "Station")
+        if collisions:
+            mode = "Collisions | " + mode
         controls = "" if module else "I: solo/all   Tab: group   "
         group = module or views[index].group
         label = (
@@ -539,6 +569,11 @@ def run(window, path, smoke, module=None, operations=False):
 
 def main():
     parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--collisions",
+        action="store_true",
+        help="show collision shapes only, optionally with --module or --operations",
+    )
     selection = parser.add_mutually_exclusive_group()
     selection.add_argument("--rack", help="open one rack or section from iss_e.json")
     selection.add_argument(
@@ -560,11 +595,18 @@ def main():
         "--pbr", action="store_true", help=argparse.SUPPRESS
     )  # Older local launchers.
     args = parser.parse_args()
+    if args.collisions and args.rack:
+        parser.error(
+            "Rack reference models have no collisions. Use --module or --operations."
+        )
     os.chdir(ROOT)
-    path = model_path(args.module)
     if args.operations:
-        path = ROOT / "modules/destiny/destiny_operations.xml"
         args.module = "destiny"
+    path = (
+        operations_path(args.module)
+        if args.operations or args.collisions
+        else model_path(args.module)
+    )
     if args.rack:
         racks = json.loads(CATALOG.read_bytes())["racks"]
         if args.rack not in racks:
@@ -588,6 +630,7 @@ def main():
             args.smoke,
             args.module or args.rack,
             args.operations,
+            args.collisions,
         )
     finally:
         glfw.terminate()

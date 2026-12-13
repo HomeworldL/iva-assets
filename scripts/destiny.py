@@ -1,36 +1,40 @@
-"""Build the Destiny rack mechanisms and cabin contacts beside the visual models."""
+"""Build the operations models from the static ISS E assembly and FBX cache."""
 
 import copy
 import json
-import os
 import xml.etree.ElementTree as ET
 from itertools import product
 
 import numpy as np
-from build_iss import export_obj, fmt, pose, rigid, save
+from build_iss import export_obj, fmt, pose, rigid
 from catalog import CATALOG
+from destiny_cabin import build_cabin
+from destiny_parts import (
+    ADD,
+    AXES,
+    DRAWERS,
+    ER,
+    PART,
+    S1,
+    bar,
+    bounds,
+    box,
+    cuboid,
+    frame,
+    moving,
+    point,
+    solid,
+)
 from handrails import components, spans
 from mjcf_defaults import COLLISION, DEWARS, VISUAL
-from station import CACHE, FBX_SHA256, ROOT, directory, model_path
+from station import CACHE, FBX_SHA256, directory, model_path, operations_path
+from station_contacts import add_static_modules, save_operations
 
 DIR = directory("destiny")
-MODULE = DIR / "destiny_operations.xml"
-STATION = ROOT / "iss_e_operations.xml"
+MODULE = operations_path("destiny")
+STATION = operations_path()
 MANIFEST = DIR / "racks.json"
-ER = "destiny_express_07"
-DRAWERS = {
-    ER + "_drawer_01": 0.20,
-    ER + "_drawer_02": 0.36,
-    "destiny_express_01_drawer_02": 0.36,
-    "destiny_express_02_drawer_01": 0.36,
-    "destiny_express_06_drawer": 0.36,
-}
-S1 = "destiny_racks_001"
-PART = "US_Lab_Int_Racks_001__0"
-# With the observer facing S1, right = -X, up = +Z, out = +Y in Destiny.
-AXES = np.array([[-1, 0, 0], [0, 0, 1], [0, 1, 0]], float)
 PIVOT = np.array([-0.004, 0.194, 0.002])
-ADD = ET.SubElement
 
 # Tray-local positions and full dimensions shared by visuals and contact hull.
 INSULATION_POS = (0, 0, -0.102)
@@ -39,17 +43,6 @@ RIB = ([0.012, 0.08, -0.342], [0.009, 0.148, 0.456])
 COMPARTMENTS = [
     ([0.065, 0.065, -0.161 - j * 0.089], [0.096, 0.096, 0.082]) for j in range(5)
 ]
-
-
-def frame(center, rotation=AXES):
-    t = np.eye(4)
-    t[:3, :3] = rotation
-    t[:3, 3] = center
-    return t
-
-
-def bounds(t):
-    return np.array([t.min((0, 1)), t.max((0, 1))])
 
 
 def positions(index, ref, origin):
@@ -196,74 +189,6 @@ def split_s1(raw, origin):
     cut = np.array(pending)
     cut[:, :, 3:6] /= np.linalg.norm(cut[:, :, 3:6], axis=2, keepdims=True)
     return groups, keep, np.array(sheets), cut
-
-
-def solid(body, tag, shape, pos, size, color, contact=None, **kwargs):
-    """Emit a visual, a collision primitive, or both from one shape definition."""
-    assert color is not None or contact is not None
-    name = body.get("name") + "_" + tag
-    attrs = dict(type=shape, size=fmt(np.atleast_1d(size)), **kwargs)
-    if pos is not None:
-        attrs["pos"] = fmt(pos)
-    if color is not None:
-        ADD(
-            body,
-            "geom",
-            {"class": VISUAL},
-            name=name + "_visual" if contact else name,
-            material="destiny_ops_" + color,
-            **attrs,
-        )
-    if contact is not None:
-        ADD(body, "geom", {"class": contact}, name=name, **attrs)
-
-
-def box(body, tag, pos, dims, color="alloy", contact=None, **kw):
-    solid(body, tag, "box", pos, np.array(dims) * 0.5, color, contact, **kw)
-
-
-def bar(body, tag, start, end, r, color="grip", contact=None):
-    solid(body, tag, "capsule", None, r, color, contact, fromto=fmt([*start, *end]))
-
-
-def point(body, tag, pos):
-    ADD(
-        body,
-        "site",
-        {"class": "iva_target"},
-        name=body.get("name") + "_" + tag,
-        pos=fmt(pos),
-    )
-
-
-def moving(
-    body,
-    kind,
-    axis,
-    limit,
-    mass,
-    com,
-    inertia,
-    *,
-    joint_class,
-    pivot=(0, 0, 0),
-):
-    ADD(body, "inertial", pos=fmt(com), mass=str(mass), diaginertia=fmt(inertia))
-    return ADD(
-        body,
-        "joint",
-        {"class": joint_class},
-        name=body.get("name") + "_" + kind,
-        type=kind,
-        pos=fmt(pivot),
-        axis=fmt(axis),
-        range=fmt([0, limit]),
-    )
-
-
-def cuboid(mass, dims):
-    d = np.square(dims)
-    return mass * (d.sum() - d) / 12
 
 
 def express(root):
@@ -562,20 +487,7 @@ def dewar(parent, center, suffix):
     return door, latch
 
 
-def build():
-    from destiny_cabin import build_cabin
-
-    os.chdir(ROOT)
-    index = json.loads(CATALOG.read_bytes())
-    assert index["source_sha256"] == FBX_SHA256
-    origin = np.array(index["modules"]["destiny"]["origin_m"])
-    with np.load(CACHE / "reference.npz") as ref:
-        slots = positions(index, ref, origin)
-        raw = ref[PART]
-    groups, keep, sheets, cut = split_s1(raw, origin)
-    root = ET.parse(model_path("destiny")).getroot()
-    asset = root.find("asset")
-    original_assets = set(asset)
+def add_materials(asset):
     for tag, rgb, metal in [
         ("grip", (0.09, 0.14, 0.19), 0.16),
         ("steel", (0.30, 0.36, 0.4), 0.65),
@@ -592,11 +504,22 @@ def build():
             metallic=str(metal),
             roughness=".43",
         )
+
+
+def build_destiny(index, scene, ref):
+    """Partition the source cabinetry and fit passive mechanisms in its local frame."""
+    origin = np.array(index["modules"]["destiny"]["origin_m"])
+    slots = positions(index, ref, origin)
+    raw = ref[PART]
+    groups, keep, sheets, cut = split_s1(raw, origin)
+    root = ET.parse(model_path("destiny")).getroot()
+    asset = root.find("asset")
+    original_assets = set(asset)
+    add_materials(asset)
     tray_meshes(asset)
     express(root)
     section = root.find(f".//body[@name='{S1}']")
     # The section retains the original FBX frame, not the Destiny frame.
-    scene = json.loads((CACHE / "source.json").read_bytes())
     source = index["nodes"][S1]["source"]
     parent_frame = rigid(scene["groups"]["destiny"]["objects"][source]["world"])
     middle = np.mean([center for center, _, _ in groups], axis=0)
@@ -609,10 +532,7 @@ def build():
         ADD(asset, "mesh", name=name, file=file, inertia="shell")
         return name
 
-    with np.load(CACHE / "reference.npz") as ref:
-        cabin = build_cabin(
-            root, slots, index, scene, ref, origin, mesh, keep, cut, groups
-        )
+    cabin = build_cabin(root, slots, index, scene, ref, origin, mesh, keep, cut, groups)
     keep = np.intersect1d(keep, cabin.pop("s1_indices"))
     moved = {}
     for suffix, (center, door_ids, latch_ids) in zip(DEWARS, groups, strict=True):
@@ -633,28 +553,35 @@ def build():
                 material=geom.get("material"),
             )
             moved[part] = spans(ids)
+    write_manifest(
+        root, slots, geom.get("name"), keep, moved, sheets, len(cut), cabin, index
+    )
+    return root, original_assets
+
+
+def assemble_station(root, original_assets):
+    """Replace Destiny in place, preserving group order and station translation."""
     station = ET.parse(model_path()).getroot()
-    sa = station.find("asset")
+    station_asset = station.find("asset")
+    asset = root.find("asset")
     for item in original_assets - set(asset):
-        sa.remove(sa.find(f"mesh[@name='{item.get('name')}']"))
+        station_asset.remove(station_asset.find(f"mesh[@name='{item.get('name')}']"))
     for item in asset:
         if item in original_assets:
             continue
         obj = copy.deepcopy(item)
         if "file" in obj.attrib:
             obj.set("file", "modules/destiny/" + obj.get("file"))
-        sa.append(obj)
+        station_asset.append(obj)
     parent = station.find("worldbody/body")
     sub = parent.find("body[@name='destiny']")
-    pos = list(parent).index(sub)
-    dst = copy.deepcopy(root.find("worldbody/body"))
-    dst.set("pos", sub.get("pos"))
-    parent.remove(sub)
-    parent.insert(pos, dst)
-    for xml, path in [(root, MODULE), (station, STATION)]:
-        xml.set("model", xml.get("model") + "_operations")
-        xml.insert(1, ET.Element("option", gravity="0 0 0"))
-        save(xml, path)
+    sub[:] = copy.deepcopy(list(root.find("worldbody/body")))
+    return station
+
+
+def write_manifest(
+    root, slots, source_geom, keep, moved, sheets, clipped_count, cabin, index
+):
     added = {
         g.get("name"): g
         for g in root.find("worldbody").iter("geom")
@@ -672,11 +599,11 @@ def build():
             "station": STATION.name,
             "original": "destiny.xml",
             "source_mesh": PART,
-            "source_geom": geom.get("name"),
+            "source_geom": source_geom,
             "remainder": spans(keep),
             "moving_source_faces": moved,
             "cut_source_faces": spans(sheets),
-            "clipped_triangles": len(cut),
+            "clipped_triangles": clipped_count,
             "cabin": cabin,
             "source_drawer_geoms": [name + "_visual" for name in DRAWERS],
             "source_moving_geoms": [name + "_visual" for name in moved]
@@ -716,14 +643,21 @@ def build():
     MANIFEST.write_text(
         json.dumps(manifest, indent=2, allow_nan=False) + "\n", encoding="utf8"
     )
-    print(
-        "Built",
-        MODULE.name,
-        STATION.name,
-        len(manifest["operations"]["joints"]),
-        "joints",
-        flush=True,
-    )
+
+
+def build():
+    if not __debug__:
+        raise ValueError("Run without -O to enable build checks")
+    index = json.loads(CATALOG.read_bytes())
+    scene = json.loads((CACHE / "source.json").read_bytes())
+    assert scene["sha256"] == index["source_sha256"] == FBX_SHA256
+    with np.load(CACHE / "reference.npz") as ref:
+        root, original_assets = build_destiny(index, scene, ref)
+        station = assemble_station(root, original_assets)
+        add_static_modules(station, index, ref, scene)
+    save_operations(root, "destiny")
+    save_operations(station)
+    print(f"Built {STATION.name} and standalone operations models", flush=True)
 
 
 if __name__ == "__main__":

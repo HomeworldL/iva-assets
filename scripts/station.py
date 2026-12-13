@@ -6,22 +6,29 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = ROOT / "build/iss_e"
+SOURCE_DIR = ROOT / "raw/nasa/iss_e"
 # Project calibration for this FBX revision, applied once after Blender import.
 METERS_PER_IMPORT_UNIT = 0.1
 FBX_SHA256 = "bb884b3f5fdae3fe6116bd2241b44e8efb2f804de8785840431f400ebfa09816"
 
 
+def verify_digest(path, expected):
+    with path.open("rb") as stream:
+        digest = hashlib.file_digest(stream, "sha256").hexdigest()
+    if digest != expected:
+        raise ValueError(
+            f"Unexpected SHA-256 for {path}: {digest} (expected {expected})"
+        )
+
+
 def verified_source():
-    folder = ROOT / "raw/nasa/iss_e"
-    files = sorted(folder.glob("*.fbx"))
+    files = sorted(SOURCE_DIR.glob("*.fbx"))
     if len(files) != 1:
         raise FileNotFoundError(
-            f"Expected one extracted NASA ISS E FBX in {folder}, found {len(files)}"
+            f"Expected one NASA ISS E FBX in {SOURCE_DIR}, found {len(files)}. "
+            "Run python scripts/download_iss.py"
         )
-    with files[0].open("rb") as f:
-        digest = hashlib.file_digest(f, "sha256").hexdigest()
-    if digest != FBX_SHA256:
-        raise ValueError(f"Unexpected source SHA-256 for {files[0]}: {digest}")
+    verify_digest(files[0], FBX_SHA256)
     return files[0]
 
 
@@ -53,6 +60,11 @@ def directory(key):
 
 def model_path(key=None):
     return directory(key) / f"{key}.xml" if key else ROOT / "iss_e.xml"
+
+
+def operations_path(key=None):
+    path = model_path(key)
+    return path.with_stem(path.stem + "_operations")
 
 
 # Viewer-only poses in the corresponding group frame, in metres.

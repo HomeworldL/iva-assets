@@ -4,7 +4,7 @@ from itertools import product
 
 import numpy as np
 from build_iss import fmt, pose, rigid
-from destiny import (
+from destiny_parts import (
     ADD,
     DRAWERS,
     PART,
@@ -19,6 +19,7 @@ from destiny import (
 from handrails import components
 from mjcf_defaults import COLLISION, VISUAL
 from rail_meshes import unpack
+from station_contacts import add_rails
 
 # Right-handed rack axes: +X toward Harmony, +Y into the rack, +Z along the face.
 NORMAL = {"P": (0, 1, 0), "S": (0, -1, 0), "O": (0, 0, 1), "D": (0, 0, -1)}
@@ -310,18 +311,7 @@ def shell(root, asset, index, ref, origin):
     # Four longitudinal corner strips join all four banks of rack fronts.
     for j, (y, z) in enumerate(product((1, -1), repeat=2)):
         proxy(module, f"corner_{j}", [4.24, 1.106 * y, 1.106 * z], [6.52, 0.13, 0.13])
-    # A rectangular grip matches the noncircular section. Brackets use the
-    # extents of the FBX support faces in the rod's own coordinate system.
-    rods = {k: v for k, v in index["handrails"].items() if v["module"] == "destiny"}
-    sources = {v["source_mesh"]: ref[v["source_mesh"]][:, :, :3] for v in rods.values()}
-    for name, rail in rods.items():
-        body = root.find(f".//body[@name='{name}']")
-        proxy(body, "bar", [0, 0, 0], rail["dims_m"])
-        for j, support in enumerate(rail["supports"]):
-            faces = unpack(support["faces"] + support["backing_faces"])
-            t = sources[rail["source_mesh"]][faces]
-            lo, hi = bounds((t - rail["station_center_m"]) @ np.asarray(rail["axes"]).T)
-            proxy(body, f"support_{j}", (lo + hi) / 2, hi - lo)
+    rods = add_rails(module, index, ref)
     # Large protrusions only. Screens use their measured in-plane orientation.
     for key in (
         "destiny_elbow_screens_visual",
@@ -387,7 +377,7 @@ def shell(root, asset, index, ref, origin):
                 proxy(
                     module, f"{tag}_part_{j}", (lo + hi) / 2, np.maximum(hi - lo, 0.012)
                 )
-    return list(rods)
+    return rods
 
 
 def fixed_front(key, body, cx, enclosing, groups, root, transform):

@@ -335,6 +335,36 @@ def blender_executable(explicit):
     )
 
 
+def build_references():
+    """Build geometry and labels from a single extraction before validation."""
+    scene = json.loads((CACHE / "source.json").read_bytes())
+    with np.load(CACHE / "reference.npz") as arrays:
+        origins, sites = measure_frames(scene, arrays)
+        names = body_names(scene)
+        index = catalog(scene, origins)
+        identify(index, arrays)
+        arrays = dict(arrays)
+        labels = split_rails(arrays, index)
+        rack_visuals = {}
+        subtrees = {
+            key: build_module(
+                key, scene, arrays, origins[key], sites[key], names, index, rack_visuals
+            )
+            for key in GROUPS
+        }
+    del arrays  # Release the FBX corner arrays before compiling the models.
+    assemble(scene, origins, subtrees)
+    export_racks(index, rack_visuals)
+    for key, local in labels.items():
+        label_path(key).write_text(
+            json.dumps(local, indent=2, allow_nan=False) + "\n", encoding="utf-8"
+        )
+    CATALOG.write_text(
+        json.dumps(index, indent=2, allow_nan=False) + "\n", encoding="utf-8"
+    )
+    return len(index["racks"])
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -362,41 +392,20 @@ def main():
         check=True,
     )
     print("2/4  Building PBR modules and assembly", flush=True)
-    scene = json.loads((CACHE / "source.json").read_bytes())
-    with np.load(CACHE / "reference.npz") as arrays:
-        origins, sites = measure_frames(scene, arrays)
-        names = body_names(scene)
-        index = catalog(scene, origins)
-        identify(index, arrays)
-        arrays = dict(arrays)
-        labels = split_rails(arrays, index)
-        rack_visuals = {}
-        subtrees = {
-            key: build_module(
-                key, scene, arrays, origins[key], sites[key], names, index, rack_visuals
-            )
-            for key in GROUPS
-        }
-    del arrays  # Release the FBX corner arrays before compiling the models.
-    assemble(scene, origins, subtrees)
-    export_racks(index, rack_visuals)
-    for key, local in labels.items():
-        label_path(key).write_text(
-            json.dumps(local, indent=2, allow_nan=False) + "\n", encoding="utf-8"
-        )
-    CATALOG.write_text(
-        json.dumps(index, indent=2, allow_nan=False) + "\n", encoding="utf-8"
-    )
+    rack_count = build_references()
     print("3/4  Validating source, geometry, hierarchy and materials", flush=True)
     cmd = [sys.executable, "scripts/check_iss.py"]
     if args.render:
         cmd.append("--render")
     subprocess.run(cmd, cwd=ROOT, check=True)
-    print("4/4  Building and validating Destiny mechanisms", flush=True)
+    print(
+        "4/4  Building and validating station contacts and Destiny mechanisms",
+        flush=True,
+    )
     subprocess.run([sys.executable, "scripts/destiny.py"], cwd=ROOT, check=True)
     subprocess.run([sys.executable, "scripts/check_destiny.py"], cwd=ROOT, check=True)
     print(
-        f"Verified {len(GROUPS) + 1} runtime models, hierarchy and {len(index['racks'])} rack views. Assembly: {model_path()}"
+        f"Verified {len(GROUPS) + 1} reference models and their operations variants, hierarchy and {rack_count} rack views. Assembly: {model_path()}"
     )
 
 

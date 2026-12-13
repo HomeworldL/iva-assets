@@ -49,7 +49,9 @@ def material_maps(mat, images):
         if not dest.exists() or hashlib.sha256(dest.read_bytes()).hexdigest() != digest:
             dest.write_bytes(data)
         for link in node.outputs["Color"].links:
-            role = "Normal" if link.to_node.type == "NORMAL_MAP" else link.to_socket.name
+            role = (
+                "Normal" if link.to_node.type == "NORMAL_MAP" else link.to_socket.name
+            )
             maps[role] = filename
         for link in node.outputs["Alpha"].links:
             maps[link.to_socket.name] = filename
@@ -101,15 +103,22 @@ def read_fbx_tree(path):
             "uid": child,
         }
     assert len(nodes) == len(models) == 322
-    assert [k for k, v in nodes.items() if not v["parent"]] == ["ISS_Assembled_Interior"]
-    assert props(models[nodes["ISS_Assembled_Interior"]["uid"]])[b"Lcl Scaling"] == [100.0] * 3
+    assert [k for k, v in nodes.items() if not v["parent"]] == [
+        "ISS_Assembled_Interior"
+    ]
+    assert (
+        props(models[nodes["ISS_Assembled_Interior"]["uid"]])[b"Lcl Scaling"]
+        == [100.0] * 3
+    )
     emission = {
         name(e): props(e)[b"EmissiveFactor"][0]
         for e in objects
         if e.id == b"Material" and b"EmissiveFactor" in props(e)
     }
     # Binary-level reference independent of Blender's evaluated mesh data.
-    geometries = {e.props[0]: e for e in objects if e.id == b"Geometry" and e.props[2] == b"Mesh"}
+    geometries = {
+        e.props[0]: e for e in objects if e.id == b"Geometry" and e.props[2] == b"Mesh"
+    }
     materials = {e.props[0]: name(e) for e in objects if e.id == b"Material"}
     bound, faces = {}, {}
     for link in sections[b"Connections"].elems:
@@ -119,7 +128,9 @@ def read_fbx_tree(path):
         owner = name(models[parent])
         if child in geometries:
             indices = next(
-                e.props[0] for e in geometries[child].elems if e.id == b"PolygonVertexIndex"
+                e.props[0]
+                for e in geometries[child].elems
+                if e.id == b"PolygonVertexIndex"
             )
             faces[owner] = len(indices) - 2 * sum(i < 0 for i in indices)
         if child in materials:
@@ -147,7 +158,9 @@ def extract():
     CACHE.mkdir(exist_ok=True, parents=True)
     TEX.mkdir(exist_ok=True, parents=True)
     if not __debug__:
-        raise RuntimeError("Run extraction without Python optimization to enable validation")
+        raise RuntimeError(
+            "Run extraction without Python optimization to enable validation"
+        )
     path = verified_source()
     nodes, emission, raw = read_fbx_tree(path)
     load_source(path)

@@ -50,7 +50,10 @@ def measure_frames(scene, ref):
         v = vertices("connectors", f"Module_Connect.{i:03d}")
         axis = np.ptp(v, axis=0).argmin()
         heights = v[:, axis] - v[:, axis].mean()
-        for sign, side, key, neighbor in ((-1, "neg", *owners), (1, "pos", *owners[::-1])):
+        for sign, side, key, neighbor in (
+            (-1, "neg", *owners),
+            (1, "pos", *owners[::-1]),
+        ):
             rim = v[sign * heights > 0]
             assert len(rim) == 32
             frame = port_frame(rim, axis, sign)
@@ -58,7 +61,9 @@ def measure_frames(scene, ref):
             if key is None:
                 continue
             # Outward normals oppose one another. Both frames share their X axis.
-            sites[key][f"{key}_port_{neighbor or 'unpaired_008'}"] = frame @ np.diag([1, -1, -1, 1])
+            sites[key][f"{key}_port_{neighbor or 'unpaired_008'}"] = frame @ np.diag(
+                [1, -1, -1, 1]
+            )
             center = frame[:3, 3]
             if key in hubs:
                 projection = np.eye(3)
@@ -69,7 +74,9 @@ def measure_frames(scene, ref):
 
     for key, constraints in hubs.items():
         planes, centers = zip(*constraints)
-        origin, _, rank, _ = np.linalg.lstsq(np.vstack(planes), np.concatenate(centers), rcond=None)
+        origin, _, rank, _ = np.linalg.lstsq(
+            np.vstack(planes), np.concatenate(centers), rcond=None
+        )
         assert rank == 3
         origins[key] = origin
 

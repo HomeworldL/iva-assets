@@ -1,4 +1,4 @@
-"""Regression checks for the optional Destiny operations MJCFs."""
+"""Validate the complete station contact model and the passive Destiny mechanisms."""
 
 import json
 import os
@@ -7,7 +7,9 @@ import xml.etree.ElementTree as ET
 import mujoco as mj
 import numpy as np
 from catalog import CATALOG
-from destiny import DRAWERS, ER, MANIFEST, MODULE, PART, STATION
+from check_contacts import probe_model, verify_station
+from destiny import MANIFEST, MODULE, STATION
+from destiny_parts import DRAWERS, ER, PART
 from mjcf_defaults import VISUAL, check_defaults
 from rail_meshes import unpack
 from station import CACHE, FBX_SHA256, ROOT, model_path
@@ -152,6 +154,10 @@ def check_separation(m, meta, geoms, assembled):
 def contact_layout(m, meta):
     """Check compiled masks by the contacts they permit, independent of bit order."""
     ids = np.flatnonzero(m.geom_contype | m.geom_conaffinity)
+    local = np.array([m.geom(i).name.startswith("destiny_") for i in ids])
+    assert np.all(m.geom_contype[ids[~local]] == 0)
+    assert np.all(m.geom_conaffinity[ids[~local]] == 1)
+    ids = ids[local]
     names = [m.geom(i).name for i in ids]
     assert set(names) == set(meta["contact_geoms"])
     expected = {
@@ -333,40 +339,8 @@ def mechanics(m, d):
 
 def cabin_contacts(xml, meta, slots):
     """Probe the generated shapes with a default-mask body after static fusion."""
-    # Strip render-only assets from the test copy, leaving every contact geom.
-    root = xml.getroot()
-    root.find("compiler").set("fusestatic", "true")
-    active = set(meta["contact_geoms"])  # Already checked against the compiled model.
-    for body in root.iter("body"):
-        for g in body.findall("geom"):
-            if g.get("name") not in active:
-                body.remove(g)
-            else:
-                g.attrib.pop("material", None)
-    keep = {g.get("mesh") for g in root.find("worldbody").iter("geom")}
-    assets = root.find("asset")
-    for item in list(assets):
-        if item.tag != "mesh" or item.get("name") not in keep:
-            assets.remove(item)
-    probe = ET.SubElement(root.find("worldbody"), "body", name="probe")
-    ET.SubElement(probe, "freejoint")
-    ET.SubElement(
-        probe,
-        "inertial",
-        pos="0 0 0",
-        mass=".3",
-        diaginertia="1.728e-5 1.728e-5 1.728e-5",
-    )
-    ET.SubElement(probe, "geom", type="sphere", size=".012", mass=".3", name="probe")
-    m = mj.MjModel.from_xml_string(ET.tostring(root, encoding="unicode"))
-    d = mj.MjData(m)
+    m, d, touch = probe_model(xml, 0.012, mass=0.3)
     assert m.nbody == 70 and m.ngeom == 639
-
-    def touch(pos):
-        d.body("probe").xfrc_applied[:] = 0
-        d.qpos[-7:-4] = pos
-        mj.mj_forward(m, d)
-        return {m.geom(i).name for c in d.contact for i in c.geom}
 
     for rail in meta["cabin"]["rail_bodies"]:
         mj.mj_resetData(m, d)
@@ -388,10 +362,7 @@ def cabin_contacts(xml, meta, slots):
         assert d.qpos[m.jnt_qposadr[j]] > 0.001 and not d.warning.number.any(), name
 
     # A wider probe samples the centre line, wall coverage and both open ports.
-    # Recompile so MuJoCo also updates the broad-phase bounds.
-    probe.find("geom").set("size", ".10")
-    m = mj.MjModel.from_xml_string(ET.tostring(root, encoding="unicode"))
-    d = mj.MjData(m)
+    m, d, touch = probe_model(xml, 0.1, mass=0.3)
     for x in np.linspace(-0.1, 8.48, 180):
         assert not touch([x, 0, 0]), x
     for name in ("unity", "harmony"):
@@ -455,7 +426,7 @@ def sweep(m, d):
                     )
 
 
-def check(path, ref, meta, origin, slots):
+def check(path, ref, meta, origin, slots, index):
     assembled = path == STATION
     xml = ET.parse(path)
     check_defaults(xml)
@@ -469,7 +440,13 @@ def check(path, ref, meta, origin, slots):
     assert m.njnt == m.nv == m.nq == 68 and m.nu == 0
     check_separation(m, meta, new, assembled)
     contact_layout(m, meta)
-    assert not m.opt.gravity.any() and not (m.ncam or m.nlight)
+    assert not m.opt.gravity.any() and m.opt.timestep == 0.002
+    assert not (m.ncam or m.nlight)
+    assert set(np.flatnonzero(m.body_mass)) == set(m.jnt_bodyid)
+    assert np.all(m.geom_condim == 3)
+    assert np.allclose(m.geom_friction, [1, 0.005, 0.0001])
+    assert np.allclose(m.geom_solref, [0.02, 1])
+    assert np.allclose(m.geom_solimp, [0.9, 0.95, 0.001, 0.5, 2])
     assert np.all(m.body_mass[m.jnt_bodyid] > 0) and np.all(
         m.body_inertia[m.jnt_bodyid] > 0
     )
@@ -484,7 +461,9 @@ def check(path, ref, meta, origin, slots):
     sequence(m, d)
     mechanics(m, d)
     door_clearance(m, d)
-    if not assembled:
+    if assembled:
+        verify_station(xml, m, index)
+    else:
         sweep(m, d)
         cabin_contacts(xml, meta, slots)
         print(
@@ -497,7 +476,9 @@ def check(path, ref, meta, origin, slots):
         m.nbody,
         "bodies",
         m.ngeom,
-        "geoms, 638 active, 48 closing checks,",
+        "geoms,",
+        np.count_nonzero(m.geom_contype | m.geom_conaffinity),
+        "active, 48 closing checks,",
         "max retained xyz error",
         err,
         flush=True,
@@ -515,7 +496,7 @@ def main():
     with np.load(CACHE / "reference.npz") as ref:
         verify_index(index, manifest["slots"], ref, origin)
         for path in [MODULE, STATION]:
-            check(path, ref, manifest["operations"], origin, manifest["slots"])
+            check(path, ref, manifest["operations"], origin, manifest["slots"], index)
     print(
         "PASS: 24 slot partitions, S1 mesh split, motion, collision masks, interlocks and drawer limits"
     )

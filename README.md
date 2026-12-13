@@ -1,64 +1,65 @@
 # iva-assets
 
-Modular ISS interior assets for intravehicular robotics. This repository builds a static MuJoCo 4.1 PBR assembly from the NASA ISS E internal FBX. The station preserves the 322 FBX nodes under their original parents, with normalized names. The assembly adds 248 static handrail bodies in 10 modules, with 570 explicit bodies, 594 visual geoms and 286 transparent sites in total. The [catalog](docs/iss-catalog.md) records the full source hierarchy, handrail instances and rack membership. Each standalone module has its own [local origin and port frames](docs/iss-e.md#局部坐标与接口). All lengths use a uniform project scale of 0.1 metres per Blender import unit.
+Build the [NASA ISS E interior](https://science.nasa.gov/3d-resources/international-space-station-iss-e-internal/) locally as MuJoCo models. The station includes 12 modules, nine connector rings and 248 labeled handrails. Use the reference models for geometry and segmentation, or the operations models for contact and manipulation.
 
-## Build from source
+| Model | Visual geoms | Collision geoms | Passive joints | Gravity (m/s²) |
+|---|---:|---:|---:|---|
+| `iss_e.xml` | 594 | 0 | 0 | MuJoCo default, (0, 0, −9.81) |
+| `iss_e_operations.xml` | 1,530 | 1,602 | 68 | (0, 0, 0) |
 
-1. Install Blender 4.5 LTS and Conda. Make Blender available on PATH or set `BLENDER_EXE` to the executable.
-2. Download [NASA ISS E (Internal)](https://science.nasa.gov/3d-resources/international-space-station-iss-e-internal/) and extract the single FBX to `raw/nasa/iss_e/`. The builder checks its [SHA-256](scripts/station.py).
-3. Run the following commands from the repository root.
+Both models use metres and a fixed station frame. Only Destiny has moving equipment. Collisions, joint axes, masses and friction are simulation approximations. Some hatches are closed. See [passage limits](docs/station-contacts.md) and [Destiny mechanisms](modules/destiny/README.md).
 
-```sh
+## Build
+
+Install Conda and Blender 4.5 LTS. Run from the repository root. The tested setup uses Blender 4.5.12, Python 3.12 and MuJoCo 4.1.0.
+
+~~~sh
 conda env create -f environment.yml
 conda activate iva
+python scripts/download_iss.py
 python scripts/build_iss.py
-```
+~~~
 
-The build invokes Blender, exports the meshes and original textures, writes 14 runtime models, a source-only body hierarchy for comparison and 34 rack views, then validates all of them with MuJoCo. Use `python scripts/build_iss.py --blender "path/to/blender"` to select a specific executable.
+The downloader reuses a valid FBX or ZIP in `raw/nasa/iss_e/`. Otherwise it fetches the NASA ZIP in chunks, retries interrupted requests and checks both the ZIP and FBX against pinned SHA-256 digests.
 
-| Output | Contents |
+- **Offline** — Run `python scripts/download_iss.py --archive /path/to/ISS_E.zip` or place the single verified FBX in the cache.
+- **Checksum mismatch** — Move the mismatched file out of the cache before retrying. The downloader leaves existing files intact.
+- **Blender outside PATH** — Set `BLENDER_EXE` or pass `--blender /path/to/blender` to the builder.
+
+The build validates both model families. Keep the generated XML and asset directories together. A source checkout contains the scripts and documentation. Downloads, derived models and reports stay local.
+
+## Load
+
+~~~python
+import mujoco as mj
+
+model = mj.MjModel.from_xml_path("iss_e_operations.xml")
+data = mj.MjData(model)
+mj.mj_forward(model, data)
+print(model.opt.gravity, data.site("destiny_handrail_aft_029_center").xpos)
+~~~
+
+| Local output | Contents |
 |---|---|
-| `iss_e.xml` | Entire ISS E interior assembly |
-| `iss_e_operations.xml` | Whole station with 68 passive joints and 638 contact geoms in Destiny. Other modules remain visual only |
-| `modules/destiny/destiny_operations.xml` | Standalone Destiny with 24 rack bays, 57 contact-enabled rails, open end ports and the same mechanisms |
-| `modules/destiny/racks.json` | 24 rack positions, original face ranges, inferred parts and the 287 collision-to-visual name mappings in `operations.paired_visuals` |
-| `modules/<name>/<name>.xml` | 12 individually loadable modules or facility groups |
-| `shared/connectors/connectors.xml` | Nine independent connector rings |
-| `modules/<name>/handrails.json` | Station-wide instance IDs, meshes, visual geoms, bodies, center sites, source faces and candidates awaiting review |
-| `iss_e.json` | Machine-readable names, module frames, rack memberships and handrail geometry |
-| `build/iss_e/hierarchy.xml` | Inspection assembly preserving all 322 source nodes with normalized names |
-| `build/iss_e/racks/*.xml` | Separate visual models for 12 EXPRESS racks and 22 source rack sections |
-| `build/iss_e/` | Local extraction cache, hierarchy CSV and validation reports |
-
-## Names and lookup
-
-Use `model.body("destiny_handrail_aft_029")`, `model.geom("destiny_handrail_aft_029_visual")` and `data.site("destiny_handrail_aft_029_center")` in both runtime models. Resolve runtime geom IDs by name. Instance masks use the same IDs in standalone and assembled models. Use the `geoms` list for every instance, including both material slots on Cupola. BEAM and Bishop have no confirmed instances. See [names, units and migration](docs/iss-catalog.md).
+| `modules/<name>/<name>.xml` and `<name>_operations.xml` | Standalone reference and contact models in the [module frame](docs/iss-e.md#局部坐标与接口) |
+| `shared/connectors/` | Both ring models in the station frame |
+| `iss_e.json`, `modules/<name>/handrails.json` | [Source names, visual geom mappings, instance IDs and grasp references](docs/iss-catalog.md) |
+| `modules/destiny/racks.json` | 24 rack locations, source faces, inferred parts and joint ranges |
+| `build/iss_e/` | Extraction cache, inspection hierarchy, 34 rack views and validation reports |
 
 ## Inspect
 
-```sh
+~~~sh
 python scripts/view_iss.py
-python scripts/view_iss.py --module destiny
+python scripts/view_iss.py --collisions --module kibo
 python scripts/view_iss.py --operations
-python scripts/check_destiny.py
-python scripts/view_iss.py --rack destiny_express_01
-python scripts/check_iss.py --render
 python scripts/segment_rails.py
-python scripts/segment_rails.py --module destiny
-python scripts/bench_static.py
-python scripts/bench_operations.py
-```
+~~~
 
-The segmentation script writes a [local gallery](build/iss_e/handrails.html) and 8-bit ID masks. Zero denotes background.
+The viewer uses Filament with OpenGL. Drag with the left button to orbit, right to pan, or middle to zoom. Press Home to fit, I to isolate and Tab or Shift+Tab to cycle modules. Use the arrow keys for presets. In Destiny, Space and Backspace step through mechanism poses. Add `--collisions` to see the contact shapes. The viewer fuses static bodies in memory. Use named sites for runtime queries.
 
-The viewer snapshots the module origins and geom ownership before compiling all static bodies into world. This happens in memory for station, module and rack views. The MJCF files retain their full trees. The viewer and optional render checks use Filament with OpenGL. The viewer starts with an overview. Press `Home` or `0` to fit the visible model again. Drag with the left button to orbit, the right button to pan, or the middle button to zoom. The wheel also zooms. Hold Shift while dragging with the right button to move in the horizontal plane.
+Open `build/iss_e/handrails.html` to inspect the segmentation masks. The classic renderer may skip single-channel textures in its RGB previews. The masks use geometry IDs. Check PBR appearance in the Filament viewer.
 
-In the full station, press `I` to isolate the selected group or restore the assembly. Use `Tab` or `Shift+Tab` to cycle groups. The isolated overview fits each new group. Use the arrow keys (left/right) to enter and cycle interior presets. Press Esc to quit.
+To rerun validation with cached assets, run `python scripts/check_iss.py` and `python scripts/check_destiny.py`. Add `--render` to the first command to check 15 views. [Build checks](docs/iss-e.md) · [PBR conversion](docs/pbr-and-bodies.md) · [Contact tests](docs/station-contacts.md)
 
-The viewer supplies its own free camera and headlight at runtime. The reference `iss_e.xml` contains 38 interface sites and 248 handrail center sites and no lights, cameras or joints. Contact is disabled in this reference. The Destiny interior spans about 8.383 m along X. This is a simulation scale for the pinned FBX. Flight hardware dimensions have not been independently calibrated.
-
-In `--operations`, use Left and Right to cycle 48 presets. Keys 1–2 select EXPRESS 07 drawers, 3–6 select MELFI doors and 7–9 select EXPRESS 01, 02 and 06 drawers. Space advances one step and Backspace reverses one step. T cycles trays before extension. The viewer interpolates joint positions. The [mechanism checks and assumptions](modules/destiny/README.md) describe the inferred service panels, separate force tests and limits of contact coverage.
-
-The inputs, generated models, geometry, images and reports stay local. This independent project uses NASA source material. See [NASA media guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/). No NASA endorsement is implied.
-
-[整站构建与验收](docs/iss-e.md) · [材质与转换边界](docs/pbr-and-bodies.md)
+This independent project uses NASA source material. See [NASA media guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/). No NASA endorsement is implied.

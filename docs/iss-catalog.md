@@ -2,7 +2,7 @@
 
 [构建与原点定义](iss-e.md) · [名称规则](../scripts/catalog.py) · [扶手识别](../scripts/handrails.py) · [验收](../scripts/check_iss.py)
 
-在仓库根目录运行 `python scripts/build_iss.py`。输入只有固定 SHA-256 的 NASA ISS E FBX，依赖与 Blender 版本见 [README](../README.md)。不读取旧版手工清单、Astrobee 或 ISS D。以下模型与 JSON 都在本地生成，不提交生成物。
+本页说明静态参考版的名称与索引。操作版沿用扶手名称和实例 ID，另有[接触几何](station-contacts.md)及 [Destiny 机构](../modules/destiny/README.md)。
 
 ## 使用哪份模型
 
@@ -13,9 +13,9 @@
 | `build/iss_e/hierarchy.xml` | 322 | 只保留 FBX 原有 body，用于核对节点、骨骼和同级顺序 |
 | `build/iss_e/racks/*.xml` | 各 1 | 独立检查指定机柜或区段，位姿使用所属舱段的局部坐标 |
 
-MuJoCo 会另外添加 world。所有模型静态、无关节、无接触、无人工灯光。两套整站共享 594 个可视 geom、474,527 个三角面、38 个透明连接参考 site 和 248 个扶手中心 site。共拆分 25 个源材质槽，生成 258 个扶手网格和 22 个剩余网格。所有材质名称保持不变。单独复制 XML 时还需要保留其相对路径引用的共享资产。
+MuJoCo 会另外添加 world。表中模型静态、无关节、无接触、无人工灯光。两套整站共享 594 个可视 geom、474,527 个三角面、38 个透明连接参考 site 和 248 个扶手中心 site。共拆分 25 个源材质槽，生成 258 个扶手网格和 22 个剩余网格。所有材质名称保持不变。单独复制 XML 时还需要保留其相对路径引用的共享资产。
 
-## 名称与迁移
+## 名称
 
 内部节点及 geom 使用小写字母、数字和下划线，以组名开头。末级对象名优先沿用源含义。单材质 geom 以 `_visual` 结尾，多材质 geom 再加零起始的源材质槽编号。连接环采用 `connectors_ring_002` 这样的名称。整站根节点为 `iss_e`。已有舱段名称与端口 site 保持不变。
 
@@ -28,11 +28,11 @@ MuJoCo 会另外添加 world。所有模型静态、无关节、无接触、无�
 
 `iss_e.json` schema 4 中，`nodes` 以规范化的源节点名为键，保存原名、FBX ID、类型、父级、分组及源网格派生的全部可视 geom 名称。新增的扶手 body 没有 FBX ID。`modules[key].bodies` 给出正式模型中该组根以下的所有子 body 名及其直接父级。`geoms` 的 `node` 指向原始节点，`body` 指向正式版的实际所属 body，`mesh` 指向 OBJ 资源键。读取数值 ID 时应按名称查找，加载范围和编译设置都会影响编号。
 
-从旧版迁移时，整站的分组根现在都在 `iss_e` 下。旧的 `destiny_cevis` 分成 `destiny_cevis_mount` 和其子节点 `destiny_cevis_bike`。`destiny_structure` 使用原始结构节点变换，舱段坐标应读取 `destiny`。6 号 EXPRESS 机柜的两个 POLAR 对象分别使用后缀 01、02，编号用于解决重名，未标注实物序列号。
+整站分组根均位于 `iss_e` 下。读取舱段位姿请使用分组根，如 `destiny`。名称中的序号只用于区分同名对象。
 
 ## 扶手
 
-[分离脚本](../scripts/rail_meshes.py) 在原始节点下增加 248 个独立静态 body。每个 body 坐标系以杆件中心为原点，+X 沿杆件长轴。visual 和透明中心 site 写入时均使用单位局部变换。未生成碰撞几何或关节。每个舱段的 `handrails.json`（schema 3）包含本舱的 `handrails` 和 `review`，全站的 `iss_e.json` 给出相同实例编号。
+[分离脚本](../scripts/rail_meshes.py) 在原始节点下增加 248 个独立静态 body。每个 body 坐标系以杆件中心为原点，+X 沿杆件长轴。visual 和透明中心 site 写入时均使用单位局部变换。操作版的碰撞件与视觉件共享扶手 body。每个舱段的 `handrails.json`（schema 3）包含本舱的 `handrails` 和 `review`，全站的 `iss_e.json` 给出相同实例编号。
 
 | 舱段 | 根数 | 整站实例 ID |
 |---|---:|---:|
@@ -88,7 +88,7 @@ print(center_world, ends_world, model.geom(rail["geom"]).id)
 
 ## 机柜边界
 
-`racks` 区分原始 EXPRESS 基座及其子件（`express`）和原始命名可确认的区域（`rack_section`）。每项的 `members` 对应源节点，`geoms` 可在默认模型中直接查询，`drawers` 只指向源文件明确命名的抽屉，`xml` 是仓库相对路径。12 组 EXPRESS 对应 97 个节点，其中有 13 个抽屉面片。它们只有正面，尚未建立箱体、铰链、把手或滑动关节。
+`racks` 区分原始 EXPRESS 基座及其子件（`express`）和原始命名可确认的区域（`rack_section`）。每项的 `members` 对应源节点，`geoms` 可在默认模型中直接查询，`drawers` 只指向源文件明确命名的抽屉，`xml` 是仓库相对路径。12 组 EXPRESS 对应 97 个节点，其中有 13 个抽屉面片。参考版仅保留原始正面，操作版为其中 5 个 Destiny 抽屉补建了机构。
 
 22 个区段按原网格边界独立导出，有的跨越多个柜位。排除名称中明确的 NoRack 与 LIGHTS。没有根据贴图猜测柜体边界。独立视图共享原网格和材质，整站不会重复加载独立视图。下游任务替换工位时可使用 `geoms` 列表确定要隐藏或替换的集合。
 
@@ -99,16 +99,4 @@ python scripts/check_iss.py --render
 python scripts/bench_static.py
 ~~~
 
-最后一项将各布局的 CPU 计时写入 `build/iss_e/static-benchmark.json`。正式 XML 关闭静态合并。测试脚本只在内存中开启 `fusestatic`，用 `fuse="false"` 指定要保留的节点，检查编译后的 body 和 site 数量及扶手中心位置。下游开启合并时，读取保留下来的 site 与 geom，避免依赖已合并的 body 名。
-
-| 测试布局 | 含 world 的 body 数 | 用途 |
-|---|---:|---|
-| `full`、`full_repeat` | 571 | 正式版及重复测量 |
-| `hierarchy` | 323 | 原始层级核对版 |
-| `interactive` | 97 | 保留 13 个分组、34 个机柜或区段、13 个抽屉和 36 个舱口或门节点 |
-| `modules` | 14 | 仅保留各组根 |
-| `single` | 2 | 仅保留整站根 |
-| `no_rail_sites` | 571 | 正式版移除 248 个扶手参考点 |
-| `fused` | 1 | 查看器采用的全合并布局，只有 world |
-
-每组预热 500 步，15 轮各 2,000 步。模型不包含机器人、接触和渲染。JSON 读取和模型编译不在计时区间内，实际训练速度需在任务环境中另测。
+最后一项比较静态参考版的不同合并布局，结果保存在 `build/iss_e/static-benchmark.json`。
