@@ -1,13 +1,13 @@
 # Unmodified upstream archives, extracted assets and reference snapshots.
 /raw/
 
-# Local conversion output and inspection caches.
+# Local tools and legacy build outputs.
 /build/
 __pycache__/
 *.py[cod]
 *.blend[0-9]*
 
-# Local derived NASA geometry and embedded textures. Review before redistribution.
+# Keep generated files from older checkouts out of Git.
 /iss_e.json
 /modules/*/handrails.json
 /iss_e.xml
@@ -22,6 +22,7 @@ __pycache__/
 
 # Generated cabin models and per-module resources.
 /iss/**/*.xml
-/iss/**/*.json
 /iss/**/meshes/
 /iss/**/textures/
+/reports/
+/.iss-*/

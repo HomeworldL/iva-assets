@@ -8,9 +8,8 @@ from pathlib import Path
 import bpy
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from station import (
-    CACHE,
     FBX_SHA256,
     GROUPS,
     METERS_PER_IMPORT_UNIT,
@@ -18,6 +17,7 @@ from station import (
     verified_source,
 )
 
+CACHE = Path(sys.argv[sys.argv.index("--") + 1])
 TEX = CACHE / "textures"
 
 

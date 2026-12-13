@@ -5,8 +5,8 @@
 本舱有 9 个独立扶手 body 和对应的透明中心 site。整站实例 ID 为 190–198，存于视觉 geom 的 `user[0]`。
 
 ~~~sh
-python scripts/view_iss.py --module jlp
-python scripts/view_iss.py --module jlp --collisions
+python scripts/view.py --module jlp
+python scripts/view.py --module jlp --collisions
 ~~~
 
 [坐标与接口](../../../docs/iss-e.md) · [碰撞覆盖](../../../docs/station-contacts.md) · [语义索引](../../../docs/iss-catalog.md)

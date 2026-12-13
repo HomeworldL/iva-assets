@@ -2,76 +2,47 @@
 
 import argparse
 import copy
-import hashlib
 import json
 import os
 import shutil
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
+from contextlib import nullcontext
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import numpy as np
-from catalog import CATALOG, HIERARCHY, SOURCE_ROOT, body_names, catalog
-from frames import measure_frames
-from handrails import identify
-from mjcf_defaults import VISUAL, write_defaults
-from rail_meshes import rail_frame, split_rails
-from scipy.spatial.transform import Rotation
-from station import CACHE, GROUPS, ISS, ROOT, directory, model_path, reference_path
-
-add = ET.SubElement
-
-
-def fmt(v):
-    return " ".join(f"{x:.13g}" for x in v)
-
-
-def save(root, path):
-    write_defaults(root)
-    ET.indent(root, space="  ")
-    path.write_text(ET.tostring(root, encoding="unicode") + "\n", encoding="utf-8")
-
-
-def model(name):
-    top = ET.Element("mujoco", model=name)
-    add(top, "compiler", inertiafromgeom="false", fusestatic="false")
-    return top, add(top, "asset"), add(top, "worldbody")
-
-
-def export_obj(key, part, transform, module):
-    # Blender's split UVs and corner normals have independent OBJ indices.
-    # Keeping original triangle order also permits exact per-corner round-trip checks.
-    a = part.reshape(-1, 8)
-    r = transform[:3, :3]
-    xyz = (a[:, :3] - transform[:3, 3]) @ r
-    nrm = a[:, 3:6] @ r
-    # Blender has 12 undefined corner normals. Preserve the faces and UVs.
-    invalid = np.linalg.norm(nrm, axis=1) < 0.5
-    if invalid.any():
-        triangles = xyz.reshape(-1, 3, 3)
-        normal = np.cross(
-            triangles[:, 1] - triangles[:, 0], triangles[:, 2] - triangles[:, 0]
-        )
-        length = np.linalg.norm(normal, axis=1)
-        normal[length > 0] /= length[length > 0, None]
-        normal[length == 0] = (0, 0, 1)
-        nrm[invalid] = np.repeat(normal, 3, axis=0)[invalid]
-    path = module / "meshes" / (key + ".obj")
-    with path.open("w", encoding="ascii", newline="\n") as file:
-        indices = []
-        for tag, values in [("v", xyz), ("vt", a[:, 6:]), ("vn", nrm)]:
-            unique, inv = np.unique(values, axis=0, return_inverse=True)
-            indices.append(inv.reshape(-1) + 1)
-            np.savetxt(
-                file, unique, fmt=tag + " " + " ".join(["%.10g"] * values.shape[1])
-            )
-        faces = np.stack(indices, axis=1).reshape(-1, 9)
-        np.savetxt(file, faces, fmt="f %d/%d/%d %d/%d/%d %d/%d/%d")
-    return path.relative_to(module).as_posix()
+from builder.catalog import SOURCE_ROOT, body_names, catalog
+from builder.contacts import add_static_modules
+from builder.destiny import build_destiny
+from builder.frames import measure_frames
+from builder.handrails import identify, rail_frame, split_rails
+from builder.mjcf import (
+    VISUAL,
+    add,
+    export_obj,
+    fmt,
+    model,
+    pose,
+    rigid,
+    save,
+    write_defaults,
+)
+from checks.geometry import verify_source
+from checks.mechanisms import verify_models
+from station import (
+    FBX_SHA256,
+    GROUPS,
+    ISS,
+    REPORTS,
+    ROOT,
+    directory,
+    model_path,
+)
 
 
-def make_materials(asset, scene, module, used):
+def make_materials(asset, scene, module, used, textures_dir):
     textures = {}
     roles = (
         ("Base Color", "rgb", 3),
@@ -100,12 +71,7 @@ def make_materials(asset, scene, module, used):
             if identifier not in textures:
                 dest = module / "textures" / filename
                 dest.parent.mkdir(parents=True, exist_ok=True)
-                if (
-                    not dest.exists()
-                    or hashlib.sha256(dest.read_bytes()).hexdigest()
-                    != scene["images"][filename]
-                ):
-                    shutil.copyfile(CACHE / "textures" / filename, dest)
+                shutil.copyfile(textures_dir / filename, dest)
                 add(
                     asset,
                     "texture",
@@ -118,21 +84,6 @@ def make_materials(asset, scene, module, used):
             assert textures[identifier] == (filename, channels)
             add(mat, "layer", role=role, texture=identifier)
         asset.append(mat)
-
-
-def rigid(matrix):
-    w = np.array(matrix, dtype=float)
-    u, _, vt = np.linalg.svd(w[:3, :3])
-    w[:3, :3] = u @ vt
-    assert np.linalg.det(w[:3, :3]) > 0
-    return w
-
-
-def pose(matrix):
-    return {
-        "pos": fmt(matrix[:3, 3]),
-        "quat": fmt(np.roll(Rotation.from_matrix(matrix[:3, :3]).as_quat(), 1)),
-    }
 
 
 def add_rail_bodies(root, key, index):
@@ -160,15 +111,15 @@ def add_rail_bodies(root, key, index):
     return audit
 
 
-def build_module(key, scene, arrays, origin, sites, names, index, rack_visuals):
+def build_module(work, key, scene, arrays, origin, sites, names, index, rack_visuals):
     group = scene["groups"][key]
-    module = directory(key)
+    module = directory(key, work / "iss")
     (module / "meshes").mkdir(exist_ok=True, parents=True)
     top, asset, world = model(key)
     used = {
         m for rec in group["objects"].values() for m in rec.get("parts", {}).values()
     }
-    make_materials(asset, scene, module, used)
+    make_materials(asset, scene, module, used, work / "textures")
     records = dict(group["objects"])
     for obj in group["objects"].values():
         records.update(obj.get("bones", {}))
@@ -212,7 +163,7 @@ def build_module(key, scene, arrays, origin, sites, names, index, rack_visuals):
             if rail:
                 geom.set("user", str(rail["instance_id"]))
                 geom.attrib.update(pose(np.linalg.inv(frame) @ mesh_frame))
-            if geom.get("name") in rack_geoms:
+            if rack_visuals is not None and label in rack_geoms:
                 # Standalone previews retain module-local poses for comparison.
                 visual = copy.deepcopy(geom)
                 visual.attrib.update(pose(np.linalg.inv(local_to_station) @ mesh_frame))
@@ -236,61 +187,66 @@ def build_module(key, scene, arrays, origin, sites, names, index, rack_visuals):
         )
     assert len(list(world.iter("body"))) == len(records)
     audit = add_rail_bodies(root, key, index)
-    save(top, reference_path(key))
-    return audit
+    write_defaults(top)
+    return top, audit
 
 
-def assemble(scene, origins, subtrees):
-    # Merge the material and texture definitions once for the entire station.
+def assemble(scene, origins, models, extra=()):
+    # Keep the FBX asset order. New Destiny parts follow all source assets so
+    # the compiled mesh and material indices match the original operations file.
     top, asset, world = model("iss_e")
     station = add(world, "body", name="iss_e")
-    hierarchy = ET.Element("body", name="iss_e")
     definitions = {}
     slugs = {name: slug for slug, name in GROUPS.items()}
+    additions = []
     for group, record in scene["nodes"].items():
         if record["parent"] != SOURCE_ROOT:
             continue
         key = slugs[group]
-        child = ET.parse(reference_path(key))
+        child = models[key]
         for element in child.find("asset"):
-            kind, name = element.tag, element.get("name")
-            ident = (kind, name)
-            # Compare local definitions before rewriting their module-relative paths.
+            ident = element.tag, element.get("name")
             signature = ET.tostring(element)
             if ident in definitions:
-                if kind == "mesh" or definitions[ident] != signature:
-                    raise ValueError(f"Conflicting {kind} definition: {name}")
+                if element.tag == "mesh" or definitions[ident] != signature:
+                    raise ValueError(f"Conflicting asset {ident}")
                 continue
             definitions[ident] = signature
-            if "file" in element.attrib:
-                path = directory(key).relative_to(ISS) / element.get("file")
-                element.set("file", path.as_posix())
-            asset.append(element)
-        root = child.find("worldbody/body")
-        root.set("pos", fmt(origins[key]))
-        station.append(root)
-        subtree = subtrees[key]
-        subtree.set("pos", fmt(origins[key]))
-        hierarchy.append(subtree)
-    save(top, reference_path())
-    world.clear()
-    world.append(hierarchy)
-    relocate(asset, HIERARCHY.parent)
-    save(top, HIERARCHY)
+            obj = copy.deepcopy(element)
+            if "file" in obj.attrib:
+                path = directory(key).relative_to(ISS) / obj.get("file")
+                obj.set("file", path.as_posix())
+            (additions if element in extra else asset).append(obj)
+        body = copy.deepcopy(child.find("worldbody/body"))
+        body.set("pos", fmt(origins[key]))
+        station.append(body)
+    asset.extend(additions)
+    write_defaults(top)
+    return top
 
 
-def relocate(asset, folder):
+def audit_tree(reference, audits):
+    # The unmodified FBX hierarchy locates each rail under its source owner.
+    doc = copy.deepcopy(reference)
+    root = doc.find("worldbody/body")
+    for i, child in enumerate(root):
+        original = audits[child.get("name")]
+        original.set("pos", child.get("pos"))
+        root[i] = original
+    return doc
+
+
+def relocate(asset, folder, station_dir):
     for entry in asset:
         if "file" in entry.attrib:
-            path = ISS / entry.get("file")
+            path = station_dir / entry.get("file")
             entry.set("file", Path(os.path.relpath(path, folder)).as_posix())
 
 
-def export_racks(index, rack_visuals):
+def export_racks(station, index, rack_visuals, work):
     # Generate standalone views using the same meshes, in the owning module frame.
-    station = ET.parse(reference_path())
     for label, rack in index["racks"].items():
-        path = ROOT / rack["xml"]
+        path = work / "racks" / (label + ".xml")
         path.parent.mkdir(exist_ok=True, parents=True)
         top, asset, world = model(label)
         body = add(world, "body", name=label)
@@ -307,8 +263,9 @@ def export_racks(index, rack_visuals):
         for entry in station.find("asset"):
             if entry.get("name") in keep[entry.tag]:
                 asset.append(copy.deepcopy(entry))
-        relocate(asset, path.parent)
+        relocate(asset, path.parent, work / "iss")
         body.extend(copy.deepcopy(selected))
+        write_defaults(top)
         save(top, path)
 
 
@@ -336,30 +293,96 @@ def blender_executable(explicit):
     )
 
 
-def build_references():
-    """Build geometry and labels from a single extraction before validation."""
-    scene = json.loads((CACHE / "source.json").read_bytes())
-    with np.load(CACHE / "reference.npz") as arrays:
-        origins, sites = measure_frames(scene, arrays)
-        names = body_names(scene)
-        index = catalog(scene, origins)
-        identify(index, arrays)
-        arrays = dict(arrays)
-        split_rails(arrays, index)
-        rack_visuals = {}
-        subtrees = {
-            key: build_module(
-                key, scene, arrays, origins[key], sites[key], names, index, rack_visuals
-            )
-            for key in GROUPS
-        }
-    del arrays  # Release the FBX corner arrays before compiling the models.
-    assemble(scene, origins, subtrees)
-    export_racks(index, rack_visuals)
-    CATALOG.write_text(
-        json.dumps(index, indent=2, allow_nan=False) + "\n", encoding="utf-8"
+def publish(work, models):
+    # Publish only files referenced by the final models. Source-only cabinet
+    # meshes stay in the scratch directory with the extraction.
+    stage = work / "iss"
+    resources = set()
+    for key, root in models.items():
+        folder = model_path(key, stage).parent
+        for item in root.find("asset"):
+            if item.get("file"):
+                path = folder / item.get("file")
+                assert (
+                    path.resolve().is_relative_to(folder.resolve()) and path.is_file()
+                ), path
+                resources.add(path)
+    for path in [*sorted(resources), *(model_path(key, stage) for key in models)]:
+        dest = ISS / path.relative_to(stage)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(path, dest)
+
+
+def build(work, inspect=False, render=False):
+    print("2/4  Measuring frames and partitioning the FBX", flush=True)
+    scene = json.loads((work / "source.json").read_bytes())
+    assert scene["sha256"] == FBX_SHA256
+    with np.load(work / "reference.npz") as archive:
+        arrays = dict(archive)
+    origins, sites = measure_frames(scene, arrays)
+    names = body_names(scene)
+    index = catalog(scene, origins)
+    identify(index, arrays)
+    split_rails(arrays, index)
+    rack_visuals = {} if inspect else None
+    models, audits = {}, {}
+    for key in GROUPS:
+        models[key], audits[key] = build_module(
+            work,
+            key,
+            scene,
+            arrays,
+            origins[key],
+            sites[key],
+            names,
+            index,
+            rack_visuals,
+        )
+    reference = assemble(scene, origins, models)
+    hierarchy = audit_tree(reference, audits)
+    print("3/4  Checking FBX faces, frames, materials and labels", flush=True)
+    if inspect:
+        export_racks(reference, index, rack_visuals, work)
+    stage = work / "iss"
+    verify_source(
+        scene,
+        arrays,
+        origins,
+        sites,
+        index,
+        models,
+        reference,
+        hierarchy,
+        stage,
+        work if inspect else None,
     )
-    return len(index["racks"])
+
+    print("4/4  Fitting mechanisms and validating contacts", flush=True)
+    # Preserve source bodies for the independent post-build comparison.
+    visuals = {
+        key: copy.deepcopy(doc.find("worldbody/body")) for key, doc in models.items()
+    }
+    visuals[None] = reference.find("worldbody/body")
+    destiny = models["destiny"]
+    assets = destiny.find("asset")
+    original = set(assets)
+    slots, meta = build_destiny(
+        destiny, directory("destiny", stage), index, scene, arrays
+    )
+    if inspect:
+        (work / "destiny-provenance.json").write_text(
+            json.dumps({"slots": slots, "geometry": meta}, indent=2, allow_nan=False),
+            encoding="utf8",
+        )
+    add_static_modules(models, index, arrays, scene)
+    models[None] = assemble(scene, origins, models, set(assets) - original)
+    for key, doc in models.items():
+        doc.insert(1, ET.Element("option", gravity="0 0 0"))
+        write_defaults(doc)
+        save(doc, model_path(key, stage))
+    verify_models(stage, visuals, index, slots, meta, arrays, render)
+    publish(work, models)
+    print(f"Verified {len(models)} models. Entry point: {model_path()}")
 
 
 def main():
@@ -367,43 +390,41 @@ def main():
     parser.add_argument(
         "--blender", help="Blender executable (also BLENDER_EXE or PATH)"
     )
+    parser.add_argument("--render", action="store_true", help="check 15 Filament views")
     parser.add_argument(
-        "--render", action="store_true", help="also check 15 Filament views on a GPU"
+        "--keep-intermediate",
+        action="store_true",
+        help="retain the FBX extraction, inspection models and reports in reports/source",
     )
     args = parser.parse_args()
     if not __debug__:
-        parser.error("Python optimization disables validation. Run without -O.")
-    print("1/4  Reading NASA ISS E with Blender", flush=True)
-    subprocess.run(
-        [
-            blender_executable(args.blender),
-            "-b",
-            "--factory-startup",
-            "--disable-autoexec",
-            "--python-exit-code",
-            "1",
-            "-P",
-            "scripts/extract_iss.py",
-        ],
-        cwd=ROOT,
-        check=True,
-    )
-    print("2/4  Building PBR modules and assembly", flush=True)
-    rack_count = build_references()
-    print("3/4  Validating source, geometry, hierarchy and materials", flush=True)
-    cmd = [sys.executable, "scripts/check_iss.py"]
-    if args.render:
-        cmd.append("--render")
-    subprocess.run(cmd, cwd=ROOT, check=True)
-    print(
-        "4/4  Building and validating station contacts and Destiny mechanisms",
-        flush=True,
-    )
-    subprocess.run([sys.executable, "scripts/destiny.py"], cwd=ROOT, check=True)
-    subprocess.run([sys.executable, "scripts/check_destiny.py"], cwd=ROOT, check=True)
-    print(
-        f"Verified {len(GROUPS) + 1} runtime models against FBX references, hierarchy and {rack_count} rack views. Assembly: {model_path()}"
-    )
+        parser.error("Run without -O to enable validation")
+    os.chdir(ROOT)
+    if args.keep_intermediate:
+        folder = REPORTS / "source"
+        folder.mkdir(parents=True, exist_ok=True)
+        workspace = nullcontext(folder)
+    else:
+        workspace = TemporaryDirectory(dir=ROOT, prefix=".iss-")
+    with workspace as folder:
+        work = Path(folder)
+        print("1/4  Reading NASA ISS E with Blender", flush=True)
+        subprocess.run(
+            [
+                blender_executable(args.blender),
+                "-b",
+                "--factory-startup",
+                "--disable-autoexec",
+                "--python-exit-code",
+                "1",
+                "-P",
+                "scripts/builder/extract.py",
+                "--",
+                str(work.relative_to(ROOT)),
+            ],
+            check=True,
+        )
+        build(work, args.keep_intermediate, args.render)
 
 
 if __name__ == "__main__":

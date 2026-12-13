@@ -1,10 +1,10 @@
-"""Destiny operation-only rack partitions and simplified cabin contact geometry."""
+"""Destiny rack partitions and simplified cabin contact geometry."""
 
 from itertools import product
 
 import numpy as np
-from build_iss import fmt, pose, rigid
-from destiny_parts import (
+from builder.contacts import add_rails
+from builder.destiny_parts import (
     ADD,
     DRAWERS,
     PART,
@@ -16,10 +16,8 @@ from destiny_parts import (
     moving,
     point,
 )
-from handrails import components
-from mjcf_defaults import COLLISION, VISUAL
-from rail_meshes import unpack
-from station_contacts import add_rails
+from builder.handrails import components, unpack
+from builder.mjcf import COLLISION, VISUAL, fmt, pose, rigid
 
 # Right-handed rack axes: +X toward Harmony, +Y into the rack, +Z along the face.
 NORMAL = {"P": (0, 1, 0), "S": (0, -1, 0), "O": (0, 0, 1), "D": (0, 0, -1)}
@@ -464,12 +462,11 @@ def build_cabin(root, slots, index, scene, ref, origin, mesh, keep, cut, groups)
     data = {
         "replaced": [g.get("name") for g in old.values()],
         "source_visuals": {},
-        "moving_visuals": [],
         "mechanisms": [],
         "rail_bodies": shell(root, asset, index, ref, origin),
     }
 
-    def visual(parent, src, tri, tf, moves=False, original=None):
+    def visual(parent, src, tri, tf, original=None):
         if not len(tri):
             return
         name = parent.get("name") + "_skin_" + src.split("__")[-1]
@@ -484,8 +481,6 @@ def build_cabin(root, slots, index, scene, ref, origin, mesh, keep, cut, groups)
             material=old[src].get("material"),
         )
         data["source_visuals"][label] = src
-        if moves:
-            data["moving_visuals"].append(label)
 
     for label, slot in slots.items():
         key = label[-2:]
@@ -539,7 +534,7 @@ def build_cabin(root, slots, index, scene, ref, origin, mesh, keep, cut, groups)
                 data["mechanisms"].append(child.get("name"))
                 for src, t in sources.items():
                     sources[src], moved = split_faces(t, center, rot, rect)
-                    visual(child, src, moved, frame(center + rot @ offset, rot), True)
+                    visual(child, src, moved, frame(center + rot @ offset, rot))
                 assert child.find("geom[@type='mesh']") is not None, child.get("name")
         else:
             fixed_front(key, body, cx, enclosing, groups, root, rot)
@@ -573,7 +568,7 @@ def build_cabin(root, slots, index, scene, ref, origin, mesh, keep, cut, groups)
         side = np.sign(np.fromstring(parent.get("pos"), sep=" ")[0])
         child, offset = panel(parent, name + "_door", rect, "door", side, lo[1])
         visual(parent, src, t[~front], tf)
-        visual(child, src, t[front], tf @ frame(offset, np.eye(3)), True)
+        visual(child, src, t[front], tf @ frame(offset, np.eye(3)))
         slots["LAB1P4"]["mechanisms"].append(child.get("name"))
         data["mechanisms"].append(child.get("name"))
     return data

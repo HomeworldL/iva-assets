@@ -13,13 +13,13 @@
 
 ## 尺度约定
 
-[提取脚本](../scripts/extract_iss.py) 对 Blender 导入的顶点、对象和骨骼平移统一乘 0.1。OBJ、MJCF 和相机预设都以米表示，无需再次缩放。该比例只适用于固定版本的 ISS E FBX，未经实物标定。
+[提取脚本](../scripts/builder/extract.py) 对 Blender 导入的顶点、对象和骨骼平移统一乘 0.1。OBJ、MJCF 和相机预设都以米表示，无需再次缩放。该比例只适用于固定版本的 ISS E FBX，未经实物标定。
 
 整站可视包围盒为 22.665 × 20.585 × 8.539 m。Destiny、Harmony 的 X 向跨度分别为 8.383 m 和 6.181 m，Kibo 的 Y 向跨度为 10.334 m。验收脚本在单舱和整站分别检查 Destiny 的跨度。
 
 ## 局部坐标与接口
 
-[frames.py](../scripts/frames.py) 从 ISS E 网格计算局部原点和接口。这些是项目定义的几何参考，未经 NASA 实物接口标定。所有分组轴向与整站平行。单舱根位姿为单位变换，整站只在对应根节点写入平移 `O`，因此 `p_station = O + p_local`。下级对象保持原装配位置。用整站坐标访问独立舱段时需先减去 `O`。
+[frames.py](../scripts/builder/frames.py) 从 ISS E 网格计算局部原点和接口。这些是项目定义的几何参考，未经 NASA 实物接口标定。所有分组轴向与整站平行。单舱根位姿为单位变换，整站只在对应根节点写入平移 `O`，因此 `p_station = O + p_local`。下级对象保持原装配位置。用整站坐标访问独立舱段时需先减去 `O`。
 
 | 分组 | 原点依据 |
 |---|---|
@@ -88,17 +88,18 @@
 
 ## 重新生成与验收
 
-按 [README](../README.md) 下载并构建。构建前核对 [FBX 的 SHA-256](../scripts/station.py)。默认验收无需图形窗口。可用 `python scripts/build_iss.py --render` 增加 15 个渲染视角，用 `python scripts/view_iss.py --smoke` 检查窗口回读和切换。
+按 [README](../README.md) 下载并构建。构建前核对 [FBX 的 SHA-256](../scripts/station.py)。默认验收无需图形窗口。可用 `python scripts/build.py --render` 增加 15 个渲染视角，用 `python scripts/view.py --smoke` 检查窗口回读和切换。
 
-验收报告保存在 `build/iss_e/` 下。
+默认构建先在临时目录验收，随后只复制最终模型及其引用的网格和贴图。需要查阅原始面号时使用 `--keep-intermediate`，以下文件位于 `reports/source/`。
 
 | 文件 | 核验内容 |
 |---|---|
-| `hierarchy.csv` | 源 FBX ID、类型、原名、父级及核对版 MJCF 对应节点 |
-| `source-check.json` | 直接解析 FBX 连接表、逐网格三角面、材质归属和内嵌图片指纹，核对整站输出，列出分组根改名映射 |
-| `verification.json` | 13 个独立分组、两种整站层级、机柜及索引的验收结果，包含换算系数、当前模型坐标下的包围盒、整站原点偏移、接口名称、尺寸、位姿、位置、有效法线、UV、PBR 材质及贴图绑定 |
-| `renders/` | 仅在启用 `--render` 后生成的 15 个检查视角 |
+| `hierarchy.csv` | 源 FBX ID、原名、父级和 MJCF 名称 |
+| `verification.json` | 原始面数、材质、坐标、舱段、机柜与贴图指纹核对结果 |
+| `provenance.json` | 源节点到几何和扶手的映射、支座候选、分割面序 |
+| `destiny-provenance.json` | 24 个柜位及其设备关联、机构推定依据、原始网格拆面范围 |
+| `racks/` | 34 个源几何独立检查视图，依赖同目录树中的网格 |
 
 整站检查 1,423,581 个三角面角点，相对换算后 Blender 导入数据的最大位置偏差必须小于 0.000004 m。原件中有 12 个无效角点法线。Columbus 的两片贴章按几何法线补齐，Harmony 的两片零面积三角面使用备用方向。所有面保留，无效法线不计入有效法线比较。
 
-原始输入、派生 XML、OBJ、PNG 和 build 目录均由 Git 忽略。
+原始输入、派生 XML、OBJ、PNG 和 reports 目录均由 Git 忽略。

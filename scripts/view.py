@@ -1,7 +1,6 @@
 """Inspect the MJCF in MuJoCo with an orbit camera and interior presets."""
 
 import argparse
-import json
 import math
 import os
 from typing import NamedTuple
@@ -9,10 +8,9 @@ from typing import NamedTuple
 import glfw
 import mujoco as mj
 import numpy as np
-from catalog import CATALOG
 from load_model import prepare_model
 from OpenGL import GL
-from station import CACHE, GROUPS, ROOT, VIEWS, model_path
+from station import GROUPS, REPORTS, ROOT, VIEWS, model_path
 
 
 class View(NamedTuple):
@@ -190,10 +188,10 @@ def render_views(m, d):
     """Optional Filament checks for the station, independent of the interactive viewer."""
     from PIL import Image
 
-    output = CACHE / "renders"
-    output.mkdir(exist_ok=True)
+    output = REPORTS / "renders"
+    output.mkdir(exist_ok=True, parents=True)
     engine = Filament(m, d)
-    sc = mj.MjvScene(m, maxgeom=2000)
+    sc = mj.MjvScene(m, maxgeom=max(2000, m.ngeom + m.nsite))
     images = {}
     for view in presets(d):
         cam = camera_at(m, view)
@@ -604,10 +602,13 @@ def main():
         args.module = "destiny"
     path = model_path(args.module)
     if args.rack:
-        racks = json.loads(CATALOG.read_bytes())["racks"]
+        racks = {p.stem: p for p in (REPORTS / "source/racks").glob("*.xml")}
         if args.rack not in racks:
-            parser.error("Available racks: " + ", ".join(sorted(racks)))
-        path = ROOT / racks[args.rack]["xml"]
+            parser.error(
+                "Build with --keep-intermediate. Available racks: "
+                + ", ".join(sorted(racks))
+            )
+        path = racks[args.rack]
     if args.smoke and not __debug__:
         parser.error("Run without -O to enable checks")
     if not glfw.init():

@@ -1,6 +1,6 @@
 # ISS E 命名与实例标注
 
-[构建与原点定义](iss-e.md) · [名称规则](../scripts/catalog.py) · [扶手识别](../scripts/handrails.py) · [验收](../scripts/check_iss.py)
+[构建与原点定义](iss-e.md) · [名称规则](../scripts/builder/catalog.py) · [扶手识别](../scripts/builder/handrails.py) · [验收](../scripts/checks/geometry.py)
 
 [整站与单舱](../iss/README.md) 均包含接触几何，只有 [Destiny](../iss/modules/destiny/README.md) 含活动机构。加载时可以按任务冻结关节。
 
@@ -21,7 +21,7 @@ MuJoCo 数值 ID 随加载范围及编译选项变化。按名称查找对象，
 
 ## 扶手
 
-[分离脚本](../scripts/rail_meshes.py) 在原始节点下增加 248 个独立静态 body。每个 body 坐标系以杆件中心为原点，+X 沿杆件长轴。visual 和透明中心 site 写入时均使用单位局部变换。视觉 geom 的 `user[0]` 为稳定实例 ID。背景为 0，Cupola 每根扶手的握杆和支座共用编号。248 个实例对应 258 个带标注的视觉 geom。碰撞件不参与分割。没有扶手的单舱可以没有自定义 geom 字段。
+[分离脚本](../scripts/builder/handrails.py) 在原始节点下增加 248 个独立静态 body。每个 body 坐标系以杆件中心为原点，+X 沿杆件长轴。visual 和透明中心 site 写入时均使用单位局部变换。视觉 geom 的 `user[0]` 为稳定实例 ID。背景为 0，Cupola 每根扶手的握杆和支座共用编号。248 个实例对应 258 个带标注的视觉 geom。碰撞件不参与分割。没有扶手的单舱可以没有自定义 geom 字段。
 
 | 舱段 | 根数 | 整站实例 ID |
 |---|---:|---:|

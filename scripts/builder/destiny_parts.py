@@ -3,8 +3,7 @@
 import xml.etree.ElementTree as ET
 
 import numpy as np
-from build_iss import fmt
-from mjcf_defaults import VISUAL
+from builder.mjcf import VISUAL, fmt
 
 ADD = ET.SubElement
 ER = "destiny_express_07"

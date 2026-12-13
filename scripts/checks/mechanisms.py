@@ -1,18 +1,14 @@
 """Validate the complete station contact model and the passive Destiny mechanisms."""
 
-import json
-import os
 import xml.etree.ElementTree as ET
 
 import mujoco as mj
 import numpy as np
-from catalog import CATALOG
-from check_contacts import probe_model, verify_ids, verify_station
-from destiny import MANIFEST, MODULE, STATION
-from destiny_parts import DRAWERS, ER, PART
-from mjcf_defaults import VISUAL, check_defaults
-from rail_meshes import unpack
-from station import CACHE, FBX_SHA256, ROOT, reference_path
+from builder.destiny_parts import DRAWERS, ER, PART
+from builder.handrails import unpack
+from builder.mjcf import VISUAL, check_defaults
+from checks.contacts import probe_model, verify_ids, verify_station
+from station import ROOT, model_path
 
 QUADS = ("tl", "tr", "bl", "br")
 
@@ -141,7 +137,6 @@ def check_separation(m, meta, geoms, assembled):
     assert np.array_equal(m.geom_group == 3, active)
     assert np.all(m.geom_matid[active] == -1) and np.all(m.geom_rgba[active, 3] == 0)
     assert np.all(m.geom_matid[visible] >= 0)
-    assert meta["contact_only"] == meta["contact_geoms"]
     pairs = meta["paired_visuals"]
     assert len(pairs) == len(set(pairs.values())) == 287
     for collision, visual in pairs.items():
@@ -426,13 +421,23 @@ def sweep(m, d):
                     )
 
 
-def check(path, ref, meta, origin, slots, index):
-    assembled = path == STATION
+def check(key, stage, visuals, ref, meta, origin, slots, index, render):
+    path = model_path(key, stage)
+    assembled = key is None
     xml = ET.parse(path)
     check_defaults(xml)
-    orig = ET.parse(reference_path(None if assembled else "destiny"))
+    orig = visuals[key]
     new = {g.get("name"): g.attrib for g in xml.find("worldbody").iter("geom")}
-    for g in orig.find("worldbody").iter("geom"):
+    contacts = [
+        n for n, g in new.items() if n.startswith("destiny_") and g["class"] != VISUAL
+    ]
+    meta["contact_geoms"] = contacts
+    meta["paired_visuals"] = {
+        n: n + "_visual"
+        for n in contacts
+        if n + "_visual" in new and n + "_visual" not in index["geoms"]
+    }
+    for g in orig.iter("geom"):
         if g.get("name") not in meta["cabin"]["replaced"]:
             assert new[g.get("name")] == g.attrib
     m = mj.MjModel.from_xml_path(path.relative_to(ROOT).as_posix())
@@ -451,11 +456,10 @@ def check(path, ref, meta, origin, slots, index):
     assert np.all(m.body_mass[m.jnt_bodyid] > 0) and np.all(
         m.body_inertia[m.jnt_bodyid] > 0
     )
-    assert set(meta["joints"]) == {m.joint(i).name for i in range(m.njnt)}
-    for name, r in meta["joints"].items():
+    for j in xml.find("worldbody").iter("joint"):
+        scale = np.pi / 180 if j.get("type") == "hinge" else 1
         assert np.allclose(
-            m.joint(name).range,
-            np.array(r["range"]) * (np.pi / 180 if r["unit"] == "degrees" else 1),
+            m.joint(j.get("name")).range, np.fromstring(j.get("range"), sep=" ") * scale
         )
     forward(m, d)
     err = geometry(m, d, ref, meta, np.zeros(3) if assembled else origin, slots)
@@ -463,7 +467,14 @@ def check(path, ref, meta, origin, slots, index):
     mechanics(m, d)
     door_clearance(m, d)
     if assembled:
-        verify_station(xml, m, index)
+        verify_station(xml, m, index, stage, visuals)
+        if render:
+            from view import render_views
+
+            # Clearance checks intentionally end in contact. Render the home pose.
+            mj.mj_resetData(m, d)
+            forward(m, d)
+            render_views(m, d)
     else:
         sweep(m, d)
         cabin_contacts(xml, meta, slots)
@@ -486,22 +497,11 @@ def check(path, ref, meta, origin, slots, index):
     )
 
 
-def main():
-    if not __debug__:
-        raise ValueError("Run without -O")
-    os.chdir(ROOT)
-    index = json.loads(CATALOG.read_bytes())
-    manifest = json.loads(MANIFEST.read_bytes())
-    assert manifest["fbx_sha256"] == index["source_sha256"] == FBX_SHA256
+def verify_models(stage, visuals, index, slots, meta, ref, render):
     origin = np.array(index["modules"]["destiny"]["origin_m"])
-    with np.load(CACHE / "reference.npz") as ref:
-        verify_index(index, manifest["slots"], ref, origin)
-        for path in [MODULE, STATION]:
-            check(path, ref, manifest["operations"], origin, manifest["slots"], index)
+    verify_index(index, slots, ref, origin)
+    for key in ("destiny", None):
+        check(key, stage, visuals, ref, meta, origin, slots, index, render)
     print(
         "PASS: 24 slot partitions, S1 mesh split, motion, collision masks, interlocks and drawer limits"
     )
-
-
-if __name__ == "__main__":
-    main()

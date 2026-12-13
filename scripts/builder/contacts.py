@@ -1,25 +1,17 @@
 """Simplified static interior contacts for the pinned ISS E mesh, in metres."""
 
-import copy
 import xml.etree.ElementTree as ET
 from itertools import product
 
 import numpy as np
-from build_iss import fmt, pose, rigid, save
-from frames import RINGS
-from mjcf_defaults import COLLISION
-from rail_meshes import unpack
+from builder.frames import RINGS
+from builder.handrails import unpack
+from builder.mjcf import COLLISION, fmt, pose, rigid
 from scipy.spatial.transform import Rotation
-from station import GROUPS, model_path, reference_path
+from station import GROUPS
 
 X, Y, Z = range(3)
 BASIS = np.eye(3)
-
-
-def save_operations(xml, key=None):
-    """Apply the same zero-gravity setting to every standalone and assembled model."""
-    xml.insert(1, ET.Element("option", gravity="0 0 0"))
-    save(xml, model_path(key))
 
 
 def primitive(body, tag, pos, dims, rotation=None, kind="box"):
@@ -274,13 +266,12 @@ def shell(m, key):
         raise KeyError(key)
 
 
-def add_static_modules(station, index, ref, scene):
+def add_static_modules(models, index, ref, scene):
     """Emit standalone and assembled contacts from exactly the same body trees."""
     for key in GROUPS:
         if key == "destiny":
             continue
-        xml = ET.parse(reference_path(key)).getroot()
-        module = xml.find("worldbody/body")
+        module = models[key].find("worldbody/body")
         if key == "connectors":
             connectors(module, ref)
         else:
@@ -307,6 +298,3 @@ def add_static_modules(station, index, ref, scene):
                     dims,
                     rot,
                 )
-        save_operations(xml, key)
-        target = station.find(f"worldbody/body/body[@name='{key}']")
-        target[:] = copy.deepcopy(list(module))

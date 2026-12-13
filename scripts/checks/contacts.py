@@ -6,9 +6,9 @@ from itertools import pairwise
 
 import mujoco as mj
 import numpy as np
-from frames import RINGS
-from mjcf_defaults import COLLISION, VISUAL, check_defaults
-from station import GROUPS, ROOT, model_path, reference_path
+from builder.frames import RINGS
+from builder.mjcf import COLLISION, VISUAL, check_defaults
+from station import GROUPS, ROOT, model_path
 
 # Points inside each hull in module coordinates. Branch passages are tested
 # separately; these sections should be enclosed on all sides.
@@ -47,16 +47,15 @@ def verify_ids(model, index, module=None):
         } == expected
 
 
-def verify_modules(xml, model, index):
-    """The operations variants must be additive and assemble without pose changes."""
+def verify_modules(xml, model, index, stage, visuals):
+    """Adding contacts must preserve the FBX visuals and assembly transforms."""
     names = set()
     for key in GROUPS:
         if key == "destiny":
             continue
-        path = model_path(key)
+        path = model_path(key, stage)
         tree = ET.parse(path)
         check_defaults(tree)
-        source = ET.parse(reference_path(key))
         body = tree.find("worldbody/body")
         assembled = xml.find(f"worldbody/body/body[@name='{key}']")
         original = copy.deepcopy(body)
@@ -67,7 +66,7 @@ def verify_modules(xml, model, index):
                     names.add(g.get("name"))
                     parent.remove(g)
 
-        assert canonical(original) == canonical(source.find("worldbody/body")), key
+        assert canonical(original) == canonical(visuals[key]), key
         local = mj.MjModel.from_xml_path(path.relative_to(ROOT).as_posix())
         verify_ids(local, index, key)
         assert local.njnt == local.nv == local.nu == 0
@@ -163,7 +162,7 @@ def verify_rails(xml, model, index):
     assert np.allclose(d.qvel[-6:-3], [0.1, 0, 0]) and not d.warning.number.any()
 
 
-def verify_enclosure(touch, origins, ray):
+def verify_enclosure(touch, origins, ray, stage):
     """Sample walls and connector bores, then probe the seams with oblique rays."""
     rays = 0
     interiors = [origins[k] for k in ("unity", "harmony", "tranquility")]
@@ -186,7 +185,7 @@ def verify_enclosure(touch, origins, ray):
                     name,
                 )
                 rays += 1
-    _, rings, ring_touch = probe_model(ET.parse(model_path("connectors")), 0.1)
+    _, rings, ring_touch = probe_model(ET.parse(model_path("connectors", stage)), 0.1)
     for i in range(len(RINGS)):
         prefix = f"connectors_ring_{i:03}"
         a, b = [rings.site(prefix + "_" + side).xpos.copy() for side in ("neg", "pos")]
@@ -263,8 +262,8 @@ def verify_closed_hatches(xml, model, d, touch, origins, ray):
         assert 0 < dist < 2 and name.endswith("_closed_collision"), (key, dist, name)
 
 
-def verify_station(xml, model, index):
-    count = verify_modules(xml, model, index)
+def verify_station(xml, model, index, stage, visuals):
+    count = verify_modules(xml, model, index, stage, visuals)
     verify_rails(xml, model, index)
     origins = {k: np.array(r["origin_m"]) for k, r in index["modules"].items()}
     m, d, touch = probe_model(xml, 0.1)
@@ -278,7 +277,7 @@ def verify_station(xml, model, index):
         dist = mj.mj_ray(m, d, p, vec, group, 1, -1, geom)
         return dist, m.geom(geom[0]).name if dist >= 0 else None
 
-    rays, oblique = verify_enclosure(touch, origins, ray)
+    rays, oblique = verify_enclosure(touch, origins, ray, stage)
     samples = verify_routes(touch)
     verify_closed_hatches(xml, model, d, touch, origins, ray)
     print(

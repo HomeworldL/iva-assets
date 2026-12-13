@@ -1,42 +1,34 @@
 """Validate all autonomous MJCF files and the assembled station against FBX corners."""
 
-import argparse
+import copy
 import csv
 import hashlib
 import json
-import os
 import xml.etree.ElementTree as ET
 from collections import Counter
 from pathlib import Path
 
 import mujoco as mj
 import numpy as np
-from catalog import CATALOG, HIERARCHY, SOURCE_ROOT, body_names, catalog
-from frames import RINGS, measure_frames
-from handrails import identify
-from mjcf_defaults import check_defaults
-from rail_meshes import COUNTS, split_rails, unpack
+from builder.catalog import SOURCE_ROOT, body_names
+from builder.frames import RINGS
+from builder.handrails import COUNTS, unpack
+from builder.mjcf import check_defaults
 from station import (
-    CACHE,
-    FBX_SHA256,
     GROUPS,
-    ISS,
     METERS_PER_IMPORT_UNIT,
     ROOT,
     directory,
-    reference_path,
-    verified_source,
 )
 
 GROUP_ROOTS = {source: key for key, source in GROUPS.items()}
 
 
-def check_tree(path, model, scene, key, detailed, index):
+def check_tree(tree, model, scene, key, detailed, index):
     names = body_names(scene)
     assert scene["scale"] == METERS_PER_IMPORT_UNIT, (
         "Rebuild the FBX cache at the current scale"
     )
-    tree = ET.parse(path)
     check_defaults(tree)
     assert {e.tag for e in tree.iter()} <= {
         "mujoco",
@@ -221,20 +213,13 @@ def check_group(
 
 
 def check_model(
-    scene, ref, origins, sites, index, key=None, render=False, detailed=False
+    tree, stage, scene, ref, origins, sites, index, key=None, detailed=False
 ):
     assembled = key is None
-    path = HIERARCHY if detailed else reference_path(key)
-    if detailed:
-        model = mj.MjModel.from_xml_path(path.relative_to(ROOT).as_posix())
-    else:
-        tree = ET.parse(path)
-        tree.find("compiler").set(
-            "assetdir", (directory(key) if key else ISS).relative_to(ROOT).as_posix()
-        )
-        model = mj.MjModel.from_xml_string(
-            ET.tostring(tree.getroot(), encoding="unicode")
-        )
+    base = directory(key, stage) if key else stage
+    xml = copy.deepcopy(tree)
+    xml.find("compiler").set("assetdir", base.relative_to(ROOT).as_posix())
+    model = mj.MjModel.from_xml_string(ET.tostring(xml, encoding="unicode"))
     data = mj.MjData(model)
     mj.mj_forward(model, data)
     assert not (
@@ -242,7 +227,7 @@ def check_model(
         or model.geom_conaffinity.any()
         or model.body_mass.any()
     )
-    count = check_tree(path, model, scene, key, detailed, index)
+    count = check_tree(tree, model, scene, key, detailed, index)
     assert model.nv == 0
     check_materials(model, scene)
     groups = {
@@ -325,10 +310,6 @@ def check_model(
             assert np.linalg.norm(port.xpos - ring.xpos) < 1e-8
             relative = ring.xmat.reshape(3, 3).T @ port.xmat.reshape(3, 3)
             assert np.linalg.norm(relative - np.diag([1, -1, -1])) < 1e-6
-    if render:
-        from view_iss import render_views
-
-        stats["images"] = render_views(model, data)
     return stats
 
 
@@ -353,11 +334,10 @@ def check_materials(model, scene):
                 assert tex < 0
 
 
-def check_source(scene):
+def check_source(scene, doc, stage, reports):
     """Check XML, OBJ and PNG files against raw FBX records before compilation."""
     raw, nodes = scene["raw"], scene["nodes"]
     names = body_names(scene)
-    doc = ET.parse(HIERARCHY)
     asset = doc.find("asset")
     roots = {
         name for name, x in nodes.items() if x["parent"] == "ISS_Assembled_Interior"
@@ -368,9 +348,7 @@ def check_source(scene):
     bodies = {source_names[b.get("name")]: b for b in doc.iter("body")}
     assert set(bodies) == set(nodes) and len(list(doc.iter("body"))) == 322
     assert {m.get("name") for m in asset.findall("material")} == set(raw["materials"])
-    meshes = {
-        m.get("name"): HIERARCHY.parent / m.get("file") for m in asset.findall("mesh")
-    }
+    meshes = {m.get("name"): stage / m.get("file") for m in asset.findall("mesh")}
     rows = {}
     for name, b in [(None, doc.find("worldbody")), *bodies.items()]:
         children = [source_names[child.get("name")] for child in b.findall("body")]
@@ -397,14 +375,17 @@ def check_source(scene):
                 count += sum(line.startswith(b"f ") for line in f)
         assert count == raw["faces"].get(name, 0), name
     used = {
-        hashlib.sha256((HIERARCHY.parent / t.get("file")).read_bytes()).hexdigest()
+        hashlib.sha256((stage / t.get("file")).read_bytes()).hexdigest()
         for t in asset.findall("texture")
     }
     assert used == set(raw["embedded"])
-    with (CACHE / "hierarchy.csv").open("w", encoding="utf-8-sig", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=list(next(iter(rows.values()))))
-        writer.writeheader()
-        writer.writerows(rows[name] for name in bodies)
+    if reports:
+        with (reports / "hierarchy.csv").open(
+            "w", encoding="utf-8-sig", newline=""
+        ) as f:
+            writer = csv.DictWriter(f, fieldnames=list(next(iter(rows.values()))))
+            writer.writeheader()
+            writer.writerows(rows[name] for name in bodies)
     return {
         "sha256": scene["sha256"],
         "fbx_version": raw["version"],
@@ -453,7 +434,7 @@ def check_partition(index, ref):
         assert r["assembly_faces"] == index["geoms"][r["geom"]]["source_faces"]
 
 
-def check_catalog(scene, ref, origins, index):
+def check_catalog(scene, ref, origins, index, reference, reports):
     assert index["schema"] == 4
     assert len(index["nodes"]) == 322 and len(index["geoms"]) == 594
     for geom in index["geoms"].values():
@@ -506,13 +487,17 @@ def check_catalog(scene, ref, origins, index):
     assert sum(len(r["members"]) for r in express) == 97
     assert sum(len(r["drawers"]) for r in express) == 13
     station = {
-        g.get("name"): g.attrib
-        for g in ET.parse(reference_path()).find("worldbody").iter("geom")
+        g.get("name"): g.attrib for g in reference.find("worldbody").iter("geom")
     }
     assert station.keys() == index["geoms"].keys()
     rack_geoms = set()
     for name, rack in racks.items():
-        path = ROOT / rack["xml"]
+        assert rack_geoms.isdisjoint(rack["geoms"])
+        rack_geoms.update(rack["geoms"])
+        assert set(rack["geoms"]) <= station.keys()
+        if not reports:
+            continue
+        path = reports / "racks" / (name + ".xml")
         tree = ET.parse(path)
         check_defaults(tree)
         geoms = tree.findall("worldbody//geom")
@@ -522,9 +507,7 @@ def check_catalog(scene, ref, origins, index):
                 g.get(k) == v for k, v in target.items() if k not in ("pos", "quat")
             )
         assert {g.get("name") for g in geoms} == set(rack["geoms"])
-        assert rack_geoms.isdisjoint(rack["geoms"])
-        rack_geoms.update(rack["geoms"])
-        model = mj.MjModel.from_xml_path(rack["xml"])
+        model = mj.MjModel.from_xml_path(path.relative_to(ROOT).as_posix())
         assert model.nbody == 2 and model.body(1).name == name
         assert model.nv == model.njnt == model.nsite == 0
         assert model.ngeom == len(rack["geoms"])
@@ -555,17 +538,10 @@ def check_catalog(scene, ref, origins, index):
     }
 
 
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--render", action="store_true")
-    args = parser.parse_args()
-    if not __debug__:
-        parser.error("Run without -O to enable validation")
-    os.chdir(ROOT)
-    verified_source()
-    scene = json.loads((CACHE / "source.json").read_bytes())
-    assert scene["sha256"] == FBX_SHA256
-    source = check_source(scene)
+def verify_source(
+    scene, ref, origins, sites, index, models, reference, hierarchy, stage, reports=None
+):
+    source = check_source(scene, hierarchy, stage, reports)
     copies = set()
     for k, group in scene["groups"].items():
         materials = {
@@ -580,44 +556,32 @@ def main():
             if isinstance(p, str) and p in scene["images"]
         }
         for file in files:
-            path = directory(k) / "textures" / file
+            path = directory(k, stage) / "textures" / file
             assert (
                 hashlib.sha256(path.read_bytes()).hexdigest() == scene["images"][file]
             )
         copies.update(files)
     assert copies == set(scene["images"])
-    with np.load(CACHE / "reference.npz") as ref:
-        origins, sites = measure_frames(scene, ref)
-        expected = catalog(scene, origins)
-        identify(expected, ref)
-        ref = dict(ref)
-        split_rails(ref, expected)
-        assert expected == json.loads(CATALOG.read_bytes())
-        check_partition(expected, ref)
-        index = check_catalog(scene, ref, origins, expected)
-        detailed = check_model(scene, ref, origins, sites, expected, detailed=True)
-        modules = {
-            k: check_model(scene, ref, origins, sites, expected, k) for k in GROUPS
-        }
-        assembly = check_model(scene, ref, origins, sites, expected, render=args.render)
-    report = {
-        "meters_per_import_unit": scene["scale"],
-        "fbx": scene["sha256"],
-        "mujoco": mj.__version__,
-        "images": len(copies),
-        "station": assembly,
-        "hierarchy": detailed,
-        "catalog": index,
-        "standalone": modules,
+    check_partition(index, ref)
+    catalog = check_catalog(scene, ref, origins, index, reference, reports)
+    args = stage, scene, ref, origins, sites, index
+    detailed = check_model(hierarchy, *args, detailed=True)
+    standalone = {
+        key: check_model(tree, *args, key=key) for key, tree in models.items()
     }
-    (CACHE / "source-check.json").write_text(
-        json.dumps(source, indent=2), encoding="utf-8"
-    )
-    (CACHE / "verification.json").write_text(
-        json.dumps(report, indent=2), encoding="utf-8"
-    )
-    print("PASS")
-
-
-if __name__ == "__main__":
-    main()
+    station = check_model(reference, *args)
+    if reports:
+        report = {
+            "source": source,
+            "station": station,
+            "hierarchy": detailed,
+            "standalone": standalone,
+            "catalog": catalog,
+            "mujoco": mj.__version__,
+        }
+        (reports / "verification.json").write_text(
+            json.dumps(report, indent=2), encoding="utf8"
+        )
+        (reports / "provenance.json").write_text(
+            json.dumps(index, indent=2), encoding="utf8"
+        )

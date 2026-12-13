@@ -5,8 +5,8 @@
 当前识别规则未检出具备成对支座的扶手。
 
 ~~~sh
-python scripts/view_iss.py --module bishop
-python scripts/view_iss.py --module bishop --collisions
+python scripts/view.py --module bishop
+python scripts/view.py --module bishop --collisions
 ~~~
 
 [坐标与接口](../../../docs/iss-e.md) · [碰撞覆盖](../../../docs/station-contacts.md) · [语义索引](../../../docs/iss-catalog.md)

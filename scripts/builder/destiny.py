@@ -1,15 +1,10 @@
-"""Build the operations models from the static ISS E assembly and FBX cache."""
+"""Fit passive Destiny equipment to the source rack faces."""
 
-import copy
-import json
-import xml.etree.ElementTree as ET
 from itertools import product
 
 import numpy as np
-from build_iss import export_obj, fmt, pose, rigid
-from catalog import CATALOG
-from destiny_cabin import build_cabin
-from destiny_parts import (
+from builder.destiny_cabin import build_cabin
+from builder.destiny_parts import (
     ADD,
     AXES,
     DRAWERS,
@@ -25,15 +20,9 @@ from destiny_parts import (
     point,
     solid,
 )
-from handrails import components, spans
-from mjcf_defaults import COLLISION, DEWARS, VISUAL
-from station import CACHE, FBX_SHA256, directory, model_path, reference_path
-from station_contacts import add_static_modules, save_operations
+from builder.handrails import components, spans
+from builder.mjcf import COLLISION, DEWARS, VISUAL, export_obj, fmt, pose, rigid
 
-DIR = directory("destiny")
-MODULE = model_path("destiny")
-STATION = model_path()
-MANIFEST = CACHE / "racks.json"
 PIVOT = np.array([-0.004, 0.194, 0.002])
 
 # Tray-local positions and full dimensions shared by visuals and contact hull.
@@ -506,15 +495,13 @@ def add_materials(asset):
         )
 
 
-def build_destiny(index, scene, ref):
+def build_destiny(root, directory, index, scene, ref):
     """Partition the source cabinetry and fit passive mechanisms in its local frame."""
     origin = np.array(index["modules"]["destiny"]["origin_m"])
     slots = positions(index, ref, origin)
     raw = ref[PART]
     groups, keep, sheets, cut = split_s1(raw, origin)
-    root = ET.parse(reference_path("destiny")).getroot()
     asset = root.find("asset")
-    original_assets = set(asset)
     add_materials(asset)
     tray_meshes(asset)
     express(root)
@@ -528,7 +515,7 @@ def build_destiny(index, scene, ref):
     geom = section.find(f"geom[@mesh='{PART}']")
 
     def mesh(name, a, transform):
-        file = export_obj(name, a, transform, DIR)
+        file = export_obj(name, a, transform, directory)
         ADD(asset, "mesh", name=name, file=file, inertia="shell")
         return name
 
@@ -553,112 +540,12 @@ def build_destiny(index, scene, ref):
                 material=geom.get("material"),
             )
             moved[part] = spans(ids)
-    write_manifest(
-        root, slots, geom.get("name"), keep, moved, sheets, len(cut), cabin, index
-    )
-    return root, original_assets
-
-
-def assemble_station(root, original_assets):
-    """Replace Destiny in place, preserving group order and station translation."""
-    station = ET.parse(reference_path()).getroot()
-    station_asset = station.find("asset")
-    asset = root.find("asset")
-    for item in original_assets - set(asset):
-        station_asset.remove(station_asset.find(f"mesh[@name='{item.get('name')}']"))
-    for item in asset:
-        if item in original_assets:
-            continue
-        obj = copy.deepcopy(item)
-        if "file" in obj.attrib:
-            obj.set("file", "modules/destiny/" + obj.get("file"))
-        station_asset.append(obj)
-    parent = station.find("worldbody/body")
-    sub = parent.find("body[@name='destiny']")
-    sub[:] = copy.deepcopy(list(root.find("worldbody/body")))
-    return station
-
-
-def write_manifest(
-    root, slots, source_geom, keep, moved, sheets, clipped_count, cabin, index
-):
-    added = {
-        g.get("name"): g
-        for g in root.find("worldbody").iter("geom")
-        if g.get("name") not in index["geoms"]
+    # Check provenance while the original face indices are still available.
+    return slots, {
+        "source_geom": geom.get("name"),
+        "remainder": spans(keep),
+        "moving_source_faces": moved,
+        "cut_source_faces": spans(sheets),
+        "clipped_triangles": len(cut),
+        "cabin": cabin,
     }
-    contacts = [name for name, g in added.items() if g.get("class") != VISUAL]
-    manifest = {
-        "fbx_sha256": FBX_SHA256,
-        "frame": "destiny",
-        "units": "m",
-        "indexing": "Source triangle runs within each mesh, zero-based, half-open. Positions are inferred. Equipment lists separate related bodies, not children of the section.",
-        "slots": slots,
-        "operations": {
-            "module": MODULE.name,
-            "station": STATION.name,
-            "original": "destiny.xml",
-            "source_mesh": PART,
-            "source_geom": source_geom,
-            "remainder": spans(keep),
-            "moving_source_faces": moved,
-            "cut_source_faces": spans(sheets),
-            "clipped_triangles": clipped_count,
-            "cabin": cabin,
-            "source_drawer_geoms": [name + "_visual" for name in DRAWERS],
-            "source_moving_geoms": [name + "_visual" for name in moved]
-            + cabin["moving_visuals"],
-            "inferred_geoms": [
-                name
-                for name in added
-                if name not in cabin["source_visuals"]
-                and not name.endswith("_source_visual")
-            ],
-            "contact_geoms": contacts,
-            "contact_only": contacts,  # Keep the original manifest key for readers.
-            "paired_visuals": {
-                name: name + "_visual" for name in contacts if name + "_visual" in added
-            },
-            "quadrants": "tl/tr/bl/br as viewed from aisle, not flight IDs",
-            "inferred": "Added geometry, contact, sites, mass distribution, axes and slide ranges are proxies. See modules/destiny/README.md.",
-            "references": {
-                "dewar_angles_deg": {
-                    "latch": 120,
-                    "door": 90,
-                    "manual": "MELFI-MA-03000-0435-MMT 04, 6.9.1",
-                },
-                "drawer_reference": "NASA NTRS 20140011636 p.6, ISIS powered drawer, 26 lb empty",
-                "trays_reference": "NASA NTRS 20190001390 H.5.6.2.1, four removable trays per Dewar",
-            },
-            "joints": {
-                j.get("name"): {
-                    "type": j.get("type"),
-                    "range": list(map(float, j.get("range").split())),
-                    "unit": "degrees" if j.get("type") == "hinge" else "m",
-                }
-                for j in root.find("worldbody").iter("joint")
-            },
-        },
-    }
-    MANIFEST.write_text(
-        json.dumps(manifest, indent=2, allow_nan=False) + "\n", encoding="utf8"
-    )
-
-
-def build():
-    if not __debug__:
-        raise ValueError("Run without -O to enable build checks")
-    index = json.loads(CATALOG.read_bytes())
-    scene = json.loads((CACHE / "source.json").read_bytes())
-    assert scene["sha256"] == index["source_sha256"] == FBX_SHA256
-    with np.load(CACHE / "reference.npz") as ref:
-        root, original_assets = build_destiny(index, scene, ref)
-        station = assemble_station(root, original_assets)
-        add_static_modules(station, index, ref, scene)
-    save_operations(root, "destiny")
-    save_operations(station)
-    print(f"Built {STATION.name} and standalone operations models", flush=True)
-
-
-if __name__ == "__main__":
-    build()

@@ -1,6 +1,9 @@
-"""Named, file-local MJCF defaults shared by the ISS E exporters."""
+"""Shared MJCF defaults, local frames and mesh export."""
 
 import xml.etree.ElementTree as ET
+
+import numpy as np
+from scipy.spatial.transform import Rotation
 
 VISUAL = "iva_visual"
 COLLISION = "iva_collision"
@@ -60,7 +63,7 @@ def write_defaults(root):
             used = (used - special) | {COLLISION}
         if not used <= definitions.keys():
             raise ValueError(
-                f"Unclassified {tag} or stale assets. Run scripts/build_iss.py"
+                f"Unclassified {tag} or stale assets. Run scripts/build.py"
             )
         for name, attrs in definitions.items():
             if name in used:
@@ -70,7 +73,7 @@ def write_defaults(root):
                     for sub in sorted(special):
                         mask = ET.SubElement(child, "default", {"class": sub})
                         ET.SubElement(mask, "geom", MELFI[sub])
-    # The operations builder starts with an already generated visual XML.
+    # Recompute classes after adding contacts and mechanisms.
     old = root.find("default")
     if old is not None:
         root.remove(old)
@@ -99,3 +102,68 @@ def check_defaults(tree):
             if tag == "geom":
                 assert "mass" not in instance.attrib and "mass" not in template.attrib
     assert used == declared.keys()
+
+
+add = ET.SubElement
+
+
+def fmt(v):
+    return " ".join(f"{x:.13g}" for x in v)
+
+
+def save(root, path):
+    ET.indent(root, space="  ")
+    path.write_text(ET.tostring(root, encoding="unicode") + "\n", encoding="utf-8")
+
+
+def model(name):
+    top = ET.Element("mujoco", model=name)
+    add(top, "compiler", inertiafromgeom="false", fusestatic="false")
+    return top, add(top, "asset"), add(top, "worldbody")
+
+
+def export_obj(key, part, transform, module):
+    # Blender's split UVs and corner normals have independent OBJ indices.
+    # Keeping original triangle order also permits exact per-corner round-trip checks.
+    a = part.reshape(-1, 8)
+    r = transform[:3, :3]
+    xyz = (a[:, :3] - transform[:3, 3]) @ r
+    nrm = a[:, 3:6] @ r
+    # Blender has 12 undefined corner normals. Preserve the faces and UVs.
+    invalid = np.linalg.norm(nrm, axis=1) < 0.5
+    if invalid.any():
+        triangles = xyz.reshape(-1, 3, 3)
+        normal = np.cross(
+            triangles[:, 1] - triangles[:, 0], triangles[:, 2] - triangles[:, 0]
+        )
+        length = np.linalg.norm(normal, axis=1)
+        normal[length > 0] /= length[length > 0, None]
+        normal[length == 0] = (0, 0, 1)
+        nrm[invalid] = np.repeat(normal, 3, axis=0)[invalid]
+    path = module / "meshes" / (key + ".obj")
+    with path.open("w", encoding="ascii", newline="\n") as file:
+        indices = []
+        for tag, values in [("v", xyz), ("vt", a[:, 6:]), ("vn", nrm)]:
+            unique, inv = np.unique(values, axis=0, return_inverse=True)
+            indices.append(inv.reshape(-1) + 1)
+            np.savetxt(
+                file, unique, fmt=tag + " " + " ".join(["%.10g"] * values.shape[1])
+            )
+        faces = np.stack(indices, axis=1).reshape(-1, 9)
+        np.savetxt(file, faces, fmt="f %d/%d/%d %d/%d/%d %d/%d/%d")
+    return path.relative_to(module).as_posix()
+
+
+def rigid(matrix):
+    w = np.array(matrix, dtype=float)
+    u, _, vt = np.linalg.svd(w[:3, :3])
+    w[:3, :3] = u @ vt
+    assert np.linalg.det(w[:3, :3]) > 0
+    return w
+
+
+def pose(matrix):
+    return {
+        "pos": fmt(matrix[:3, 3]),
+        "quat": fmt(np.roll(Rotation.from_matrix(matrix[:3, :3]).as_quat(), 1)),
+    }

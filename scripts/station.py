@@ -6,7 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 ISS = ROOT / "iss"
-CACHE = ROOT / "build/iss_e"
+REPORTS = ROOT / "reports"
 SOURCE_DIR = ROOT / "raw/nasa/iss_e"
 # Project calibration for this FBX revision, applied once after Blender import.
 METERS_PER_IMPORT_UNIT = 0.1
@@ -27,7 +27,7 @@ def verified_source():
     if len(files) != 1:
         raise FileNotFoundError(
             f"Expected one NASA ISS E FBX in {SOURCE_DIR}, found {len(files)}. "
-            "Run python scripts/download_iss.py"
+            "Run python scripts/download.py"
         )
     verify_digest(files[0], FBX_SHA256)
     return files[0]
@@ -55,16 +55,12 @@ def safe(name):
     return re.sub(r"[^a-zA-Z0-9_.-]", "_", name)
 
 
-def directory(key):
-    return ISS / key if key == "connectors" else ISS / "modules" / key
+def directory(key, root=ISS):
+    return root / key if key == "connectors" else root / "modules" / key
 
 
-def model_path(key=None):
-    return directory(key) / f"{key}.xml" if key else ISS / "interior.xml"
-
-
-def reference_path(key=None):
-    return CACHE / ("reference_" + model_path(key).name)
+def model_path(key=None, root=ISS):
+    return directory(key, root) / f"{key}.xml" if key else root / "interior.xml"
 
 
 # Viewer-only poses in the corresponding group frame, in metres.

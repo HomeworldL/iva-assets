@@ -5,8 +5,8 @@
 7 个带状候选保留在原网格，未分配刚性扶手 ID。
 
 ~~~sh
-python scripts/view_iss.py --module beam
-python scripts/view_iss.py --module beam --collisions
+python scripts/view.py --module beam
+python scripts/view.py --module beam --collisions
 ~~~
 
 [坐标与接口](../../../docs/iss-e.md) · [碰撞覆盖](../../../docs/station-contacts.md) · [语义索引](../../../docs/iss-catalog.md)

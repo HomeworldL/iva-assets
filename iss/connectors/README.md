@@ -5,8 +5,8 @@
 连接件沿用整站原点。9 个环各有两个端面 site 和 8 块碰撞面板，环内保留通孔。
 
 ~~~sh
-python scripts/view_iss.py --module connectors
-python scripts/view_iss.py --module connectors --collisions
+python scripts/view.py --module connectors
+python scripts/view.py --module connectors --collisions
 ~~~
 
 [坐标与接口](../../docs/iss-e.md) · [碰撞覆盖](../../docs/station-contacts.md) · [语义索引](../../docs/iss-catalog.md)

@@ -2,11 +2,9 @@
 
 import re
 
-from station import CACHE, GROUPS
+from station import GROUPS
 
 SOURCE_ROOT = "ISS_Assembled_Interior"
-HIERARCHY = CACHE / "hierarchy.xml"
-CATALOG = CACHE / "iss_e.json"
 
 
 def snake(source):
@@ -136,7 +134,6 @@ def catalog(scene, origins):
                 "module": key,
                 "kind": kind,
                 "members": members,
-                "xml": f"build/iss_e/racks/{label}.xml",
             }
     # A standalone model starts at its module root. Keep the assembly root in nodes.
     for label, node in nodes.items():

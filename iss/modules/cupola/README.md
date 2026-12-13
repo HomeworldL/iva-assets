@@ -5,8 +5,8 @@
 本舱有 10 个独立扶手 body 和对应的透明中心 site。整站实例 ID 为 239–248，存于视觉 geom 的 `user[0]`。每根的金属杆和舱壁支座分用两个 visual geom，共用一个实例 ID。
 
 ~~~sh
-python scripts/view_iss.py --module cupola
-python scripts/view_iss.py --module cupola --collisions
+python scripts/view.py --module cupola
+python scripts/view.py --module cupola --collisions
 ~~~
 
 [坐标与接口](../../../docs/iss-e.md) · [碰撞覆盖](../../../docs/station-contacts.md) · [语义索引](../../../docs/iss-catalog.md)

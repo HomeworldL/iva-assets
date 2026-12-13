@@ -8,9 +8,9 @@ import os
 
 import mujoco as mj
 import numpy as np
+from builder.handrails import COUNTS
 from PIL import Image
-from rail_meshes import COUNTS
-from station import CACHE, ROOT, VIEWS, model_path
+from station import REPORTS, ROOT, VIEWS, model_path
 
 
 def instance_lut(model):
@@ -60,7 +60,7 @@ def observers(key, center):
 
 
 def render_module(key):
-    output = CACHE / (key + "_masks")
+    output = REPORTS / (key + "_masks")
     output.mkdir(exist_ok=True, parents=True)
     model = mj.MjModel.from_xml_path(model_path(key).relative_to(ROOT).as_posix())
     data = mj.MjData(model)
@@ -177,7 +177,7 @@ def gallery(summary):
     </style><header>IVA-ASSETS / ISS E<h1>舱内扶手实例分割</h1>
     <p>10 个舱段，共 248 根。每幅示例图只显示当前视角可见的扶手。点击彩色图放大，展开编号查看逐根定向渲染的单通道标签图。灰度值对应整站实例 ID，0 表示其他像素。</p>
     </header><main>"""
-    (CACHE / "handrails.html").write_text(
+    (REPORTS / "handrails.html").write_text(
         page + "".join(cards) + "</main></html>", encoding="utf8"
     )
 
@@ -199,7 +199,7 @@ def main():
         summary.update(report)
     assert sorted(r["id"] for r in summary.values()) == list(range(1, 249))
     gallery(summary)
-    (CACHE / "handrail-coverage.json").write_text(
+    (REPORTS / "handrail-coverage.json").write_text(
         json.dumps(summary, indent=2), encoding="utf-8"
     )
 
