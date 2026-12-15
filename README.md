@@ -97,6 +97,7 @@ print(data.site("destiny_handrail_aft_029_center").xpos)
 ```
 
 - **Frames** — The station is fixed with zero gravity and a 2 ms timestep. Lengths are in metres. Assembly translates each module root without rotating its axes.
+- **Angles** — All MJCF files declare `<compiler angle="radian">`. When merging with a robot scene that uses radians, copy `euler` and hinge `range` values directly without further conversion. Slide ranges are in metres.
 - **Handrails** — In the station, `model.geom_user[:, 0]` stores instance IDs 1–248. Zero means unlabeled. Each rail has a `_center` site, a bar and two support collision shapes. In Cupola two visual geoms share each rail ID.
 - **Contact** — The station has 1,530 visual and 1,602 collision geoms. Use `contype="1" conaffinity="1"` for external contact geoms. Collision shapes, limits and inertial properties are simulation estimates.
 

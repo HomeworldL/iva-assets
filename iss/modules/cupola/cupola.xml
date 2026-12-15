@@ -1,5 +1,5 @@
 <mujoco model="cupola">
-  <compiler inertiafromgeom="false" fusestatic="false" />
+  <compiler angle="radian" inertiafromgeom="false" fusestatic="false" />
   <option gravity="0 0 0" />
   <default>
     <default class="iva_visual">

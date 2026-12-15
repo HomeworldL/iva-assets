@@ -90,7 +90,7 @@ def moving(
         type=kind,
         pos=fmt(pivot),
         axis=fmt(axis),
-        range=fmt([0, limit]),
+        range=f"0 {limit}",
     )
 
 

@@ -317,7 +317,7 @@ def tray_meshes(asset):
 def tray(parent, label, angle, prefix):
     contact = prefix + "tray"
     name = parent.get("name") + "_tray_" + label
-    b = ADD(parent, "body", name=name, euler=fmt([0, 0, angle]))
+    b = ADD(parent, "body", name=name, euler=f"0 0 {angle}")
     moving(
         b,
         "slide",
@@ -381,7 +381,7 @@ def dewar(parent, center, suffix):
         door,
         "hinge",
         [1, 0, 0],
-        90,
+        np.pi / 2,
         3,
         [0, 0, -0.013],
         [0.036, 0.036, 0.071],
@@ -414,7 +414,7 @@ def dewar(parent, center, suffix):
         latch,
         "hinge",
         [0, 0, -1],
-        120,
+        2 * np.pi / 3,
         0.16,
         [0.056, -0.032, 0.017],
         [0.00015, 0.00035, 0.0004],
@@ -467,12 +467,12 @@ def dewar(parent, center, suffix):
             [0.186 * np.cos(a), 0.186 * np.sin(a), -0.302],
             [0.005, 0.049, 0.566],
             "steel",
-            euler=fmt([0, 0, i * 15]),
+            euler=f"0 0 {a}",
         )
     for j, dims in enumerate([[0.36, 0.006, 0.538], [0.006, 0.36, 0.538]]):
         box(base, f"divider_{j}", [0, 0, -0.312], dims, "alloy", COLLISION)
-    for label, angle in [("tl", 90), ("tr", 0), ("bl", 180), ("br", 270)]:
-        tray(base, label, angle, prefix)
+    for label, quarter_turns in [("tl", 1), ("tr", 0), ("bl", 2), ("br", 3)]:
+        tray(base, label, quarter_turns * np.pi / 2, prefix)
     return door, latch
 
 

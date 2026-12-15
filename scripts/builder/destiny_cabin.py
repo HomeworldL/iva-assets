@@ -189,7 +189,7 @@ def panel(parent, name, rect, kind, side, offset=0):
             body,
             "hinge",
             axis,
-            80,
+            np.deg2rad(80),
             mass,
             com,
             cuboid(mass, size),

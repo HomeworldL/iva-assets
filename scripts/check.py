@@ -8,12 +8,12 @@ from pathlib import Path
 
 import mujoco as mj
 import numpy as np
-from checks.mechanisms import door_clearance, mechanics, sequence
+from checks.mechanisms import check_joint_ranges, door_clearance, mechanics, sequence
 from load_model import load_model
 from station import GROUPS, ISS, model_path
 
 # SHA-256 of sorted sha256sum lines with paths relative to iss/ and LF endings.
-MANIFEST_SHA256 = "e4d0100fd4fe0ee28da72b0731dabd95147a4cf154826e5da45cb477c6dc8835"
+MANIFEST_SHA256 = "960817517bb2bf00e63ca59b464b332b2478eba184a3cd1f8a5fc1431f0711fa"
 
 
 def check_exact(root):
@@ -37,7 +37,9 @@ def check_exact(root):
 
 def check_asset(key):
     path = model_path(key, Path("."))
-    for node in ET.parse(path).find("asset"):
+    xml = ET.parse(path)
+    assert xml.find("compiler").get("angle") == "radian", path
+    for node in xml.find("asset"):
         if file := node.get("file"):
             assert not Path(file).is_absolute(), file
             resource = (path.parent / file).resolve()
@@ -47,6 +49,8 @@ def check_asset(key):
     model = mj.MjModel.from_xml_path(path.as_posix())
     assert not model.opt.gravity.any() and model.opt.timestep == 0.002
     assert model.njnt == (68 if key in ("destiny", None) else 0)
+    if model.njnt:
+        check_joint_ranges(xml, model)
     labels = {}
     if model.nuser_geom:
         for i in np.flatnonzero(model.geom_user[:, 0]):

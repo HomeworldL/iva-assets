@@ -421,6 +421,22 @@ def sweep(m, d):
                     )
 
 
+def check_joint_ranges(xml, model):
+    """MJCF and compiled limits must agree in metres and radians."""
+    hinge_degrees = {"iva_panel": 80, "iva_melfi_door": 90, "iva_melfi_latch": 120}
+    for node in xml.find("worldbody").iter("joint"):
+        name = node.get("name")
+        limits = model.joint(name).range
+        np.testing.assert_array_equal(
+            limits, np.fromstring(node.get("range"), sep=" "), err_msg=name
+        )
+        if node.get("type") == "hinge":
+            expected = np.deg2rad(hinge_degrees[node.get("class")])
+            np.testing.assert_allclose(
+                limits, [0, expected], rtol=0, atol=1e-12, err_msg=name
+            )
+
+
 def check(key, stage, visuals, ref, meta, origin, slots, index, render):
     path = model_path(key, stage)
     assembled = key is None
@@ -456,11 +472,7 @@ def check(key, stage, visuals, ref, meta, origin, slots, index, render):
     assert np.all(m.body_mass[m.jnt_bodyid] > 0) and np.all(
         m.body_inertia[m.jnt_bodyid] > 0
     )
-    for j in xml.find("worldbody").iter("joint"):
-        scale = np.pi / 180 if j.get("type") == "hinge" else 1
-        assert np.allclose(
-            m.joint(j.get("name")).range, np.fromstring(j.get("range"), sep=" ") * scale
-        )
+    check_joint_ranges(xml, m)
     forward(m, d)
     err = geometry(m, d, ref, meta, np.zeros(3) if assembled else origin, slots)
     sequence(m, d)

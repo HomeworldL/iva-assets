@@ -83,6 +83,7 @@ def write_defaults(root):
 
 def check_defaults(tree):
     """Check generated classes and prevent inline overrides of shared fields."""
+    assert tree.find("compiler").get("angle") == "radian"
     assert tree.find("compiler").get("inertiafromgeom") == "false"
     declared = {c.get("class"): c[0] for c in tree.findall("default//default")}
     nested = tree.findall(f"default/default[@class='{COLLISION}']/default")
@@ -121,7 +122,7 @@ def save(root, path):
 
 def model(name):
     top = ET.Element("mujoco", model=name)
-    add(top, "compiler", inertiafromgeom="false", fusestatic="false")
+    add(top, "compiler", angle="radian", inertiafromgeom="false", fusestatic="false")
     return top, add(top, "asset"), add(top, "worldbody")
 
 
