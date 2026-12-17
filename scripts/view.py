@@ -43,9 +43,9 @@ class View(NamedTuple):
     group: str
 
 
-def load_fused(path, module=None, operations=False):
+def load_fused(path, module=None, *, joints=None, remove_joints=None):
     """Capture group metadata before MuJoCo removes the fixed body tree."""
-    spec = prepare_model(path, joints=None if operations else [])
+    spec = prepare_model(path, joints, remove_joints=remove_joints)
     origins = {
         name: spec.body(name).pos.copy() for name in ([module] if module else GROUPS)
     }
@@ -326,8 +326,8 @@ def mechanism_views(model):
     return primary + sorted(extra)
 
 
-def motion_steps(model, name):
-    if model.neq and name in PANEL_CATCHES:
+def motion_steps(name):
+    if name in PANEL_CATCHES:
         return len(msrr_latches(name)) + 1
     return 3 if name.startswith("destiny_melfi_") else 1
 
@@ -345,7 +345,7 @@ def preview_motion(model, data, name, phase, tray="tl"):
                 1, phase / 0.15
             )
         phase = (phase - 0.15) / 0.85
-    if model.neq and name in PANEL_CATCHES:
+    if name in PANEL_CATCHES:
         sequence = [n + "_slide" for n in msrr_latches(name)] + [name + "_hinge"]
     elif not name.startswith("destiny_melfi_"):
         sequence = [model.joint(model.body(name).jntadr[0]).name]
@@ -424,8 +424,20 @@ def run(
     module=None,
     operations=False,
     display="visual",
+    joints=None,
+    remove_joints=None,
 ):
-    model, origins, owners = load_fused(path, module, operations or display != "visual")
+    # Preserve the lightweight visual viewer unless a selection was requested.
+    if (
+        not operations
+        and display == "visual"
+        and joints is None
+        and remove_joints is None
+    ):
+        joints = []
+    model, origins, owners = load_fused(
+        path, module, joints=joints, remove_joints=remove_joints
+    )
     has_contacts = np.any(model.geom_contype | model.geom_conaffinity)
     color_contacts(model)
     print(
@@ -472,7 +484,7 @@ def run(
         if operations:
             if views[index].startswith("destiny_melfi_"):
                 label += f"  tray {trays[tray_index].upper()} (T)"
-            if model.neq and views[index] in PANEL_CATCHES:
+            if views[index] in PANEL_CATCHES:
                 label += f"  {len(msrr_latches(views[index]))} catches, then door"
             controls = f"{index + 1}/{len(views)}   1-9: presets   Space: next   Backspace: reverse   "
         shortcuts = "Left/Right: views   " if views else ""
@@ -528,7 +540,7 @@ def run(
             tray_index = (tray_index + 1) % len(trays)
             title()
         elif operations and code in (glfw.KEY_SPACE, glfw.KEY_BACKSPACE):
-            maximum = motion_steps(model, views[index])
+            maximum = motion_steps(views[index])
             target = (
                 min(maximum, target + 1)
                 if code == glfw.KEY_SPACE
@@ -614,12 +626,11 @@ def run(
                 name = views[index]
                 closing = (
                     phase > target
-                    and model.neq
                     and name in PANEL_CATCHES
-                    and phase > motion_steps(model, name) - 1
+                    and phase > motion_steps(name) - 1
                 )
                 phase += np.clip(target - phase, -step, step)
-                if closing and phase <= motion_steps(model, name) - 1:
+                if closing and phase <= motion_steps(name) - 1:
                     phase = target = 0
                 preview_motion(model, data, views[index], phase, trays[tray_index])
                 engine.scene.update(data)
@@ -659,7 +670,7 @@ def run(
                 check_display = False
             if operations:
                 assert pixels.std() > 8 and not data.ncon
-                maximum = motion_steps(model, views[index])
+                maximum = motion_steps(views[index])
                 if target < maximum:
                     if views[index].startswith("destiny_melfi_") and target == 2:
                         select(window, glfw.KEY_T, 0, glfw.PRESS, 0)
@@ -775,7 +786,22 @@ def main():
     parser.add_argument(
         "--pbr", action="store_true", help=argparse.SUPPRESS
     )  # Older local launchers.
+    filtering = parser.add_mutually_exclusive_group()
+    filtering.add_argument(
+        "--remove-joints",
+        nargs="+",
+        metavar="SCOPE",
+        help="freeze all, a module, or selected racks (e.g. destiny:O1 destiny:O3)",
+    )
+    filtering.add_argument(
+        "--keep-joints",
+        nargs="+",
+        metavar="SCOPE",
+        help="keep only these modules, racks or joint patterns",
+    )
     args = parser.parse_args()
+    if args.rack and (args.remove_joints or args.keep_joints):
+        parser.error("Source rack previews have no joints to select.")
     if args.display != "visual" and args.rack:
         parser.error(
             "Rack reference models have no collisions. Use --module or --operations."
@@ -783,8 +809,12 @@ def main():
     os.chdir(ROOT)
     if args.operations:
         args.module = "destiny"
-    if args.stage != "mechanisms" and args.operations:
-        parser.error("Operation previews require the mechanisms stage.")
+    if args.stage != "mechanisms" and (
+        args.operations or args.remove_joints or args.keep_joints
+    ):
+        parser.error(
+            "Operation previews and joint selectors require the mechanisms stage."
+        )
     if args.stage == "visual" and args.display != "visual":
         parser.error("The visual stage has no collision shapes.")
     path = model_path(args.module, stage_root(args.stage))
@@ -821,6 +851,8 @@ def main():
             args.module or args.rack,
             args.operations,
             args.display,
+            args.keep_joints,
+            args.remove_joints,
         )
     finally:
         glfw.terminate()

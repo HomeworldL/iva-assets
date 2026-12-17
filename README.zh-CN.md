@@ -105,22 +105,47 @@ print(data.site("destiny_handrail_aft_029_center").xpos)
 - **安装结构**　槽形导轨用两条轨唇近似，Kibo 采用实心凸条。叠加视图中，橙色表示扶手，青色表示机柜导轨。端框、斜支座和 Cupola 窗框支座按局部结构拟合。
 - **接触**　整站有 1,869 个视觉件和 3,117 个碰撞件。外部物体碰撞件可使用 `contype="1" conaffinity="1"`。碰撞形状、限位与惯性参数均为仿真近似。
 
-可选的[加载脚本](scripts/load_model.py)会把未选中的关节固定在初始位姿，并在内存中合并静态刚体。下面的示例只保留 EXPRESS 07 右抽屉的三个联动关节。
+### 按舱段或柜位删除关节
+
+[加载脚本](scripts/load_model.py)只修改内存中的模型。用 `remove_joints` 删除指定范围，或用 `joints` 只保留指定范围。两者任选其一。被删除的机构固定在初始位姿，保留视觉、碰撞和 site。默认合并静态刚体。若需保留原 body 名称，可传入 `fuse=False`。
 
 ```python
 from scripts.load_model import load_model
 
-model = load_model("iss/interior.xml", joints=["destiny_express_07_drawer_02_slide"])
+path = "iss/interior.xml"
+model = load_model(path, remove_joints=["destiny:O1", "destiny:O3"])
+# 还剩 84 个关节和 6 条联动约束
 ```
 
-| `joints` 参数 | 保留的活动关节 |
-|---|---|
-| `[]` | 全部固定，适合导航 |
-| `["destiny_express_07_drawer_02_slide"]` | 一个抽屉和三个联动关节 |
-| `["destiny_melfi_tl_*"]` | MELFI 左上圆舱的门、锁柄与四个托盘，共六个关节 |
-| 省略 | 全部 97 个被动关节 |
+| 参数 | 整站剩余关节 | 剩余联动约束 |
+|---|---:|---:|
+| 省略 | 97 | 8 |
+| `remove_joints="all"` 或 `joints=[]` | 0 | 0 |
+| `remove_joints="destiny"` | 0 | 0 |
+| `remove_joints="destiny:O3"` | 90 | 8 |
+| `joints="destiny:O3"` | 7 | 0 |
+| `joints=["destiny:O1", "destiny:P6"]` | 15 | 2 |
+| `joints="destiny_express_07_drawer_02_slide"` | 3 | 1 |
+| `joints="destiny_lab1o3_door_01_hinge"` | 4 | 0 |
+| `joints="destiny_melfi_tl_*"` | 6 | 0 |
 
-互锁机构应成组保留。合并后可按名称查询 geom 和 site。需要保留原始 body 名称时传入 `fuse=False`。
+所有活动关节目前都在 Destiny。舱名和柜位不区分大小写，整站和单舱均用 `destiny:O1` 这样的写法。O5、O6 等固定柜位可以选中，删除时不会改变关节数。不存在的柜位会报错。下表为按柜位删除时一并删除的关节数。
+
+| Destiny | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---:|---:|---:|---:|---:|---:|
+| O 舱顶 | 6 | 6 | 7 | 7 | 0 | 0 |
+| P 左舷 | 0 | 7 | 0 | 8 | 0 | 9 |
+| D 舱底 | 0 | 0 | 0 | 0 | 0 | 10 |
+| S 右舷 | 24 | 4 | 0 | 0 | 0 | 9 |
+
+原有关节名和通配符仍可用。选中同一扇门的任一滑扣或门轴时，该门整组处理。EXPRESS 抽屉的滑轨、锁柄、锁销和等式约束一起处理。按名称选择 MELFI 时请使用整组通配符。下游在编译前拼装机器人可使用相同参数调用 `prepare_model`。
+
+```bash
+python scripts/load_model.py --names
+python scripts/view.py --remove-joints all
+python scripts/view.py --module destiny --remove-joints destiny:O1 destiny:O3
+python scripts/view.py --operations --keep-joints destiny:P6
+```
 
 在其他项目中用 Git 子模块固定版本，可直接从父项目运行下载脚本。
 

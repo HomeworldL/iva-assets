@@ -105,22 +105,46 @@ print(data.site("destiny_handrail_aft_029_center").xpos)
 - **Mounting** — Slotted guides use paired lips, while Kibo has solid ribs. In the overlay, orange marks handrails and teal marks rack guides. End frames, angled mounts and the Cupola window supports follow the local structure.
 - **Contact** — The station has 1,869 visual and 3,117 collision geoms. Use `contype="1" conaffinity="1"` for external contact geoms. Collision shapes, limits and inertial properties are simulation estimates.
 
-The optional [loader](scripts/load_model.py) freezes unselected joints at their initial poses and fuses static bodies in memory. This example keeps only the right EXPRESS 07 drawer active.
+### Remove joints by module or rack
+
+The [loader](scripts/load_model.py) removes joints in memory and fixes their bodies at the initial pose. Visuals, contacts and sites remain. Pass `fuse=False` to preserve body names. Use either `remove_joints` to exclude a selection or `joints` to keep only that selection. Both work with `prepare_model` before compilation.
 
 ```python
 from scripts.load_model import load_model
 
-model = load_model("iss/interior.xml", joints=["destiny_express_07_drawer_02_slide"])
+model = load_model("iss/interior.xml", remove_joints=["destiny:O1", "destiny:O3"])
+# 84 joints and 6 equalities remain
 ```
 
-| `joints` argument | Movable joints |
-|---|---|
-| `[]` | None, for navigation |
-| `["destiny_express_07_drawer_02_slide"]` | One drawer with three linked joints |
-| `["destiny_melfi_tl_*"]` | Six joints for the upper-left MELFI door, latch and trays |
-| Omitted | All 97 passive joints |
+| Argument | Remaining joints | Remaining equalities |
+|---|---:|---:|
+| Omitted | 97 | 8 |
+| `remove_joints="all"` or `joints=[]` | 0 | 0 |
+| `remove_joints="destiny"` | 0 | 0 |
+| `remove_joints="destiny:O3"` | 90 | 8 |
+| `joints="destiny:O3"` | 7 | 0 |
+| `joints=["destiny:O1", "destiny:P6"]` | 15 | 2 |
+| `joints="destiny_express_07_drawer_02_slide"` | 3 | 1 |
+| `joints="destiny_lab1o3_door_01_hinge"` | 4 | 0 |
+| `joints="destiny_melfi_tl_*"` | 6 | 0 |
 
-Keep each interlocked mechanism together. Query geoms and sites by name after fusion or pass `fuse=False` to preserve body names.
+All moving joints are currently in Destiny. Module and rack selectors are case insensitive. Use `destiny:O1` for either the station or the standalone module. Fixed bays such as O5 are valid empty selections. Unknown bays raise an error. Each entry below is the number of joints in that rack.
+
+| Destiny | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---:|---:|---:|---:|---:|---:|
+| O overhead | 6 | 6 | 7 | 7 | 0 | 0 |
+| P port | 0 | 7 | 0 | 8 | 0 | 9 |
+| D deck | 0 | 0 | 0 | 0 | 0 | 10 |
+| S starboard | 24 | 4 | 0 | 0 | 0 | 9 |
+
+Joint names and shell patterns still work. Selecting a T-tab or its hinge selects the entire leaf. Each EXPRESS drawer includes its linkage and equality. Use a wildcard for a complete MELFI compartment.
+
+```bash
+python scripts/load_model.py --names
+python scripts/view.py --remove-joints all
+python scripts/view.py --module destiny --remove-joints destiny:O1 destiny:O3
+python scripts/view.py --operations --keep-joints destiny:P6
+```
 
 To pin a revision as a Git submodule, run both commands from the parent project.
 

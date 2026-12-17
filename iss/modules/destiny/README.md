@@ -82,6 +82,14 @@ The model places independent catches on the five texture marks. Move each tab to
 
 **S2 / MSG** — Three stowage drawers and a video drawer retain their original handles. The slides keep the estimated 230 mm stroke. The right middle drawer (04) contacts the fixed monitor arm at about 2.8 mm. The two grip sites are `_grasp` and `_other_grasp`. No handle release is simulated.
 
+```bash
+python scripts/load_model.py iss/modules/destiny/destiny.xml --names
+python scripts/view.py --operations --keep-joints destiny:O3 destiny:P6
+python scripts/view.py --module destiny --remove-joints destiny:O1 destiny:O2
+```
+
+`remove_joints` freezes a module or rack and `joints` keeps only the specified mechanisms. [Joint selection](../../../README.md#remove-joints-by-module-or-rack) · [按舱段或柜位删除关节](../../../README.zh-CN.md#按舱段或柜位删除关节)。预设编号随筛选结果重新排列。
+
 **O5**　按 ISS E 的横缝和左右外缘凹槽，每列可辨出五个候选门区，最上方较窄。中央列的金属件可能与铰链有关。NASA 的 [RSR 机构说明](https://ntrs.nasa.gov/api/citations/20060028231/downloads/20060028231.pdf#page=5)描述了带锁结构门和内部装载的包袋或托盘。文中 90° 指锁扣转角。此处未确认具体构型、独立门数、门轴和开角，因此保留固定柜面。
 
 **Compatibility** — Removed joint families are `destiny_lab1o5_bin_*`, `destiny_lab1p1_door_*`, `destiny_lab1s3_hatch_*`, `destiny_lab1s4_hatch_*`, and `destiny_lab1d{1,2,5}_hatch_*`. Resolve joints and sites by name after loading. The two original MSG slides retain their names and use the original side grips.

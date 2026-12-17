@@ -12,7 +12,7 @@ from assemble import regenerate
 from checks.handrails import check_handrails
 from checks.mechanisms import check_joint_ranges, check_open_bays
 from checks.motion import door_clearance, mechanics, sequence
-from load_model import load_model
+from load_model import joint_inventory, load_model, prepare_model
 from station import GROUPS, ISS, model_path
 
 # SHA-256 of sorted sha256sum lines with paths relative to iss/ and LF endings.
@@ -73,8 +73,44 @@ def check_asset(key):
     return labels
 
 
-def check_frozen(joints, count, labels, *, links=None):
-    model = load_model("interior.xml", joints=joints)
+def check_scopes():
+    """Each Destiny joint belongs to one rack, including detached equipment."""
+    path = Path("interior.xml")
+    inventory = joint_inventory(path)
+    racks = {key: names for key, names in inventory.items() if ":" in key}
+    counts = {
+        "o": [6, 6, 7, 7, 0, 0],
+        "p": [0, 7, 0, 8, 0, 9],
+        "s": [24, 4, 0, 0, 0, 9],
+        "d": [0, 0, 0, 0, 0, 10],
+    }
+    assert {key: len(names) for key, names in racks.items()} == {
+        f"destiny:{side}{i}": n
+        for side, row in counts.items()
+        for i, n in enumerate(row, 1)
+    }
+    assert sorted(j for names in racks.values() for j in names) == inventory["destiny"]
+    assert joint_inventory("modules/destiny/destiny.xml") == {
+        "destiny": inventory["destiny"],
+        **racks,
+    }
+    for scope in ("all", *inventory):
+        spec = prepare_model(path, remove_joints=scope)
+        removed = inventory["destiny" if scope == "all" else scope.lower()]
+        assert {j.name for j in spec.joints} == set(inventory["destiny"]) - set(removed)
+        assert len(spec.equalities) == 8 - sum(
+            n.endswith("_bolts_slide") for n in removed
+        )
+    for selectors in ("destiny:O7", ["all", "destiny:O7"], ["destiny:O7", "all"]):
+        with np.testing.assert_raises_regex(ValueError, "Unknown ISS rack"):
+            prepare_model(path, remove_joints=selectors)
+    with np.testing.assert_raises_regex(ValueError, "Specify either"):
+        prepare_model(path, joints=[], remove_joints="all")
+    print("PASS: module and rack joint selectors", flush=True)
+
+
+def check_frozen(joints, count, labels, *, remove_joints=None, links=None):
+    model = load_model("interior.xml", joints=joints, remove_joints=remove_joints)
     assert (model.nbody, model.njnt, model.ngeom, model.nsite) == (
         count + 1,
         count,
@@ -129,6 +165,11 @@ def main():
         labels = check_asset(None)
         assert labels == standalone
         print("PASS: 14 portable models, 248 handrails, Destiny mechanisms", flush=True)
+        check_scopes()
+        check_frozen(
+            None, 84, labels, remove_joints=["destiny:O1", "destiny:o3"], links=6
+        )
+        check_frozen("destiny:P6", 9, labels, links=0)
         for joints, count in (
             ([], 0),
             ("destiny_express_07_drawer_02_slide", 3),
