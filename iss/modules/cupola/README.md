@@ -14,7 +14,7 @@ Each rail has separate visual geoms for its bar and brackets. Group them by `use
 
 | Meshes 原网格 | Triangles 三角面 | Visuals 视觉件 | Colliders 碰撞件 | Rails 扶手 | IDs 实例编号 |
 |---:|---:|---:|---:|---:|---:|
-| 11 | 31,102 | 30 | 52 | 10 | 239–248 |
+| 11 | 31,102 | 30 | 72 | 10 | 239–248 |
 
 - **MJCF** `cupola.xml` · **ISS E** `Cupola`
 - **Ports / 接口** `cupola_port_tranquility_candidate`

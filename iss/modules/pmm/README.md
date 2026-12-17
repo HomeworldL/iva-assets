@@ -8,7 +8,7 @@ Enter from Tranquility through ring 007. The fixed rack layout preserves the emp
 
 | Meshes 原网格 | Triangles 三角面 | Visuals 视觉件 | Colliders 碰撞件 | Rails 扶手 | IDs 实例编号 |
 |---:|---:|---:|---:|---:|---:|
-| 11 | 23,355 | 60 | 182 | 40 | 199–238 |
+| 11 | 23,355 | 60 | 406 | 40 | 199–238 |
 
 - **MJCF** `pmm.xml` · **ISS E** `PMM`
 - **Ports / 接口** `pmm_port_tranquility`

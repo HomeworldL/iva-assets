@@ -8,7 +8,7 @@ Fixed hatches block both ends of ring 006 to Kibo. Load JLP on its own to inspec
 
 | Meshes 原网格 | Triangles 三角面 | Visuals 视觉件 | Colliders 碰撞件 | Rails 扶手 | IDs 实例编号 |
 |---:|---:|---:|---:|---:|---:|
-| 6 | 10,374 | 15 | 37 | 9 | 190–198 |
+| 6 | 10,374 | 15 | 105 | 9 | 190–198 |
 
 - **MJCF** `jlp.xml` · **ISS E** `JLP`
 - **Ports / 接口** `jlp_port_kibo`

@@ -10,7 +10,7 @@ Enter from Harmony through ring 004. Contact shapes cover fixed rack edges, over
 
 | Meshes 原网格 | Triangles 三角面 | Visuals 视觉件 | Colliders 碰撞件 | Rails 扶手 | IDs 实例编号 |
 |---:|---:|---:|---:|---:|---:|
-| 38 | 25,470 | 88 | 121 | 37 | 117–153 |
+| 38 | 25,470 | 88 | 298 | 37 | 117–153 |
 
 - **MJCF** `columbus.xml` · **ISS E** `Columbus`
 - **Ports / 接口** `columbus_port_harmony`

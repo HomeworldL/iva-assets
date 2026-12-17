@@ -12,7 +12,7 @@
 
 [![Panoramic view of the assembled ISS E interior in MuJoCo](docs/media/station.webp)](docs/media/station.webp)
 
-**IVA Assets** turns the [NASA ISS E interior](https://science.nasa.gov/3d-resources/international-space-station-iss-e-internal/) into MuJoCo scenes for navigation, grasping and mobile manipulation. Explore **12 modules**, locate **248 handrails** or operate **68 passive joints** in Destiny. Bring your own robot and task code.
+**IVA Assets** turns the [NASA ISS E interior](https://science.nasa.gov/3d-resources/international-space-station-iss-e-internal/) into MuJoCo scenes for navigation, grasping and mobile manipulation. Explore **12 modules**, locate **248 handrails** or operate **97 passive joints** in Destiny. Bring your own robot and task code.
 
 ## Quickstart
 
@@ -101,8 +101,9 @@ print(data.site("destiny_handrail_aft_029_center").xpos)
 
 - **Frames** — The station is fixed with zero gravity and a 2 ms timestep. Lengths are in metres. Assembly translates each module root without rotating its axes.
 - **Angles** — All MJCF files declare `<compiler angle="radian">`. When merging with a robot scene that uses radians, copy `euler` and hinge `range` values directly without further conversion. Slide ranges are in metres.
-- **Handrails** — In the station, `model.geom_user[:, 0]` stores instance IDs 1–248. Zero means unlabeled. Each rail has a `_center` site, a bar and two support collision shapes. In Cupola two visual geoms share each rail ID.
-- **Contact** — The station has 1,530 visual and 1,602 collision geoms. Use `contype="1" conaffinity="1"` for external contact geoms. Collision shapes, limits and inertial properties are simulation estimates.
+- **Handrails** — In the station, `model.geom_user[:, 0]` stores instance IDs 1–248. Zero means unlabeled. Each rail has a `_center` site, a bar and two supports. Each `_bar` uses a convex hull of the source grip. Each support has two boxes, e.g. `_support_0` and `_support_0_base`. Use the site for the grip frame since MuJoCo recentres mesh geoms. In Cupola two visual geoms share each rail ID.
+- **Mounting** — Slotted guides use paired lips, while Kibo has solid ribs. In the overlay, orange marks handrails and teal marks rack guides. End frames, angled mounts and the Cupola window supports follow the local structure.
+- **Contact** — The station has 1,869 visual and 3,117 collision geoms. Use `contype="1" conaffinity="1"` for external contact geoms. Collision shapes, limits and inertial properties are simulation estimates.
 
 The optional [loader](scripts/load_model.py) freezes unselected joints at their initial poses and fuses static bodies in memory. This example keeps only the right EXPRESS 07 drawer active.
 
@@ -115,9 +116,9 @@ model = load_model("iss/interior.xml", joints=["destiny_express_07_drawer_02_sli
 | `joints` argument | Movable joints |
 |---|---|
 | `[]` | None, for navigation |
-| `["destiny_express_07_drawer_02_slide"]` | One drawer |
+| `["destiny_express_07_drawer_02_slide"]` | One drawer with three linked joints |
 | `["destiny_melfi_tl_*"]` | Six joints for the upper-left MELFI door, latch and trays |
-| Omitted | All 68 passive joints |
+| Omitted | All 97 passive joints |
 
 Keep each interlocked mechanism together. Query geoms and sites by name after fusion or pass `fuse=False` to preserve body names.
 
@@ -132,7 +133,7 @@ From the parent project, load `assets/iva_assets/iss/interior.xml`.
 
 ## Verification
 
-Run `python scripts/check.py` on a local build or `python scripts/check.py ../export/iss` on a copy that includes `assembly.json`. The script checks assembly consistency before loading the station and 13 standalone models in MuJoCo. Add `--exact` to require the pinned SHA-256 manifest for all 14 XML, 672 OBJ and 151 PNG files.
+Run `python scripts/check.py` on a local build or `python scripts/check.py ../export/iss` on a copy that includes `assembly.json`. The script checks assembly consistency before loading the station and 13 standalone models in MuJoCo. Add `--exact` to require the pinned SHA-256 manifest for all 14 XML, 664 OBJ and 151 PNG files.
 
 ### Assemble the station from standalone XML files
 

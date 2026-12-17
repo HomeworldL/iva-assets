@@ -32,4 +32,4 @@ Cupola、BEAM、Bishop 朝向 Tranquility 的接口各有一个 `_port_tranquili
 python scripts/view.py --module connectors --collisions
 ```
 
-[Station](../../README.md#modules) · [整站与舱段](../../README.zh-CN.md#舱段) · [Frames / 坐标构建](../../scripts/builder/frames.py)
+[Station](../../README.md#modules) · [整站与舱段](../../README.zh-CN.md#舱段) · [Frames / 坐标构建](../../scripts/builder/source/frames.py)

@@ -58,6 +58,15 @@
     <mesh name="JLP_Int_Racks__0" file="meshes/JLP_Int_Racks__0.obj" inertia="shell" />
     <mesh name="JLP_Metal_Hatch_Nadir__0" file="meshes/JLP_Metal_Hatch_Nadir__0.obj" inertia="shell" />
     <mesh name="JLP_Metal_Hatch_Nadir_Closed__0" file="meshes/JLP_Metal_Hatch_Nadir_Closed__0.obj" inertia="shell" />
+    <mesh name="jlp_handrail_001_hull" vertex="-0.2541644620441 0.008585054682561 0.009352954306326 -0.2541644550855 0.008585019665041 -0.009352985940257 -0.2541643644044 0.0174605025667 -1.27799233063e-07 -0.2541643596552 -0.01746047597944 -6.242716122458e-08 -0.2541643574729 -0.007923750323959 -0.009352955035804 -0.2541641736966 -0.007923715306413 0.00935298521085 0.2541638396685 0.008584993430615 -0.009352606107089 0.2541641449265 0.01746047633123 -3.201705759819e-07 0.2541641496757 -0.01746050221491 -2.547985041435e-07 0.2541642141798 0.008585123814547 0.009352761934866 0.254164216425 -0.007923646174466 0.009352792839284 0.254164461802 -0.007923776558314 -0.009352575202441" />
+    <mesh name="jlp_handrail_002_hull" vertex="-0.2539309411708 -0.008585125318451 0.009352696489788 -0.2539309387765 -0.008585011289365 -0.009352862287068 -0.2539307526824 -0.01746043833136 1.490994238933e-07 -0.2539307440305 0.007923644670487 0.009352797127274 -0.2539307391331 0.01746044484735 3.619771277507e-07 -0.2539305509013 0.0079237586995 -0.009352761649557 0.2539303869543 -0.008585131633784 0.009352761497201 0.2539306366757 0.01746043853432 4.551481965615e-08 0.2539306469682 -0.01746044464672 2.141068457683e-07 0.2539306992928 -0.008585017604818 -0.009352797279615 0.2539307056982 0.007923752384195 -0.009352696642154 0.2539309417224 0.007923638355016 0.009352862134733" />
+    <mesh name="jlp_handrail_003_hull" vertex="-0.2541972906415 -0.007923701896489 0.009352943159128 -0.2541970711987 0.008584974432748 -0.009352889012026 -0.2541970542244 -0.007923795556276 -0.009352806352617 -0.2541969949801 0.01746043897275 1.08197614785e-07 -0.2541969856654 -0.01746039652381 -2.689791700822e-08 -0.2541966877274 0.008585068092278 0.009352860499652 0.2541969486901 -0.007923816313317 -0.00935286075173 0.2541971033018 0.01746046589938 5.379825250702e-08 0.2541971126166 -0.01746046496305 2.286473507841e-07 0.2541971175846 -0.007923722653699 0.009352888759971 0.2541971701344 0.008585001359323 -0.009352943411403 0.2541972913453 0.008585095018961 0.009352806100303" />
+    <mesh name="jlp_handrail_004_hull" vertex="-0.254197302774 -0.007923756023827 0.009352875789738 -0.2541970201041 -0.01746040382056 1.033877940615e-09 -0.2541970167465 -0.007923756023929 -0.009352873721981 -0.2541970108694 0.008585013965085 -0.009352873721981 -0.2541970076723 0.01746047935815 1.033877940615e-09 -0.2541966293248 0.00858501396495 0.009352875789736 0.2541969623262 -0.007923746277321 -0.009352875755557 0.2541971054521 -0.007923746277372 0.009352873756161 0.2541971144515 0.01746048910471 -9.996985478795e-10 0.2541971258615 -0.01746048944144 -9.996986432469e-10 0.2541972066219 0.008585023711607 -0.009352875755558 0.2541973020641 0.008585023711573 0.00935287375616" />
+    <mesh name="jlp_handrail_005_hull" vertex="-0.2541973035972 -0.00792375188502 0.009352939724618 -0.2541970685029 -0.007923893472958 -0.009352791715738 -0.2541970603497 0.008585041639922 -0.009352950920146 -0.2541970000251 -0.01746050915398 -1.412672564712e-08 -0.2541969827787 0.01746038190545 2.041009013127e-07 -0.2541966755557 0.008585142789373 0.009352755251737 0.2541969344116 -0.007923942428685 -0.009352755868054 0.254197098257 -0.01746043679521 9.752603170682e-08 0.2541971046289 -0.007923841279128 0.009352950303868 0.2541971155034 0.01746050982822 -4.31187060697e-08 0.2541971809834 0.008584992684077 -0.009352915072504 0.254197303517 0.008585093833658 0.009352791099425" />
+    <mesh name="jlp_handrail_006_hull" vertex="-0.2541973043845 -0.007923712288995 0.009352938044144 -0.2541970243867 -0.01746040339961 -3.559867502766e-08 -0.2541970201154 -0.007923798915476 -0.009352811467603 -0.2541970111346 0.008584971073537 -0.009352887919717 -0.2541970053897 0.01746047978043 8.878500971596e-08 -0.2541966278317 0.008585057699655 0.009352861591965 0.2541969589574 -0.007923789379505 -0.009352861291538 0.2541971038417 -0.007923702753257 0.009352888220167 0.2541971167341 0.01746048931632 3.896106080811e-08 0.254197121579 -0.01746048922983 2.006801101188e-07 0.2541972063567 0.008584980609378 -0.009352937743675 0.2541973035573 0.008585067235652 0.009352811768035" />
+    <mesh name="jlp_handrail_007_hull" vertex="-0.2541973028225 -0.008585131240969 0.009352834303357 -0.2541971815815 -0.008584984963311 -0.009352937581836 -0.2541971142057 -0.01746053225973 -1.413266554427e-08 -0.2541971062585 0.007923778609376 0.009352979509461 -0.2541971018753 0.01746038910804 1.420015191611e-07 -0.2541969373337 0.007923950155316 -0.009352751937504 0.254196700092 -0.008585148951161 0.009352788136714 0.2541969840763 -0.01746043879839 2.075983366828e-07 0.2541969964067 0.01746053315071 -5.238307036703e-09 0.2541970835935 -0.008585002673595 -0.00935298374845 0.2541970894226 0.007923811130448 -0.009352722299248 0.2541973019676 0.007923680022595 0.00935298387946" />
+    <mesh name="jlp_handrail_008_hull" vertex="-0.2541972899124 -0.0085850940452 0.009352806574932 -0.2541971687016 -0.008585000385543 -0.009352942936774 -0.2541971187271 0.00792367594377 0.009352889234361 -0.2541971152468 0.01746046593684 2.291219804973e-07 -0.2541971004844 -0.01746046492559 5.427288222017e-08 -0.2541969498326 0.007923769603414 -0.009352860277339 0.2541966891602 -0.008585083176487 0.009352860973804 0.2541969830351 0.01746038143964 -2.642376524388e-08 0.2541969977975 -0.01746045405691 1.086717669934e-07 0.2541970530819 0.007923780472121 -0.009352805878465 0.2541970726315 -0.008584989516898 -0.009352888537874 0.2541972894989 0.007923686812371 0.009352943633279" />
+    <mesh name="jlp_handrail_009_hull" vertex="-0.2541973256678 0.008585091100565 -0.009352803696458 -0.2541972093018 0.008585004848383 0.009352945815279 -0.2541972023973 -0.007923726572136 -0.009352879818598 -0.2541971862216 0.01746046568472 -7.875088908147e-08 -0.2541971537892 -0.0174604651777 -2.397712976642e-07 -0.2541970383476 -0.007923812824306 0.009352869693146 0.2541967249304 0.008585073115013 -0.009352869472369 0.2541970312696 0.01746044769899 -9.68430593611e-08 0.2541970637019 -0.0174603401136 2.823948685338e-08 0.254197079715 0.00858498686289 0.009352880039404 0.2541970837762 -0.00792383080984 0.009352803917245 0.254197325038 -0.00792374455757 -0.009352945594437" />
   </asset>
   <worldbody>
     <body name="jlp" pos="0 0 0" quat="1 0 0 0">
@@ -72,65 +81,83 @@
         <body name="jlp_handrail_001" pos="-0.5573386668398 -1.031854057488 2.780484200088" quat="0.9999999999995 9.359999999996e-07 1.859999999999e-07 -6.799999999997e-08">
           <geom class="iva_visual" type="mesh" name="jlp_handrail_001_visual" mesh="jlp_handrail_001" material="Generic_HubAndMetals" user="190" />
           <site name="jlp_handrail_001_center" class="iva_marker" />
-          <geom class="iva_collision" name="jlp_handrail_001_bar" type="box" size="0.254164462 0.0174605025 0.0093529855" pos="0 0 0" />
-          <geom class="iva_collision" name="jlp_handrail_001_support_0" type="box" size="0.02286000699775 0.03898564903894 0.01662665179258" pos="-0.2635808876755 -0.02146066965185 3.973229062479e-05" />
-          <geom class="iva_collision" name="jlp_handrail_001_support_1" type="box" size="0.02286006212231 0.038985601606 0.01662627032292" pos="0.263538088729 -0.02146083780482 3.973741658406e-05" />
+          <geom class="iva_collision" name="jlp_handrail_001_bar" type="mesh" mesh="jlp_handrail_001_hull" />
+          <geom class="iva_collision" name="jlp_handrail_001_support_0" type="box" size="0.01058569134018 0.01997099411649 0.009675886218869" pos="-0.2645596992167 -0.002446014729394 3.965511866676e-05" />
+          <geom class="iva_collision" name="jlp_handrail_001_support_0_base" type="box" size="0.02286000699775 0.01331565346337 0.01662665179258" pos="-0.2635808876755 -0.03573266230925 3.973229062479e-05" />
+          <geom class="iva_collision" name="jlp_handrail_001_support_1" type="box" size="0.01058570326966 0.01997104107872 0.009676172321453" pos="0.2645170081465 -0.002446277277538 3.975658078454e-05" />
+          <geom class="iva_collision" name="jlp_handrail_001_support_1_base" type="box" size="0.02286006212231 0.01331546286409 0.01662627032292" pos="0.263538088729 -0.03573278122034 3.973741658406e-05" />
         </body>
         <body name="jlp_handrail_002" pos="1.03296985616 -0.5598652974883 2.779693510088" quat="2.110006635084e-06 0.707106918362 0.7071066440045 2.200516303065e-06">
           <geom class="iva_visual" type="mesh" name="jlp_handrail_002_visual" mesh="jlp_handrail_002" material="Generic_HubAndMetals" user="191" />
           <site name="jlp_handrail_002_center" class="iva_marker" />
-          <geom class="iva_collision" name="jlp_handrail_002_bar" type="box" size="0.2539309415 0.0174604445 0.0093528625" pos="0 0 0" />
-          <geom class="iva_collision" name="jlp_handrail_002_support_0" type="box" size="0.02286000636859 0.03898563171018 0.01662647833825" pos="-0.2633357182904 0.02146060213125 -2.498251841149e-06" />
-          <geom class="iva_collision" name="jlp_handrail_002_support_1" type="box" size="0.02286003550667 0.03898567772396 0.01662647833738" pos="0.2633405182158 0.02146073323802 -2.430914251885e-06" />
+          <geom class="iva_collision" name="jlp_handrail_002_bar" type="mesh" mesh="jlp_handrail_002_hull" />
+          <geom class="iva_collision" name="jlp_handrail_002_support_0" type="box" size="0.01058573783533 0.01997100500248 0.009676075660545" pos="-0.264314593196 0.002445975423554 -2.748144236932e-06" />
+          <geom class="iva_collision" name="jlp_handrail_002_support_0_base" type="box" size="0.02286000636859 0.01280884438173 0.01662647833825" pos="-0.2633357182904 0.03522582480776 -2.498251841149e-06" />
+          <geom class="iva_collision" name="jlp_handrail_002_support_1" type="box" size="0.01058570209722 0.01997105062936 0.009676075660249" pos="0.2643192993402 0.002446106143423 -2.680472757898e-06" />
+          <geom class="iva_collision" name="jlp_handrail_002_support_1_base" type="box" size="0.02286003550667 0.01280865403296 0.01662647833738" pos="0.2633405182158 0.03522581080574 -2.430914251885e-06" />
         </body>
         <body name="jlp_handrail_003" pos="-0.6223220218398 -0.01471073548828 0.3078094020879" quat="-1.732411613889e-06 0.7071069282625 0.7071066341061 -1.808072039457e-06">
           <geom class="iva_visual" type="mesh" name="jlp_handrail_003_visual" mesh="jlp_handrail_003" material="Generic_HubAndMetals" user="192" />
           <site name="jlp_handrail_003_center" class="iva_marker" />
-          <geom class="iva_collision" name="jlp_handrail_003_bar" type="box" size="0.254197291 0.0174604655 0.0093529435" pos="0 0 0" />
-          <geom class="iva_collision" name="jlp_handrail_003_support_0" type="box" size="0.0228600272599 0.03898562310491 0.01662660501328" pos="-0.263574665614 -0.0214622171487 -0.0003701027444853" />
-          <geom class="iva_collision" name="jlp_handrail_003_support_1" type="box" size="0.02286004240933 0.03898566306997 0.01662660501316" pos="0.2636098991926 -0.02146223442173 -0.0003701590892349" />
+          <geom class="iva_collision" name="jlp_handrail_003_bar" type="mesh" mesh="jlp_handrail_003_hull" />
+          <geom class="iva_collision" name="jlp_handrail_003_support_0" type="box" size="0.01058571391744 0.01997102407829 0.009676206679141" pos="-0.2645534492416 -0.002447618122083 -0.0003703315612139" />
+          <geom class="iva_collision" name="jlp_handrail_003_support_0_base" type="box" size="0.0228600272599 0.02862740250283 0.01662660501328" pos="-0.263574665614 -0.05104604470321 -0.0003701027444853" />
+          <geom class="iva_collision" name="jlp_handrail_003_support_1" type="box" size="0.01058570197006 0.01997097859987 0.009676206679025" pos="0.2645887040216 -0.002447549951637 -0.0003703881845898" />
+          <geom class="iva_collision" name="jlp_handrail_003_support_1_base" type="box" size="0.02286004240933 0.0286275689818 0.01662660501316" pos="0.2636098991926 -0.05104609753331 -0.0003701590892349" />
         </body>
         <body name="jlp_handrail_004" pos="-1.03135780784 -0.5519253844883 1.766830635088" quat="1.414213310643e-09 0.7071069070515 0.7071066553216 -1.414213310643e-09">
           <geom class="iva_visual" type="mesh" name="jlp_handrail_004_visual" mesh="jlp_handrail_004" material="Generic_HubAndMetals" user="193" />
           <site name="jlp_handrail_004_center" class="iva_marker" />
-          <geom class="iva_collision" name="jlp_handrail_004_bar" type="box" size="0.2541973025 0.0174604895 0.009352876" pos="0 0 0" />
-          <geom class="iva_collision" name="jlp_handrail_004_support_0" type="box" size="0.02286002285994 0.03898558946907 0.01662645339966" pos="-0.2635746306381 -0.0214621658004 -0.0003703106668973" />
-          <geom class="iva_collision" name="jlp_handrail_004_support_1" type="box" size="0.0228600418138 0.03898563868554 0.01662645339966" pos="0.2636099391639 -0.02146211352671 -0.0003703127731853" />
+          <geom class="iva_collision" name="jlp_handrail_004_bar" type="mesh" mesh="jlp_handrail_004_hull" />
+          <geom class="iva_collision" name="jlp_handrail_004_support_0" type="box" size="0.01058568957535 0.01997098828367 0.009676075002894" pos="-0.2645534374565 -0.002447564614993 -0.0003703106616894" />
+          <geom class="iva_collision" name="jlp_handrail_004_support_0_base" type="box" size="0.02286002285994 0.01360956063439 0.01662645339966" pos="-0.2635746306381 -0.03602811353305 -0.0003703106668973" />
+          <geom class="iva_collision" name="jlp_handrail_004_support_1" type="box" size="0.01058570147365 0.01997103785462 0.009676075002894" pos="0.2645887396485 -0.002447512695794 -0.0003703127783931" />
+          <geom class="iva_collision" name="jlp_handrail_004_support_1_base" type="box" size="0.0228600418138 0.01360965564736 0.01662645339966" pos="0.2636099391639 -0.03602820619778 -0.0003703127731853" />
         </body>
         <body name="jlp_handrail_005" pos="-0.6487788528398 -0.01471072248828 0.6837192290879" quat="0.1949037423978 0.6797152254914 0.6797148550912 0.1949037177758">
           <geom class="iva_visual" type="mesh" name="jlp_handrail_005_visual" mesh="jlp_handrail_005" material="Generic_HubAndMetals" user="194" />
           <site name="jlp_handrail_005_center" class="iva_marker" />
-          <geom class="iva_collision" name="jlp_handrail_005_bar" type="box" size="0.2541973035 0.0174605095 0.0093529505" pos="0 0 0" />
-          <geom class="iva_collision" name="jlp_handrail_005_support_0" type="box" size="0.02286002785493 0.03898561380072 0.01662660470484" pos="-0.2635746817988 -0.02146219791161 -0.0003702493948046" />
-          <geom class="iva_collision" name="jlp_handrail_005_support_1" type="box" size="0.02286004318219 0.03898568231799 0.01662662578282" pos="0.26360988164 -0.02146220548508 -0.0003701704364433" />
+          <geom class="iva_collision" name="jlp_handrail_005_bar" type="mesh" mesh="jlp_handrail_005_hull" />
+          <geom class="iva_collision" name="jlp_handrail_005_support_0" type="box" size="0.01058571426202 0.01997104597331 0.009676219983956" pos="-0.2645534378415 -0.002447630084209 -0.000370347696095" />
+          <geom class="iva_collision" name="jlp_handrail_005_support_0_base" type="box" size="0.02286002785493 0.02005083454937 0.01662660470484" pos="-0.2635746817988 -0.04246951060689 -0.0003702493948046" />
+          <geom class="iva_collision" name="jlp_handrail_005_support_1" type="box" size="0.0105857023097 0.019971010032 0.009676208293401" pos="0.2645887154218 -0.002447533199102 -0.0003703019697888" />
+          <geom class="iva_collision" name="jlp_handrail_005_support_1_base" type="box" size="0.02286004318219 0.02005108508317 0.01662662578282" pos="0.26360988164 -0.04246962831427 -0.0003701704364433" />
         </body>
         <body name="jlp_handrail_006" pos="-1.03135785584 -0.5519253834883 0.6848786370879" quat="-1.602657519465e-06 0.7071069735177 0.7071065888516 -1.671953984117e-06">
           <geom class="iva_visual" type="mesh" name="jlp_handrail_006_visual" mesh="jlp_handrail_006" material="Generic_HubAndMetals" user="195" />
           <site name="jlp_handrail_006_center" class="iva_marker" />
-          <geom class="iva_collision" name="jlp_handrail_006_bar" type="box" size="0.254197304 0.0174604895 0.009352938" pos="0 0 0" />
-          <geom class="iva_collision" name="jlp_handrail_006_support_0" type="box" size="0.02286002178501 0.03898562180837 0.0166266153959" pos="-0.2635746411676 -0.02146217607494 -0.0003701294518136" />
-          <geom class="iva_collision" name="jlp_handrail_006_support_1" type="box" size="0.0228600436797 0.03898564942976 0.0166266153959" pos="0.2636099278436 -0.02146214913957 -0.0003701810571958" />
+          <geom class="iva_collision" name="jlp_handrail_006_bar" type="mesh" mesh="jlp_handrail_006_hull" />
+          <geom class="iva_collision" name="jlp_handrail_006_support_0" type="box" size="0.0105856900361 0.0199709989876 0.009676218552363" pos="-0.2645534370802 -0.002447553254175 -0.0003703190350544" />
+          <geom class="iva_collision" name="jlp_handrail_006_support_0_base" type="box" size="0.02286002178501 0.01360951354384 0.0166266153959" pos="-0.2635746411676 -0.03602806578562 -0.0003701294518136" />
+          <geom class="iva_collision" name="jlp_handrail_006_support_1" type="box" size="0.01058570192245 0.01997102715068 0.00967621855236" pos="0.2645887400249 -0.002447526860492 -0.0003703708960616" />
+          <geom class="iva_collision" name="jlp_handrail_006_support_1_base" type="box" size="0.0228600436797 0.01360965605347 0.0166266153959" pos="0.2636099278436 -0.03602821006464 -0.0003701810571958" />
         </body>
         <body name="jlp_handrail_007" pos="0.6487787191602 -0.02481037448828 0.6837193170879" quat="-0.1949031881917 0.679715326906 0.6797150658244 -0.1949031833837">
           <geom class="iva_visual" type="mesh" name="jlp_handrail_007_visual" mesh="jlp_handrail_007" material="Generic_HubAndMetals" user="196" />
           <site name="jlp_handrail_007_center" class="iva_marker" />
-          <geom class="iva_collision" name="jlp_handrail_007_bar" type="box" size="0.2541973025 0.0174605325 0.009352984" pos="0 0 0" />
-          <geom class="iva_collision" name="jlp_handrail_007_support_0" type="box" size="0.02286004178498 0.03898567287945 0.01662659783272" pos="-0.2636098428332 0.02146218123643 -0.0003700500735957" />
-          <geom class="iva_collision" name="jlp_handrail_007_support_1" type="box" size="0.02286002727346 0.03898559023436 0.01662664600794" pos="0.2635746749004 0.02146215145088 -0.0003701471750031" />
+          <geom class="iva_collision" name="jlp_handrail_007_bar" type="mesh" mesh="jlp_handrail_007_hull" />
+          <geom class="iva_collision" name="jlp_handrail_007_support_0" type="box" size="0.01058570197988 0.01997099315723 0.009676207925751" pos="-0.264588715551 0.002447501514212 -0.0003702563637136" />
+          <geom class="iva_collision" name="jlp_handrail_007_support_0_base" type="box" size="0.02286004178498 0.02005638621637 0.01662659783272" pos="-0.2636098428332 0.04247488088781 -0.0003700500735957" />
+          <geom class="iva_collision" name="jlp_handrail_007_support_1" type="box" size="0.01058571392326 0.0199710906666 0.009676232621513" pos="0.2645534377122 0.002447651883123 -0.0003703261267389" />
+          <geom class="iva_collision" name="jlp_handrail_007_support_1_base" type="box" size="0.02286002727346 0.02005612097657 0.01662664600794" pos="0.2635746749004 0.0424748635263 -0.0003701471750031" />
         </body>
         <body name="jlp_handrail_008" pos="0.6223218381602 -0.01372485248828 0.3078094740879" quat="1.732411613805e-06 0.7071068731082 0.7071066892604 1.808072039526e-06">
           <geom class="iva_visual" type="mesh" name="jlp_handrail_008_visual" mesh="jlp_handrail_008" material="Generic_HubAndMetals" user="197" />
           <site name="jlp_handrail_008_center" class="iva_marker" />
-          <geom class="iva_collision" name="jlp_handrail_008_bar" type="box" size="0.2541972895 0.0174604655 0.0093529435" pos="0 0 0" />
-          <geom class="iva_collision" name="jlp_handrail_008_support_0" type="box" size="0.02286004086101 0.0389856402937 0.01662660501328" pos="-0.2636099069806 0.02146216490236 -0.0003702062986794" />
-          <geom class="iva_collision" name="jlp_handrail_008_support_1" type="box" size="0.02286002725991 0.03898563955605 0.0166266050134" pos="0.2635746593743 0.02146221930693 -0.0003701499539298" />
+          <geom class="iva_collision" name="jlp_handrail_008_bar" type="mesh" mesh="jlp_handrail_008_hull" />
+          <geom class="iva_collision" name="jlp_handrail_008_support_0" type="box" size="0.01058570197501 0.0199709539628 0.009676206679144" pos="-0.264588702757 0.002447478571467 -0.0003703877100797" />
+          <geom class="iva_collision" name="jlp_handrail_008_support_0_base" type="box" size="0.02286004086101 0.02863211142896 0.01662660501328" pos="-0.2636099069806 0.05105054396323 -0.0003702062986794" />
+          <geom class="iva_collision" name="jlp_handrail_008_support_1" type="box" size="0.01058571391248 0.01997102449185 0.009676206679261" pos="0.2645534505061 0.002447604242719 -0.0003703310869425" />
+          <geom class="iva_collision" name="jlp_handrail_008_support_1_base" type="box" size="0.02286002725991 0.02863194479468 0.0166266050134" pos="0.2635746593743 0.05105057352925 -0.0003701499539298" />
         </body>
         <body name="jlp_handrail_009" pos="0.0009735481601556 -0.6398826034883 0.5304748310879" quat="0.9999999999973 -2.305499999897e-06 7.600000000128e-08 -1.229999999967e-07">
           <geom class="iva_visual" type="mesh" name="jlp_handrail_009_visual" mesh="jlp_handrail_009" material="Generic_HubAndMetals" user="198" />
           <site name="jlp_handrail_009_center" class="iva_marker" />
-          <geom class="iva_collision" name="jlp_handrail_009_bar" type="box" size="0.2541973255 0.0174604655 0.009352946" pos="0 0 0" />
-          <geom class="iva_collision" name="jlp_handrail_009_support_0" type="box" size="0.02286004200104 0.0389856874069 0.01662661531419" pos="-0.263609946972 -0.02146220912239 0.0003701876925494" />
-          <geom class="iva_collision" name="jlp_handrail_009_support_1" type="box" size="0.02286003583894 0.0389856214244 0.01662659147266" pos="0.2635746811894 -0.0214622093732 0.0003701485209966" />
+          <geom class="iva_collision" name="jlp_handrail_009_bar" type="mesh" mesh="jlp_handrail_009_hull" />
+          <geom class="iva_collision" name="jlp_handrail_009_support_0" type="box" size="0.01058566643037 0.01997097872546 0.00967621883862" pos="-0.2645887768086 -0.002447500440951 0.000370376386497" />
+          <geom class="iva_collision" name="jlp_handrail_009_support_0_base" type="box" size="0.02286004200104 0.01980066069429 0.01662661531419" pos="-0.263609946972 -0.0422191398607 0.0003701876925494" />
+          <geom class="iva_collision" name="jlp_handrail_009_support_1" type="box" size="0.01058571412973 0.01997104741295 0.009676194996657" pos="0.2645534599011 -0.002447635361754 0.000370337610975" />
+          <geom class="iva_collision" name="jlp_handrail_009_support_1_base" type="box" size="0.02286003583894 0.01980049404634 0.01662659147266" pos="0.2635746811894 -0.04221917682104 0.0003701485209966" />
         </body>
       </body>
       <body name="jlp_racks" pos="-4.423682907984e-06 -0.000100714542107 0.1246028897647" quat="1 0 0 0">
@@ -148,11 +175,61 @@
       <geom class="iva_collision" name="jlp_entry_xp" type="box" size="0.249 1.2 0.375" pos="0.951 0 0.375" />
       <geom class="iva_collision" name="jlp_entry_yn" type="box" size="1.2 0.249 0.375" pos="0 -0.951 0.375" />
       <geom class="iva_collision" name="jlp_entry_yp" type="box" size="1.2 0.249 0.375" pos="0 0.951 0.375" />
+      <geom class="iva_collision" name="jlp_entry_lip_0" type="box" size="0.0375 0.32 0.02" pos="-0.7375 0 0.77" />
+      <geom class="iva_collision" name="jlp_entry_lip_1" type="box" size="0.0375 0.32 0.02" pos="0.7375 0 0.77" />
       <geom class="iva_collision" name="jlp_rack_bank_xn" type="box" size="0.05 1.2 1.12" pos="-1.15 0 1.87" />
       <geom class="iva_collision" name="jlp_rack_bank_xp" type="box" size="0.05 1.2 1.12" pos="1.15 0 1.87" />
       <geom class="iva_collision" name="jlp_rack_bank_yn" type="box" size="1.2 0.05 1.12" pos="0 -1.15 1.87" />
       <geom class="iva_collision" name="jlp_rack_bank_yp" type="box" size="1.2 0.05 1.12" pos="0 1.15 1.87" />
       <geom class="iva_collision" name="jlp_end" type="box" size="1.2 1.2 0.035" pos="0 0 3.025" />
+      <geom class="iva_collision" name="jlp_guide_00_lip_0" type="box" size="0.0039 0.879 0.0035" pos="-1.0849 0 0.7965" />
+      <geom class="iva_collision" name="jlp_guide_00_lip_1" type="box" size="0.0039 0.879 0.0035" pos="-1.0849 0 0.8155" />
+      <geom class="iva_collision" name="jlp_guide_00_base" type="box" size="0.0056 0.879 0.013" pos="-1.0944 0 0.806" />
+      <geom class="iva_collision" name="jlp_guide_01_lip_0" type="box" size="0.0039 0.879 0.0035" pos="-1.0849 0 1.8125" />
+      <geom class="iva_collision" name="jlp_guide_01_lip_1" type="box" size="0.0039 0.879 0.0035" pos="-1.0849 0 1.8315" />
+      <geom class="iva_collision" name="jlp_guide_01_base" type="box" size="0.0056 0.879 0.013" pos="-1.0944 0 1.822" />
+      <geom class="iva_collision" name="jlp_guide_02_lip_0" type="box" size="0.0039 0.879 0.0035" pos="-1.0849 0 1.8805" />
+      <geom class="iva_collision" name="jlp_guide_02_lip_1" type="box" size="0.0039 0.879 0.0035" pos="-1.0849 0 1.8995" />
+      <geom class="iva_collision" name="jlp_guide_02_base" type="box" size="0.0056 0.879 0.013" pos="-1.0944 0 1.89" />
+      <geom class="iva_collision" name="jlp_guide_03_lip_0" type="box" size="0.0039 0.879 0.0035" pos="-1.0849 0 2.8965" />
+      <geom class="iva_collision" name="jlp_guide_03_lip_1" type="box" size="0.0039 0.879 0.0035" pos="-1.0849 0 2.9155" />
+      <geom class="iva_collision" name="jlp_guide_03_base" type="box" size="0.0056 0.879 0.013" pos="-1.0944 0 2.906" />
+      <geom class="iva_collision" name="jlp_guide_04_lip_0" type="box" size="0.0039 0.879 0.0035" pos="1.0849 0 0.7965" />
+      <geom class="iva_collision" name="jlp_guide_04_lip_1" type="box" size="0.0039 0.879 0.0035" pos="1.0849 0 0.8155" />
+      <geom class="iva_collision" name="jlp_guide_04_base" type="box" size="0.0056 0.879 0.013" pos="1.0944 0 0.806" />
+      <geom class="iva_collision" name="jlp_guide_05_lip_0" type="box" size="0.0039 0.879 0.0035" pos="1.0849 0 1.8125" />
+      <geom class="iva_collision" name="jlp_guide_05_lip_1" type="box" size="0.0039 0.879 0.0035" pos="1.0849 0 1.8315" />
+      <geom class="iva_collision" name="jlp_guide_05_base" type="box" size="0.0056 0.879 0.013" pos="1.0944 0 1.822" />
+      <geom class="iva_collision" name="jlp_guide_06_lip_0" type="box" size="0.0039 0.879 0.0035" pos="1.0849 0 1.8805" />
+      <geom class="iva_collision" name="jlp_guide_06_lip_1" type="box" size="0.0039 0.879 0.0035" pos="1.0849 0 1.8995" />
+      <geom class="iva_collision" name="jlp_guide_06_base" type="box" size="0.0056 0.879 0.013" pos="1.0944 0 1.89" />
+      <geom class="iva_collision" name="jlp_guide_07_lip_0" type="box" size="0.0039 0.879 0.0035" pos="1.0849 0 2.8965" />
+      <geom class="iva_collision" name="jlp_guide_07_lip_1" type="box" size="0.0039 0.879 0.0035" pos="1.0849 0 2.9155" />
+      <geom class="iva_collision" name="jlp_guide_07_base" type="box" size="0.0056 0.879 0.013" pos="1.0944 0 2.906" />
+      <geom class="iva_collision" name="jlp_guide_08_lip_0" type="box" size="0.879 0.0039 0.0035" pos="0 -1.0849 0.7965" />
+      <geom class="iva_collision" name="jlp_guide_08_lip_1" type="box" size="0.879 0.0039 0.0035" pos="0 -1.0849 0.8155" />
+      <geom class="iva_collision" name="jlp_guide_08_base" type="box" size="0.879 0.0056 0.013" pos="0 -1.0944 0.806" />
+      <geom class="iva_collision" name="jlp_guide_09_lip_0" type="box" size="0.879 0.0039 0.0035" pos="0 -1.0849 1.8125" />
+      <geom class="iva_collision" name="jlp_guide_09_lip_1" type="box" size="0.879 0.0039 0.0035" pos="0 -1.0849 1.8315" />
+      <geom class="iva_collision" name="jlp_guide_09_base" type="box" size="0.879 0.0056 0.013" pos="0 -1.0944 1.822" />
+      <geom class="iva_collision" name="jlp_guide_10_lip_0" type="box" size="0.879 0.0039 0.0035" pos="0 -1.0849 1.8805" />
+      <geom class="iva_collision" name="jlp_guide_10_lip_1" type="box" size="0.879 0.0039 0.0035" pos="0 -1.0849 1.8995" />
+      <geom class="iva_collision" name="jlp_guide_10_base" type="box" size="0.879 0.0056 0.013" pos="0 -1.0944 1.89" />
+      <geom class="iva_collision" name="jlp_guide_11_lip_0" type="box" size="0.879 0.0039 0.0035" pos="0 -1.0849 2.8965" />
+      <geom class="iva_collision" name="jlp_guide_11_lip_1" type="box" size="0.879 0.0039 0.0035" pos="0 -1.0849 2.9155" />
+      <geom class="iva_collision" name="jlp_guide_11_base" type="box" size="0.879 0.0056 0.013" pos="0 -1.0944 2.906" />
+      <geom class="iva_collision" name="jlp_guide_12_lip_0" type="box" size="0.879 0.0039 0.0035" pos="0 1.0849 0.7965" />
+      <geom class="iva_collision" name="jlp_guide_12_lip_1" type="box" size="0.879 0.0039 0.0035" pos="0 1.0849 0.8155" />
+      <geom class="iva_collision" name="jlp_guide_12_base" type="box" size="0.879 0.0056 0.013" pos="0 1.0944 0.806" />
+      <geom class="iva_collision" name="jlp_guide_13_lip_0" type="box" size="0.879 0.0039 0.0035" pos="0 1.0849 1.8125" />
+      <geom class="iva_collision" name="jlp_guide_13_lip_1" type="box" size="0.879 0.0039 0.0035" pos="0 1.0849 1.8315" />
+      <geom class="iva_collision" name="jlp_guide_13_base" type="box" size="0.879 0.0056 0.013" pos="0 1.0944 1.822" />
+      <geom class="iva_collision" name="jlp_guide_14_lip_0" type="box" size="0.879 0.0039 0.0035" pos="0 1.0849 1.8805" />
+      <geom class="iva_collision" name="jlp_guide_14_lip_1" type="box" size="0.879 0.0039 0.0035" pos="0 1.0849 1.8995" />
+      <geom class="iva_collision" name="jlp_guide_14_base" type="box" size="0.879 0.0056 0.013" pos="0 1.0944 1.89" />
+      <geom class="iva_collision" name="jlp_guide_15_lip_0" type="box" size="0.879 0.0039 0.0035" pos="0 1.0849 2.8965" />
+      <geom class="iva_collision" name="jlp_guide_15_lip_1" type="box" size="0.879 0.0039 0.0035" pos="0 1.0849 2.9155" />
+      <geom class="iva_collision" name="jlp_guide_15_base" type="box" size="0.879 0.0056 0.013" pos="0 1.0944 2.906" />
     </body>
   </worldbody>
 </mujoco>

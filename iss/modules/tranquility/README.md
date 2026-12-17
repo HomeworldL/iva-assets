@@ -10,7 +10,7 @@ Ring 001 leads to Unity and 007 to PMM. Cupola and BEAM are accessible. The Bish
 
 | Meshes 原网格 | Triangles 三角面 | Visuals 视觉件 | Colliders 碰撞件 | Rails 扶手 | IDs 实例编号 |
 |---:|---:|---:|---:|---:|---:|
-| 22 | 46,685 | 40 | 84 | 14 | 154–167 |
+| 22 | 46,685 | 40 | 148 | 14 | 154–167 |
 
 - **MJCF** `tranquility.xml` · **ISS E** `Node3`
 - **Ports / 接口** `tranquility_port_unity`, `tranquility_port_pmm`

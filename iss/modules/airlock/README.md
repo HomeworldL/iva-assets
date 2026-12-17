@@ -8,7 +8,7 @@ Ring 000 leads to Unity. Contact shapes cover the equipment area, transition and
 
 | Meshes 原网格 | Triangles 三角面 | Visuals 视觉件 | Colliders 碰撞件 | Rails 扶手 | IDs 实例编号 |
 |---:|---:|---:|---:|---:|---:|
-| 11 | 32,789 | 37 | 92 | 22 | 168–189 |
+| 11 | 32,789 | 37 | 146 | 22 | 168–189 |
 
 - **MJCF** `airlock.xml` · **ISS E** `Airlock_Int_Sys`
 - **Ports / 接口** `airlock_port_unity`

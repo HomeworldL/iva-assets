@@ -12,7 +12,7 @@
 
 [![MuJoCo 中的 ISS E 舱内装配全景](docs/media/station.webp)](docs/media/station.webp)
 
-**IVA Assets** 将 [NASA ISS E 舱内模型](https://science.nasa.gov/3d-resources/international-space-station-iss-e-internal/) 转换为 MuJoCo 场景，供导航、抓取和移动操作研究使用。你可以在 **12 个舱段**之间规划路线，定位 **248 根扶手**，或操作 Destiny 的 **68 个被动关节**。机器人和任务逻辑由下游项目提供。
+**IVA Assets** 将 [NASA ISS E 舱内模型](https://science.nasa.gov/3d-resources/international-space-station-iss-e-internal/) 转换为 MuJoCo 场景，供导航、抓取和移动操作研究使用。你可以在 **12 个舱段**之间规划路线，定位 **248 根扶手**，或操作 Destiny 的 **97 个被动关节**。机器人和任务逻辑由下游项目提供。
 
 ## 快速开始
 
@@ -101,10 +101,11 @@ print(data.site("destiny_handrail_aft_029_center").xpos)
 
 - **坐标与时间**　空间站固定，重力为零，步长 2 ms，长度单位为米。装配时只平移舱段根节点，各舱坐标轴与整站平行。
 - **角度单位**　所有 MJCF 均声明 `<compiler angle="radian">`。合并到弧度制机器人场景时，直接使用 `euler` 和铰链关节的 `range`，无需再次换算。滑动关节行程以米为单位。
-- **扶手**　整站 `model.geom_user[:, 0]` 保存实例 ID 1–248，零表示未标注。每根扶手有一个 `_center` 中心点、一个握杆碰撞体和两个支座碰撞体。Cupola 每根扶手的两个视觉件共用一个 ID。
-- **接触**　整站有 1,530 个视觉件和 1,602 个碰撞件。外部物体碰撞件可使用 `contype="1" conaffinity="1"`。碰撞形状、限位与惯性参数均为仿真近似。
+- **扶手**　整站 `model.geom_user[:, 0]` 保存实例 ID 1–248，零表示未标注。每根扶手有一个 `_center` 中心点、一根握杆和两个支座。所有 `_bar` 均采用原握杆顶点生成的凸包。每个支座由两个盒体组成，如 `_support_0` 和 `_support_0_base`。MuJoCo 编译时会重设网格局部坐标，定位握杆请用中心 site。Cupola 每根扶手的两个视觉件共用一个 ID。
+- **安装结构**　槽形导轨用两条轨唇近似，Kibo 采用实心凸条。叠加视图中，橙色表示扶手，青色表示机柜导轨。端框、斜支座和 Cupola 窗框支座按局部结构拟合。
+- **接触**　整站有 1,869 个视觉件和 3,117 个碰撞件。外部物体碰撞件可使用 `contype="1" conaffinity="1"`。碰撞形状、限位与惯性参数均为仿真近似。
 
-可选的[加载脚本](scripts/load_model.py)会把未选中的关节固定在初始位姿，并在内存中合并静态刚体。下面的示例只保留 EXPRESS 07 右抽屉的滑动关节。
+可选的[加载脚本](scripts/load_model.py)会把未选中的关节固定在初始位姿，并在内存中合并静态刚体。下面的示例只保留 EXPRESS 07 右抽屉的三个联动关节。
 
 ```python
 from scripts.load_model import load_model
@@ -115,9 +116,9 @@ model = load_model("iss/interior.xml", joints=["destiny_express_07_drawer_02_sli
 | `joints` 参数 | 保留的活动关节 |
 |---|---|
 | `[]` | 全部固定，适合导航 |
-| `["destiny_express_07_drawer_02_slide"]` | 一个抽屉 |
+| `["destiny_express_07_drawer_02_slide"]` | 一个抽屉和三个联动关节 |
 | `["destiny_melfi_tl_*"]` | MELFI 左上圆舱的门、锁柄与四个托盘，共六个关节 |
-| 省略 | 全部 68 个被动关节 |
+| 省略 | 全部 97 个被动关节 |
 
 互锁机构应成组保留。合并后可按名称查询 geom 和 site。需要保留原始 body 名称时传入 `fuse=False`。
 
@@ -132,7 +133,7 @@ python assets/iva_assets/scripts/download.py
 
 ## 验证
 
-执行 `python scripts/check.py` 检查本地构建，也可用 `python scripts/check.py ../export/iss` 检查包含 `assembly.json` 的副本。脚本先检查装配一致性，再用 MuJoCo 验证整站与 13 个独立模型，无需 Blender 或 FBX。加上 `--exact` 后，还会根据固定的 SHA-256 清单核对全部 14 个 XML、672 个 OBJ 和 151 个 PNG。
+执行 `python scripts/check.py` 检查本地构建，也可用 `python scripts/check.py ../export/iss` 检查包含 `assembly.json` 的副本。脚本先检查装配一致性，再用 MuJoCo 验证整站与 13 个独立模型，无需 Blender 或 FBX。加上 `--exact` 后，还会根据固定的 SHA-256 清单核对全部 14 个 XML、664 个 OBJ 和 151 个 PNG。
 
 ### 从单舱 XML 装配整站
 

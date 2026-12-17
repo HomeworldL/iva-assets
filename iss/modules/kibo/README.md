@@ -8,7 +8,7 @@ Ring 005 opens into Harmony. Both ends of ring 006 to JLP are closed. Collision 
 
 | Meshes 原网格 | Triangles 三角面 | Visuals 视觉件 | Colliders 碰撞件 | Rails 扶手 | IDs 实例编号 |
 |---:|---:|---:|---:|---:|---:|
-| 41 | 27,789 | 95 | 124 | 34 | 83–116 |
+| 41 | 27,789 | 95 | 241 | 34 | 83–116 |
 
 - **MJCF** `kibo.xml` · **ISS E** `JPM`
 - **Ports / 接口** `kibo_port_harmony`, `kibo_port_jlp`

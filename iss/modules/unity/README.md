@@ -8,7 +8,7 @@ Rings 000, 001 and 002 lead to Airlock, Tranquility and Destiny. Contact shapes 
 
 | Meshes 原网格 | Triangles 三角面 | Visuals 视觉件 | Colliders 碰撞件 | Rails 扶手 | IDs 实例编号 |
 |---:|---:|---:|---:|---:|---:|
-| 16 | 52,877 | 33 | 84 | 15 | 58–72 |
+| 16 | 52,877 | 33 | 136 | 15 | 58–72 |
 
 - **MJCF** `unity.xml` · **ISS E** `Node1`
 - **Ports / 接口** `unity_port_airlock`, `unity_port_tranquility`, `unity_port_destiny`

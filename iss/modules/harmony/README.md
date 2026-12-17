@@ -10,7 +10,7 @@ Rings 003, 004 and 005 lead to Destiny, Columbus and Kibo. Ring 008 is closed he
 
 | Meshes 原网格 | Triangles 三角面 | Visuals 视觉件 | Colliders 碰撞件 | Rails 扶手 | IDs 实例编号 |
 |---:|---:|---:|---:|---:|---:|
-| 31 | 45,847 | 47 | 73 | 10 | 73–82 |
+| 31 | 45,847 | 47 | 125 | 10 | 73–82 |
 
 - **MJCF** `harmony.xml` · **ISS E** `Node2`
 - **Ports / 接口** `harmony_port_destiny`, `harmony_port_columbus`, `harmony_port_kibo`, `harmony_port_unpaired_008`
