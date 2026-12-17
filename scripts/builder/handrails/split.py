@@ -1,0 +1,198 @@
+"""Partition each material slot and assign stable station-wide rail IDs."""
+
+from collections import defaultdict
+
+import numpy as np
+from builder.common.geometry import spans, unpack
+from builder.common.mjcf import add
+from builder.handrails import kibo
+from builder.handrails.cupola import cupola_mounts
+from builder.handrails.identify import COUNTS
+
+
+def partition(source, rails, pieces):
+    """Assign adjacent mounting plates and feet as well as the bar and end brackets."""
+    t = source[:, :, :3]
+    centers = np.array([(t[f].min((0, 1)) + t[f].max((0, 1))) / 2 for f in pieces])
+    piece_id = np.empty(len(t), dtype=int)
+    for i, faces in enumerate(pieces):
+        piece_id[faces] = i
+
+    def component(record):
+        faces = unpack(record["faces"])
+        i = int(piece_id[faces[0]])
+        assert np.array_equal(pieces[i], faces)
+        return i
+
+    # Reserve every rod and every primary bracket before looking for backing pieces.
+    reserved = [
+        component(item) for rail in rails.values() for item in [rail, *rail["supports"]]
+    ]
+    assert len(set(reserved)) == 3 * len(rails)
+    pool = sorted(set(range(len(pieces))) - set(reserved))
+    # Signature of the primary bracket -> search radius and adjacent pieces
+    # (triangle counts). Guard against assigning a nearby, unrelated fixture.
+    profiles = {
+        18: (0.050, {(10, 18), (2, 18), (20,)}),
+        232: (0.080, {(12,)}),
+        78: (0.044, {(48, 56)}),
+        44: (0.071, {(192,), (25, 32, 56), (16, 25, 32, 56)}),
+        192: (0.035, {(42,)}),
+        198: (0.050, {(12,)}),
+    }
+    claimed = np.zeros(len(t), dtype=bool)
+    for label, rail in rails.items():
+        indices = [component(rail)]
+        for support in rail["supports"]:
+            primary = component(support)
+            radius, permitted = profiles[support["count"]]
+            radius = kibo.SEARCH_RADIUS.get(rail["parent"], radius)
+            near = [
+                j
+                for j in pool
+                if np.linalg.norm(centers[primary] - centers[j]) < radius
+            ]
+            signature = tuple(sorted(len(pieces[j]) for j in near))
+            if signature not in permitted:
+                raise ValueError(f"{label}: unexpected support components {signature}")
+            support["backing_faces"] = spans(
+                np.sort(np.concatenate([pieces[j] for j in near]))
+            )
+            indices.extend([primary, *near])
+        ids = np.sort(np.concatenate([pieces[j] for j in indices]))
+        if claimed[ids].any() or np.any(np.diff(ids) == 0):
+            raise ValueError(f"{label}: reused triangles")
+        claimed[ids] = True
+        rail["assembly_faces"] = spans(ids)
+        yield label, ids
+    yield None, np.flatnonzero(~claimed)
+
+
+def rail_frame(rail):
+    frame = np.eye(4)
+    frame[:3, :3] = np.asarray(rail["axes"]).T
+    frame[:3, 3] = rail["station_center_m"]
+    return frame
+
+
+def split_rails(ref, index, pieces):
+    """Put source faces in exactly one output mesh, preserving original material slots."""
+    cupola_mounts(index, ref, pieces["cupola_cabin_visual"])
+    instance_id = 0
+    by_slot = defaultdict(dict)
+    rails = index["handrails"]
+    by_module = defaultdict(dict)
+    for name, rail in sorted(rails.items()):
+        by_module[rail["module"]][name] = rail
+    assert by_module.keys() == COUNTS.keys()
+    for key, count in COUNTS.items():
+        assert len(by_module[key]) == count, key
+        for name, r in by_module[key].items():
+            assert name not in index["nodes"]
+            index["modules"][key]["bodies"][name] = r["parent"]
+            source = r["geom"]
+            geom = name + "_visual"
+            instance_id += 1
+            r.update(
+                instance_id=instance_id,
+                site=name + "_center",
+                mesh=name,
+                body=name,
+                geom=geom,
+                geoms=[geom],
+                source_geom=source,
+                source_mesh=index["geoms"][source]["mesh"],
+            )
+            by_slot[source][name] = r
+            if key == "cupola":
+                by_slot["cupola_cabin_visual"][name] = r
+                r["geoms"].append(name + "_mounts_visual")
+    assert sum(COUNTS.values()) == len(rails) <= 255
+    changed = defaultdict(set)
+    for source, subset in by_slot.items():
+        record = index["geoms"][source]
+        node = record["node"]
+        changed[index["nodes"][node]["module"]].add(node)
+        mesh = record["mesh"]
+        src = ref[mesh]
+        if node in ("cupola_cabin", "cupola_metal"):
+            chunks = []
+            for name, rail in subset.items():
+                rail["assembly_faces"] = rail["faces"]
+                rail["mount_faces"] = spans(
+                    np.sort(
+                        np.concatenate([unpack(s["faces"]) for s in rail["supports"]])
+                    )
+                )
+                chunks.append(
+                    (
+                        name,
+                        unpack(
+                            rail["mount_faces" if node == "cupola_cabin" else "faces"]
+                        ),
+                    )
+                )
+            rest = np.setdiff1d(
+                np.arange(len(src)), np.concatenate([ids for _, ids in chunks])
+            )
+            chunks.append((None, rest))
+        else:
+            chunks = list(partition(src, subset, pieces[source]))
+        assert np.array_equal(
+            np.sort(np.concatenate([ids for _, ids in chunks])), np.arange(len(src))
+        ), source
+        members = index["nodes"][node]["geoms"]
+        for name, ids in chunks:
+            if name is None:
+                if not len(ids):
+                    members.remove(source)
+                    del index["geoms"][source]
+                    continue
+                part = source.replace("_visual", "") + "_remainder"
+                record.update(mesh=part, source_mesh=mesh, source_faces=spans(ids))
+            else:
+                part = name + ("_mounts" if node == "cupola_cabin" else "")
+                geom = part + "_visual"
+                assert geom not in index["geoms"]
+                index["geoms"][geom] = {
+                    "node": node,
+                    "body": name,
+                    "mesh": part,
+                    "source_mesh": mesh,
+                    "source_faces": spans(ids),
+                    "instance_id": rails[name]["instance_id"],
+                }
+                members.append(geom)
+            assert part not in ref
+            ref[part] = src[ids]
+    # Rack views include the new visuals belonging to the PMM rack sections.
+    for rack in index["racks"].values():
+        if not changed[rack["module"]].isdisjoint(rack["members"]):
+            rack["geoms"] = [
+                g for n in rack["members"] for g in index["nodes"][n]["geoms"]
+            ]
+    return by_module, changed
+
+
+def add_rail_bodies(root, audit, rails, index):
+    """Keep original mesh owners in the assembled FBX audit, including Cupola supports."""
+    original = {b.get("name"): b for b in audit.iter("body")}
+    bodies = {b.get("name"): b for b in root.iter("body")}
+    rail_bodies = {}
+    for name, rail in rails.items():
+        attrs = {"name": rail["site"], "class": "iva_marker"}
+        parent = bodies[rail["parent"]]
+        bar = parent.find(f"geom[@name='{rail['geom']}']")
+        transform = {k: bar.get(k) for k in ("pos", "quat")}
+        add(original[rail["parent"]], "site", **attrs, **transform)
+        body = add(parent, "body", name=name, **transform)
+        for label in rail["geoms"]:
+            owner = bodies[index["geoms"][label]["node"]]
+            geom = owner.find(f"geom[@name='{label}']")
+            owner.remove(geom)
+            # All parts of an assembly were exported in the same bar frame.
+            del geom.attrib["pos"], geom.attrib["quat"]
+            body.append(geom)
+        add(body, "site", **attrs)
+        rail_bodies[name] = body
+    return rail_bodies

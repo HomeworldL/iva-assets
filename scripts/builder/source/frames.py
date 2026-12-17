@@ -1,6 +1,7 @@
 """Measure ISS E reference frames in station metres from the extracted FBX."""
 
 import numpy as np
+from builder.common.mjcf import add, model, pose, rigid
 from station import GROUPS
 
 # Owners at the negative and positive ends of each ring's shortest station axis.
@@ -89,3 +90,45 @@ def measure_frames(scene, ref):
         origins[key] = frame[:3, 3]
         sites[key][f"{key}_port_tranquility_candidate"] = frame
     return origins, sites
+
+
+def build_frames(key, scene, children, origin, sites, names):
+    """Create the original body tree and interface sites, keeping world transforms."""
+    top, _, world = model(key)
+    frames = {}
+    group = scene["groups"][key]
+    records = dict(group["objects"])
+    for obj in group["objects"].values():
+        records.update(obj.get("bones", {}))
+
+    def visit(name, parent, parent_frame):
+        rec = records[name]
+        if parent is world:
+            assert not rec.get("parts")
+            frame = parent_frame
+        else:
+            frame = rigid(rec["world"])
+        # Keep FBX keys intact for traversal, mesh references and all descendants.
+        body_name = names[name]
+        body = add(
+            parent, "body", name=body_name, **pose(np.linalg.inv(parent_frame) @ frame)
+        )
+        frames[body_name] = frame
+        for child in children[name]:
+            visit(child, body, frame)
+
+        return body
+
+    local_to_station = np.eye(4)
+    local_to_station[:3, 3] = origin
+    root = visit(GROUPS[key], world, local_to_station)
+    for name, frame in sites.items():
+        add(
+            root,
+            "site",
+            {"class": "iva_marker"},
+            name=name,
+            **pose(np.linalg.inv(local_to_station) @ frame),
+        )
+    assert len(list(world.iter("body"))) == len(records)
+    return top, frames

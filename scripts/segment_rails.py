@@ -8,7 +8,7 @@ import os
 
 import mujoco as mj
 import numpy as np
-from builder.handrails import COUNTS
+from builder.handrails.identify import COUNTS
 from PIL import Image
 from station import REPORTS, ROOT, VIEWS, model_path
 

@@ -6,8 +6,10 @@ from itertools import pairwise
 
 import mujoco as mj
 import numpy as np
-from builder.frames import RINGS
-from builder.mjcf import COLLISION, VISUAL, check_defaults
+from builder.common.mjcf import COLLISION, VISUAL, check_defaults
+from builder.source.frames import RINGS
+from checks.handrails import verify_rails
+from checks.probe import probe_model
 from station import GROUPS, ROOT, model_path
 
 # Points inside each hull in module coordinates. Branch passages are tested
@@ -25,6 +27,25 @@ SECTIONS = {
     "bishop": (1, [0.17, 0.83, 1.35]),
     "cupola": (2, [-0.23, -0.53, -0.87, -1.11]),
 }
+
+
+def fixed_contacts(root):
+    """Snapshot contacts on rigid frames, excluding every moving subtree."""
+    contacts = {}
+
+    def visit(body):
+        if body.find("joint") is not None or body.find("freejoint") is not None:
+            return
+        for geom in body.findall("geom"):
+            if geom.get("class") != VISUAL:
+                name = geom.get("name")
+                assert name and name not in contacts, name
+                contacts[name] = (body.get("name"), dict(geom.attrib))
+        for child in body.findall("body"):
+            visit(child)
+
+    visit(root.find("worldbody"))
+    return contacts
 
 
 def canonical(element):
@@ -85,81 +106,8 @@ def verify_modules(xml, model, index, stage, visuals):
     assert names == {
         model.geom(i).name for i in ids if not model.geom(i).name.startswith("destiny_")
     }
-    assert len(names) == 964
+    assert len(names) == (1792 if index["handrails"] else 837)
     return len(names)
-
-
-def probe_model(xml, radius, mass=1.0):
-    """Compile a contact-only copy with a free sphere of known mass and radius."""
-    root = copy.deepcopy(xml.getroot())
-    root.find("compiler").set("fusestatic", "true")
-    for body in root.iter("body"):
-        for geom in body.findall("geom"):
-            if geom.get("class") == VISUAL:
-                body.remove(geom)
-    meshes = {g.get("mesh") for g in root.find("worldbody").iter("geom")}
-    asset = root.find("asset")
-    for item in list(asset):
-        if item.tag != "mesh" or item.get("name") not in meshes:
-            asset.remove(item)
-    probe = ET.SubElement(root.find("worldbody"), "body", name="probe")
-    ET.SubElement(probe, "freejoint")
-    inertia = 0.4 * mass * radius**2
-    ET.SubElement(
-        probe,
-        "inertial",
-        pos="0 0 0",
-        mass=str(mass),
-        diaginertia=" ".join([str(inertia)] * 3),
-    )
-    ET.SubElement(probe, "geom", name="probe", type="sphere", size=str(radius))
-    m = mj.MjModel.from_xml_string(ET.tostring(root, encoding="unicode"))
-    d = mj.MjData(m)
-    mj.mj_forward(m, d)
-    gid = m.geom("probe").id
-
-    def touch(p):
-        d.body("probe").xfrc_applied[:] = 0
-        d.qpos[-7:-4] = p
-        mj.mj_forward(m, d)
-        return {
-            m.geom(i).name
-            for c in d.contact
-            if gid in c.geom
-            for i in c.geom
-            if i != gid
-        }
-
-    return m, d, touch
-
-
-def verify_rails(xml, model, index):
-    m, d, touch = probe_model(xml, 0.012)
-    assert len(index["handrails"]) == 248
-    for name, rail in index["handrails"].items():
-        p = np.array(rail["station_center_m"])
-        assert np.linalg.norm(p - d.site(name + "_center").xpos) < 1e-6
-        for suffix in ("bar", "support_0", "support_1"):
-            n = name + "_" + suffix
-            assert model.geom(n).bodyid[0] == model.body(name).id
-            assert n in touch(d.geom(n).xpos.copy()), n
-        assert touch(p) == {name + "_bar"}, (name, touch(p))
-        axis = np.array(rail["axes"][0])
-        for fraction in np.linspace(-0.36, 0.36, 9):
-            hits = touch(p + fraction * rail["dims_m"][0] * axis)
-            assert name + "_bar" in hits and all("_handrail_" in n for n in hits), (
-                name,
-                hits,
-            )
-
-    # A free sphere must retain velocity in a clear zero-gravity corridor.
-    start = np.array(index["modules"]["unity"]["origin_m"])
-    mj.mj_resetData(m, d)
-    d.qpos[-7:-4] = start
-    d.qvel[-6] = 0.1
-    mj.mj_step(m, d, nstep=1000)
-    assert np.allclose(d.qpos[-7:-4] - start, [0.2, 0, 0], atol=1e-10)
-    assert np.allclose(d.qvel[-6:-3], [0.1, 0, 0]) and not d.warning.number.any()
 
 
 def verify_enclosure(touch, origins, ray, stage):
@@ -264,7 +212,8 @@ def verify_closed_hatches(xml, model, d, touch, origins, ray):
 
 def verify_station(xml, model, index, stage, visuals):
     count = verify_modules(xml, model, index, stage, visuals)
-    verify_rails(xml, model, index)
+    if index["handrails"]:
+        verify_rails(xml, model, index)
     origins = {k: np.array(r["origin_m"]) for k, r in index["modules"].items()}
     m, d, touch = probe_model(xml, 0.1)
     # Ray queries skip fully transparent surfaces. Only the probe copy changes.
@@ -280,8 +229,9 @@ def verify_station(xml, model, index, stage, visuals):
     rays, oblique = verify_enclosure(touch, origins, ray, stage)
     samples = verify_routes(touch)
     verify_closed_hatches(xml, model, d, touch, origins, ray)
+    bars = len(index["handrails"])
     print(
-        f"PASS: {count} static geoms outside Destiny, 248 bars, 496 mounts, "
+        f"PASS: {count} static geoms outside Destiny, {bars} bars, {2 * bars} mounts, "
         f"{rays} wall/ring rays, {oblique} oblique rays, {samples} transit samples",
         flush=True,
     )

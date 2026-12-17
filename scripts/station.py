@@ -2,11 +2,27 @@
 
 import hashlib
 import re
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 ISS = ROOT / "iss"
 REPORTS = ROOT / "reports"
+STAGES = ("visual", "collisions", "handrails", "mechanisms")
+
+
+def stage_root(stage):
+    """Only a full build updates the published station."""
+    if stage not in STAGES:
+        raise ValueError(f"Unknown build stage {stage}")
+    return ISS if stage == "mechanisms" else ROOT / "build" / stage
+
+
+def source_reports(stage):
+    root = REPORTS / "source"
+    return root if stage == "mechanisms" else root / stage
+
+
 SOURCE_DIR = ROOT / "raw/nasa/iss_e"
 # Project calibration for this FBX revision, applied once after Blender import.
 METERS_PER_IMPORT_UNIT = 0.1
@@ -61,6 +77,12 @@ def directory(key, root=ISS):
 
 def model_path(key=None, root=ISS):
     return directory(key, root) / f"{key}.xml" if key else root / "interior.xml"
+
+
+def xml_bytes(root):
+    """Use the same encoding and CRLF as the published MJCF files."""
+    ET.indent(root, space="  ")
+    return ET.tostring(root, encoding="utf-8").replace(b"\n", b"\r\n") + b"\r\n"
 
 
 # Viewer-only poses in the corresponding group frame, in metres.

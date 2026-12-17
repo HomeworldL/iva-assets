@@ -41,7 +41,10 @@ python scripts/view.py
 
 Drag with the left mouse button to orbit, right to pan or middle to zoom. **Home** fits the view. In the station viewer, **I** isolates a module and **Tab** or **Shift+Tab** cycles through modules.
 
+Press **V** for visuals (default), **C** for collisions or **B** for a 50/50 overlay. Switching preserves the camera and selected module. Choose one startup flag from `--visual`, `--collisions` and `--overlay` (alias `--叠加`). These controls work in station, module and mechanism views. Source racks (`--rack`) only have visuals.
+
 ```sh
+python scripts/view.py --module destiny --overlay
 python scripts/view.py --module cupola --collisions
 python scripts/view.py --operations
 python scripts/segment_rails.py
@@ -129,13 +132,42 @@ From the parent project, load `assets/iva_assets/iss/interior.xml`.
 
 ## Verification
 
-Run `python scripts/check.py` on a local build or `python scripts/check.py ../export/iss` on a copy. The checks load the station and 13 standalone models without Blender or the FBX. Add `--exact` to require the pinned SHA-256 manifest for all 14 XML, 672 OBJ and 151 PNG files.
+Run `python scripts/check.py` on a local build or `python scripts/check.py ../export/iss` on a copy that includes `assembly.json`. The script checks assembly consistency before loading the station and 13 standalone models in MuJoCo. Add `--exact` to require the pinned SHA-256 manifest for all 14 XML, 672 OBJ and 151 PNG files.
+
+### Assemble the station from standalone XML files
+
+The [assembler](scripts/assemble.py) reads the 12 module XML files, `iss/connectors/connectors.xml` and [assembly.json](iss/assembly.json). It updates only `iss/interior.xml` and uses only the Python standard library. Downstream applications still load the station XML directly.
+
+```sh
+python scripts/assemble.py
+python scripts/assemble.py --check
+```
+
+Keep each module root at its local origin. The order and poses in `assembly.json` place the modules in the station, with `pos` in metres and `quat` in `w x y z` order. Reassemble after editing a module or pose. The read-only `--check` rebuilds in memory and returns a nonzero status on any byte difference. Both commands accept an asset directory, for example `python scripts/assemble.py --check ../export/iss`.
 
 ### Rebuild from the original FBX
 
 To reproduce the reference build, complete the quickstart and activate the `iva` environment. Put Blender 4.5 LTS on PATH or set `BLENDER_EXE` to its executable. The reference build used Blender 4.5.12, Python 3.12.16 and MuJoCo 4.1.0.
 
-The [builder](scripts/build.py) extracts the meshes and materials from the cached FBX, separates handrails and moving parts, generates collisions and validates the models. Save any manual edits first. Rebuilding overwrites XML, OBJ and texture files under `iss/`.
+The [builder](scripts/build.py) starts from the cached FBX and publishes only the selected stage. Every output contains standalone modules, connector rings, meshes, textures, placements and the assembled station. The first three stages have no joints and live in the ignored `build/` directory.
+
+| Build command | Result | Station entry point |
+|---|---|---|
+| `python scripts/build.py --stage visual` | Original visuals with unsplit handrails and no collisions | `build/visual/interior.xml` |
+| `python scripts/build.py --stage collisions` | Add fixed cabin contacts, equipment, tracks and closed fronts | `build/collisions/interior.xml` |
+| `python scripts/build.py --stage handrails` | Split rails and add grip hulls, support contacts and grasp sites | `build/handrails/interior.xml` |
+| `python scripts/build.py --stage mechanisms` | Replace closed fronts and add moving parts, joints and interlocks | `iss/interior.xml` |
+
+The two rigid contact stages cover 37 drawer, door and lid openings in Destiny. The full build checks each replacement's shape, dimensions and home pose. Pass the same stage to the viewer. Omit `--module destiny` to inspect the station.
+
+```sh
+python scripts/view.py --stage visual --module destiny
+python scripts/view.py --stage collisions --module destiny --collisions
+python scripts/view.py --stage handrails --module destiny --overlay
+python scripts/assemble.py --check build/handrails
+```
+
+Omitting `--stage` runs the full build and overwrites XML, OBJ, textures and `assembly.json` under `iss/`. Make lasting changes in the corresponding [builder modules](scripts/builder/README.md).
 
 ```sh
 python scripts/build.py
@@ -147,6 +179,8 @@ git diff --stat -- iss/
 |---|---|
 | `python scripts/build.py --render` | 15 Filament views in `reports/renders/` |
 | `python scripts/build.py --keep-intermediate` | Source mappings and rack inspections in `reports/source/`. Then try `python scripts/view.py --rack destiny_express_01`. |
+
+For earlier stages, `--keep-intermediate` writes to `reports/source/<stage>/`. Pass the same `--stage` when opening a rack preview.
 
 ## License and credits
 

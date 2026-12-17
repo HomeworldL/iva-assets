@@ -4,29 +4,33 @@ import xml.etree.ElementTree as ET
 
 import mujoco as mj
 import numpy as np
-from builder.destiny_parts import DRAWERS, ER, PART
-from builder.handrails import unpack
-from builder.mjcf import VISUAL, check_defaults
-from checks.contacts import probe_model, verify_ids, verify_station
+from builder.collisions.destiny.source import PART
+from builder.common.geometry import unpack
+from builder.common.mjcf import VISUAL, check_defaults
+from builder.mechanisms.destiny.config import (
+    BRIC_TRAYS,
+    DRAWERS,
+    ER,
+    MSG_OBSTRUCTED,
+    MSRR,
+    MSRR_STROKE,
+    PANEL_CATCHES,
+    msrr_latches,
+)
+from checks.collisions import verify_ids, verify_station
+from checks.handrails import check_handrails
+from checks.motion import (
+    CLEAR_TRAVEL,
+    OBSTRUCTED,
+    QUADS,
+    corners,
+    door_clearance,
+    forward,
+    mechanics,
+    sequence,
+)
+from checks.probe import probe_model
 from station import ROOT, model_path
-
-QUADS = ("tl", "tr", "bl", "br")
-
-
-def corners(m, d, label, offset):
-    g = m.geom(label).id
-    i = m.geom_dataid[g]
-    sl = slice(m.mesh_faceadr[i], m.mesh_faceadr[i] + m.mesh_facenum[i])
-    rot = d.geom_xmat[g].reshape(3, 3)
-    v = (
-        m.mesh_vert[m.mesh_vertadr[i] + m.mesh_face[sl]] @ rot.T
-        + d.geom_xpos[g]
-        + offset
-    )
-    normals = m.mesh_normal[m.mesh_normaladr[i] + m.mesh_facenormal[sl]] @ rot.T
-    uv = m.mesh_texcoord[m.mesh_texcoordadr[i] + m.mesh_facetexcoord[sl]].astype(float)
-    uv[:, :, 1] = 1 - uv[:, :, 1]
-    return np.concatenate((v, normals, uv), axis=2)
 
 
 def geometry(m, d, ref, meta, offset, slots):
@@ -76,7 +80,14 @@ def geometry(m, d, ref, meta, offset, slots):
     )
     for ids in moved.values():
         result[PART] += moments(raw[ids])
-    assert len(result) == 25
+    assert len(result) == 26
+    # Fixed shell and sliding front must exactly cover each original BRIC tile.
+    for tray in BRIC_TRAYS:
+        fixed = tray.removesuffix("_tray") + "_visual"
+        key = m.mesh(m.geom(fixed).dataid[0]).name
+        result[key] = moments(corners(m, d, fixed, offset)) + moments(
+            corners(m, d, tray + "_fascia_visual", offset)
+        )
     for key, actual in result.items():
         assert np.allclose(actual, moments(ref[key]), atol=2e-5, rtol=5e-6), (
             key,
@@ -119,26 +130,19 @@ def verify_index(index, slots, ref, origin):
     assert total == 12268
 
 
-def forward(m, d):
-    mj.mj_forward(m, d)
-    assert not d.ncon, [
-        (m.geom(c.geom1).name, m.geom(c.geom2).name, c.dist) for c in d.contact
-    ][:4]
-
-
 def check_separation(m, meta, geoms, assembled):
     """Verify the visual and collision sets partition the compiled scene."""
     active = (m.geom_contype | m.geom_conaffinity) != 0
     visible = np.array(
         [geoms[m.geom(i).name]["class"] == VISUAL for i in range(m.ngeom)]
     )
-    assert visible.sum() == (1530 if assembled else 1073)
+    assert visible.sum() == (1869 if assembled else 1412)
     assert np.array_equal(visible, ~active)
     assert np.array_equal(m.geom_group == 3, active)
     assert np.all(m.geom_matid[active] == -1) and np.all(m.geom_rgba[active, 3] == 0)
     assert np.all(m.geom_matid[visible] >= 0)
     pairs = meta["paired_visuals"]
-    assert len(pairs) == len(set(pairs.values())) == 287
+    assert len(pairs) == len(set(pairs.values())) == 481
     for collision, visual in pairs.items():
         a, b = m.geom(collision).id, m.geom(visual).id
         assert active[a] and visible[b]
@@ -169,7 +173,44 @@ def contact_layout(m, meta):
             "right_post_1",
         )
     }
+    expected.update(
+        f"{drawer}_{side}_{part}"
+        for drawer in DRAWERS
+        for side in ("left", "right")
+        for part in (
+            "head",
+            "hub",
+            "latch_0",
+            "latch_1",
+            "shank_0",
+            "shank_1",
+            "fork_0_0",
+            "fork_0_1",
+            "fork_1_0",
+            "fork_1_1",
+        )
+    )
     pairs, locks, hulls = set(), set(), set()
+    cevis = [n for n in names if n.startswith("destiny_cevis_")]
+    assert len(cevis) == 45
+    pairs.update(
+        (a, b) for a in cevis for b in expected if b.startswith(OBSTRUCTED + "_")
+    )
+    pairs.update((a, b + "_case") for a in cevis for b in MSRR)
+    pairs.update(
+        tuple(sorted((part, screen)))
+        for part in names
+        if part.startswith(MSG_OBSTRUCTED + "_")
+        for screen in names
+        if screen.startswith("destiny_msg_")
+    )
+    for drawer in DRAWERS:
+        for side in ("left", "right"):
+            tag = f"{drawer}_{side}"
+            lock = (tag + "_keeper", tag + "_pin")
+            pairs.add(lock)
+            locks.update(lock)
+            expected.update(lock)
     for q in QUADS:
         prefix = f"destiny_melfi_{q}_"
         door = [
@@ -189,17 +230,62 @@ def contact_layout(m, meta):
         locks.update(lock)
         hulls.update(t for t in trays if t.endswith("_hull"))
     assert {
-        n for n in names if n.startswith("destiny_melfi_") or "_drawer" in n
+        n
+        for n in names
+        if n.startswith(("destiny_melfi_", *(d + "_" for d in DRAWERS)))
     } == expected
     assert len(meta["cabin"]["rail_bodies"]) == 57
     for name in meta["cabin"]["rail_bodies"]:
-        expected.update(name + "_" + part for part in ("bar", "support_0", "support_1"))
-    for name in meta["cabin"]["mechanisms"]:
         expected.update(
-            name + "_" + part for part in ("case", "grip", "post_0", "post_1")
+            name + "_" + part
+            for part in (
+                "bar",
+                "support_0",
+                "support_1",
+                "support_0_base",
+                "support_1_base",
+            )
         )
+    site_names = {m.site(i).name for i in range(m.nsite)}
+    geom_names = {m.geom(i).name for i in range(m.ngeom)}
+    for name in meta["cabin"]["mechanisms"]:
+        parts = ("case",)
+        if name in PANEL_CATCHES:
+            for latch in msrr_latches(name):
+                for suffix in ("_bolt", "_keeper", "_ramp"):
+                    locks.add(latch + suffix)
+                    expected.add(latch + suffix)
+                # Shared bits across spatially separated doors. The swept
+                # clearance test also checks other doors' strikes.
+                index = latch.rsplit("_", 1)[1]
+                for panel, (_, points) in PANEL_CATCHES.items():
+                    if int(index) <= len(points):
+                        for end in ("_keeper", "_ramp"):
+                            stop = f"{panel}_latch_{index}{end}"
+                            pairs.add(tuple(sorted((latch + "_bolt", stop))))
+                expected.update(
+                    latch + "_" + part for part in ("plate", "rib_0", "rib_1", "thumb")
+                )
+                assert m.site(latch + "_grasp").bodyid[0] == m.body(latch).id
+        if name.startswith("destiny_express_11b_generic_locker_"):
+            parts = ("case", "left_stud", "left_knob", "right_stud", "right_knob")
+        if not name.startswith("destiny_lab1s2_bin_"):
+            for part in ("grip", "post_0", "post_1"):
+                assert name + "_" + part not in geom_names
+                assert name + "_" + part + "_visual" not in geom_names
+            assert name + "_grasp" not in site_names
+        else:
+            parts = (
+                "case",
+                *(
+                    f"{part}_{i}"
+                    for i in (0, 1)
+                    for part in ("grip", "head", "hub", "post")
+                ),
+            )
+        expected.update(name + "_" + part for part in parts)
     assert expected <= set(names), expected - set(names)
-    assert len(ids) == 638, len(ids)
+    assert len(ids) == 1325, len(ids)
     # The default external geom has contype=conaffinity=1.
     assert {
         name
@@ -218,124 +304,84 @@ def contact_layout(m, meta):
     }
 
 
-def door_clearance(m, d):
-    # First contact angles from the original 250-geom model, sampled every
-    # quarter degree as the door closes. Check both sides of each transition.
-    reference = {
-        "tl": (10.5, 32.5, 51.25),
-        "tr": (9, 28.5, 46.75),
-        "bl": (18.25, 82.5, 87.75),
-        "br": (25.25, 82.5, 87.75),
-    }
+def equipment_rays(m, d):
+    """Check screen depth, the open space under P5 and MELFI frame corners."""
+    origin = d.body("destiny").xpos
+
+    def check(start, side, tag, tolerance):
+        depths = []
+        gid = np.zeros(1, np.int32)
+        for group in (0, 3):
+            mask = np.zeros(6, np.uint8)
+            mask[group] = 1
+            depth = mj.mj_ray(m, d, start, np.array([0.0, side, 0.0]), mask, 1, -1, gid)
+            assert depth > 0, (tag, group)
+            depths.append(depth)
+        name = m.geom(gid[0]).name
+        assert (
+            name.startswith("destiny_" + tag) and abs(depths[0] - depths[1]) < tolerance
+        ), (name, tag, depths)
+
+    for x, z, side, tag in (
+        (4.755, 0.095, 1, "cevis_strut_5"),
+        (4.725, 0.375, 1, "cevis_strap_"),
+        (2.705, 0.165, 1, "p5_screen"),
+        (2.675, 0.445, 1, "p5_monitor_1"),
+        (2.675, -0.105, 1, "lab1p5_front"),
+        (2.675, 0.165, -1, "s5_screen"),
+        (2.675, 0.515, -1, "s5_screen_0"),
+        (2.935, 0.505, -1, "s5_screen_1"),
+        (5.585, -0.225, -1, "msg_screen_0"),
+        (6.345, 0.185, -1, "msg_screen_1"),
+    ):
+        check(origin + [x, 0, z], side, tag, 0.012)
     for q in QUADS:
-        name = f"destiny_melfi_{q}"
-        for t, angles in reference.items():
-            tray = f"{name}_tray_{t}"
-            for distance, angle in zip((0.05, 0.15, 0.28), angles, strict=True):
-                mj.mj_resetData(m, d)
-                d.joint(name + "_latch_hinge").qpos[0] = np.deg2rad(120)
-                d.joint(tray + "_slide").qpos[0] = distance
-                hinge = d.joint(name + "_door_hinge")
-                hinge.qpos[0] = np.deg2rad(angle + 0.25)
-                forward(m, d)
-                hinge.qpos[0] = np.deg2rad(angle)
-                mj.mj_forward(m, d)
-                assert d.ncon, (tray, distance, angle)
-                for c in d.contact:
-                    parts = {m.geom(i).name for i in c.geom}
-                    assert name + "_door_lining" in parts and any(
-                        p.startswith(tray + "_") for p in parts
-                    ), parts
+        center = d.body("destiny_melfi_" + q).xpos
+        check(center + [0.165, 1.1, 0.165], -1, "lab1s1_rim_", 0.002)
 
 
-def sequence(m, d):
+def check_open_bays(m, d):
+    """Check for invisible walls across the ER02 double and ER01 single bay."""
     mj.mj_resetData(m, d)
     forward(m, d)
-    groups = [[], [], []]
-    for i in range(m.njnt):
-        name = m.joint(i).name
-        group = (
-            0
-            if "_latch_" in name
-            else 1
-            if name.endswith("_door_hinge") and name.startswith("destiny_melfi_")
-            else 2
-        )
-        groups[group].append(i)
-    assert list(map(len, groups)) == [4, 4, 60]
-    starts = d.site_xpos.copy()
-    for ids in groups:
-        for t in np.linspace(0, 1, 41):
-            d.qpos[ids] = t * m.jnt_range[ids, 1]
-            forward(m, d)
-    for drawer, limit in DRAWERS.items():
-        for side in ["left", "right"]:
-            sid = m.site(f"{drawer}_{side}_grasp").id
-            direction = [0, -limit, 0] if drawer.startswith(ER) else [0, 0, -limit]
-            assert np.allclose(d.site_xpos[sid] - starts[sid], direction, atol=1e-6)
-    for part in QUADS:
-        name = "destiny_melfi_" + part
-        assert np.allclose(
-            d.body(name + "_door").xmat.reshape(3, 3)[:, 2], [0, 0, -1], atol=1e-7
-        )
-        for q in QUADS:
-            sid = m.site(name + "_tray_" + q + "_grasp").id
-            assert np.allclose(d.site_xpos[sid] - starts[sid], [0, 0.28, 0], atol=1e-7)
-    for ids in groups[::-1]:
-        for t in np.linspace(1, 0, 41):
-            d.qpos[ids] = t * m.jnt_range[ids, 1]
-            forward(m, d)
-    assert np.max(abs(d.site_xpos - starts)) < 1e-10
-
-
-def mechanics(m, d):
-    # Deliberately load the locked doors and pull the trays through closed doors.
-    for q in QUADS:
-        name = "destiny_melfi_" + q
-        hinge = name + "_door_hinge"
-        latch = name + "_latch_hinge"
-        mj.mj_resetData(m, d)
-        d.joint(hinge).qfrc_applied[0] = 1
-        mj.mj_step(m, d, nstep=250)
-        assert d.ncon and 0 < d.joint(hinge).qpos[0] < 0.015
-        assert any(
-            {m.geom(i).name for i in c.geom} == {name + "_latch_cam", name + "_keeper"}
-            for c in d.contact
-        )
-        mj.mj_resetData(m, d)
-        d.joint(latch).qpos[0] = np.deg2rad(120)
-        d.joint(hinge).qfrc_applied[0] = 1
-        mj.mj_step(m, d, nstep=250)
-        assert d.joint(hinge).qpos[0] > 0.2
-        for t in QUADS:
-            j = f"{name}_tray_{t}_slide"
-            mj.mj_resetData(m, d)
-            d.joint(j).qfrc_applied[0] = 5
-            mj.mj_step(m, d, nstep=250)
-            assert d.ncon and 0 < d.joint(j).qpos[0] < 0.015
-            mj.mj_resetData(m, d)
-            d.joint(latch).qpos[0] = np.deg2rad(120)
-            d.joint(hinge).qpos[0] = np.pi / 2
-            d.joint(j).qfrc_applied[0] = 5
-            mj.mj_step(m, d, nstep=250)
-            assert 0.15 < d.joint(j).qpos[0] < 0.282
-    for drawer in DRAWERS:
-        mj.mj_resetData(m, d)
-        name = drawer + "_slide"
-        joint = d.joint(name)
-        joint.qfrc_applied[0] = 15
-        mj.mj_step(m, d, nstep=750)
-        assert abs(joint.qpos[0] - m.joint(name).range[1]) < 0.003
-        joint.qfrc_applied[0] = -15
-        mj.mj_step(m, d, nstep=750)
-        assert abs(joint.qpos[0]) < 0.003
-    assert not d.warning.number.any()
+    active = m.geom_group == 3
+    alpha = m.geom_rgba[active, 3].copy()
+    try:
+        m.geom_rgba[active, 3] = 1
+        equipment_rays(m, d)
+        for rack, x, z, half_height in [
+            ("02", -0.241, 0.338, 0.23),
+            ("01", 0.241, -0.207, 0.1),
+        ]:
+            body = d.body("destiny_express_" + rack)
+            frame = body.xmat.reshape(3, 3)
+            for dx in (-0.21, 0, 0.21):
+                for dz in np.linspace(-half_height, half_height, 5):
+                    start = body.xpos + frame @ [x + dx, -0.1, z + dz]
+                    for group in (0, 3):
+                        mask = np.zeros(6, np.uint8)
+                        mask[group] = 1
+                        gid = np.zeros(1, np.int32)
+                        depth = (
+                            mj.mj_ray(m, d, start, frame[:, 1].copy(), mask, 1, -1, gid)
+                            - 0.1
+                        )
+                        assert abs(depth - 0.421) < 0.001, (
+                            rack,
+                            dx,
+                            dz,
+                            group,
+                            depth,
+                            gid,
+                        )
+    finally:
+        m.geom_rgba[active, 3] = alpha
 
 
 def cabin_contacts(xml, meta, slots):
     """Probe the generated shapes with a default-mask body after static fusion."""
     m, d, touch = probe_model(xml, 0.012, mass=0.3)
-    assert m.nbody == 70 and m.ngeom == 639
+    assert m.nbody == 99 and m.ngeom == 1326
 
     for rail in meta["cabin"]["rail_bodies"]:
         mj.mj_resetData(m, d)
@@ -343,8 +389,12 @@ def cabin_contacts(xml, meta, slots):
         target = rail + "_bar"
         assert target in touch(d.site(rail + "_center").xpos.copy()), target
 
-    # Every feature must be pullable by force applied to the probe alone.
-    for name in [*DRAWERS, *meta["cabin"]["mechanisms"]]:
+    # Probe the drawer and tray handles. Locker knobs are loaded in mechanics().
+    bins = [
+        n for n in meta["cabin"]["mechanisms"] if n.startswith("destiny_lab1s2_bin_")
+    ]
+    assert len(bins) == 4
+    for name in [*DRAWERS, *BRIC_TRAYS, *bins]:
         mj.mj_resetData(m, d)
         mj.mj_forward(m, d)
         direction = -d.body(name).xmat.reshape(3, 3)[:, 1]
@@ -398,7 +448,33 @@ def sweep(m, d):
     for j, body in enumerate(m.jnt_bodyid):
         moving = ids[m.geom_bodyid[ids] == body]
         others = ids[m.geom_bodyid[ids] != body]
-        if m.body(body).name.startswith("destiny_melfi_"):
+        name = m.body(body).name
+        drawer = name.removesuffix("_release").removesuffix("_bolts")
+        if drawer in DRAWERS:
+            # Include child hardware in the drawer sweep. Only same-drawer
+            # telescoping interfaces and internal stops are allowed to overlap.
+            if name == drawer:
+                moving = np.array(
+                    [g for g in ids if m.body(m.geom_bodyid[g]).name.startswith(drawer)]
+                )
+            others = np.array(
+                [g for g in others if not m.geom(g).name.startswith(drawer + "_")]
+            )
+        door = name.split("_latch_")[0]
+        if door in PANEL_CATCHES:
+            # The plate, sliding tab and hidden lock overlap by design.
+            # Sweep the complete released assembly against the rest of the cabin.
+            own = {g for g in ids if m.geom(g).name.startswith(door + "_")}
+            if name == door:
+                moving = np.array(
+                    [
+                        g
+                        for g in sorted(own)
+                        if not m.geom(g).name.endswith(("_keeper", "_ramp"))
+                    ]
+                )
+            others = np.array([g for g in others if g not in own])
+        if name.startswith("destiny_melfi_"):
             # Its intentional internal contacts are covered by mechanics().
             others = np.array(
                 [g for g in others if not m.geom(g).name.startswith("destiny_melfi_")]
@@ -406,6 +482,14 @@ def sweep(m, d):
         for fraction in np.linspace(0, 1, 16):
             d.qpos[:] = 0
             d.qpos[j] = fraction * m.jnt_range[j, 1]
+            if name in DRAWERS:
+                for suffix in ("_release_slide", "_bolts_slide"):
+                    d.joint(name + suffix).qpos[0] = 0.009
+            if name in PANEL_CATCHES:
+                for latch in msrr_latches(name):
+                    d.joint(latch + "_slide").qpos[0] = MSRR_STROKE
+            if name in CLEAR_TRAVEL:
+                d.qpos[j] = fraction * CLEAR_TRAVEL[name]
             mj.mj_forward(m, d)
             centers, extents = boxes()
             for a in moving:
@@ -423,15 +507,27 @@ def sweep(m, d):
 
 def check_joint_ranges(xml, model):
     """MJCF and compiled limits must agree in metres and radians."""
-    hinge_degrees = {"iva_panel": 80, "iva_melfi_door": 90, "iva_melfi_latch": 120}
+    hinge_degrees = {
+        "iva_msrr_door": 80,
+        "iva_locker": 90,
+        "iva_melfi_door": 90,
+        "iva_melfi_latch": 120,
+    }
     for node in xml.find("worldbody").iter("joint"):
         name = node.get("name")
         limits = model.joint(name).range
         np.testing.assert_array_equal(
             limits, np.fromstring(node.get("range"), sep=" "), err_msg=name
         )
+        if node.get("class") == "iva_msrr_latch":
+            assert node.get("type") == "slide"
+            np.testing.assert_array_equal(limits, [0, MSRR_STROKE])
         if node.get("type") == "hinge":
-            expected = np.deg2rad(hinge_degrees[node.get("class")])
+            expected = (
+                np.pi
+                if name.removesuffix("_hinge") in MSRR
+                else np.deg2rad(hinge_degrees[node.get("class")])
+            )
             np.testing.assert_allclose(
                 limits, [0, expected], rtol=0, atol=1e-12, err_msg=name
             )
@@ -459,22 +555,45 @@ def check(key, stage, visuals, ref, meta, origin, slots, index, render):
     m = mj.MjModel.from_xml_path(path.relative_to(ROOT).as_posix())
     d = mj.MjData(m)
     verify_ids(m, index, None if assembled else "destiny")
-    assert m.njnt == m.nv == m.nq == 68 and m.nu == 0
+    assert m.njnt == m.nv == m.nq == 97 and m.nu == 0 and m.neq == 8
     check_separation(m, meta, new, assembled)
     contact_layout(m, meta)
     assert not m.opt.gravity.any() and m.opt.timestep == 0.002
     assert not (m.ncam or m.nlight)
     assert set(np.flatnonzero(m.body_mass)) == set(m.jnt_bodyid)
     assert np.all(m.geom_condim == 3)
-    assert np.allclose(m.geom_friction, [1, 0.005, 0.0001])
-    assert np.allclose(m.geom_solref, [0.02, 1])
-    assert np.allclose(m.geom_solimp, [0.9, 0.95, 0.001, 0.5, 2])
+    internal = np.array(
+        [
+            m.geom(i).name.startswith("destiny_express_")
+            and m.geom(i).name.endswith(("_pin", "_keeper"))
+            for i in range(m.ngeom)
+        ]
+    )
+    assert internal.sum() == 32
+    bolts = np.array(
+        [
+            m.geom(i).name.startswith("destiny_lab1")
+            and m.geom(i).name.endswith("_bolt")
+            for i in range(m.ngeom)
+        ]
+    )
+    assert bolts.sum() == 24 and np.all(m.geom_priority[bolts] == 1)
+    stiff = internal | bolts
+    assert np.allclose(m.geom_friction[bolts], [0.03, 0.001, 0.0001])
+    assert np.allclose(m.geom_friction[~stiff], [1, 0.005, 0.0001])
+    assert np.allclose(m.geom_solref[~stiff], [0.02, 1])
+    assert np.allclose(m.geom_solimp[~stiff], [0.9, 0.95, 0.001, 0.5, 2])
+    assert np.allclose(m.geom_friction[internal], [0.08, 0.001, 0.0001])
+    assert np.allclose(m.geom_solref[stiff], [0.004, 1])
+    assert np.allclose(m.geom_solimp[stiff], [0.98, 0.999, 0.001, 0.5, 2])
     assert np.all(m.body_mass[m.jnt_bodyid] > 0) and np.all(
         m.body_inertia[m.jnt_bodyid] > 0
     )
     check_joint_ranges(xml, m)
     forward(m, d)
+    check_handrails(m, d)
     err = geometry(m, d, ref, meta, np.zeros(3) if assembled else origin, slots)
+    check_open_bays(m, d)
     sequence(m, d)
     mechanics(m, d)
     door_clearance(m, d)
@@ -491,7 +610,7 @@ def check(key, stage, visuals, ref, meta, origin, slots, index, render):
         sweep(m, d)
         cabin_contacts(xml, meta, slots)
         print(
-            "PASS: 68 joint sweeps, 44 probe pulls, 57 rails, 216 wall rays and two open ports"
+            "PASS: 97 joint sweeps, 14 probe pulls, 57 rails, 216 wall rays and two open ports"
         )
     print(
         path.name,
@@ -502,7 +621,7 @@ def check(key, stage, visuals, ref, meta, origin, slots, index, render):
         m.ngeom,
         "geoms,",
         np.count_nonzero(m.geom_contype | m.geom_conaffinity),
-        "active, 48 closing checks,",
+        "active, 37 closing checks,",
         "max retained xyz error",
         err,
         flush=True,

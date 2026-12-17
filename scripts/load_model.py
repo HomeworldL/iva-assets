@@ -23,6 +23,23 @@ def prepare_model(path, joints=None, *, fuse=True):
         if not matches:
             raise ValueError(f"No ISS joint matches {pattern!r}")
         keep.update(matches)
+    groups = {}
+    for joint in spec.joints:
+        if joint.name.startswith("destiny_lab1") and "_latch_" in joint.name:
+            panel = joint.parent.parent
+            groups.setdefault(panel.name, {panel.name + "_hinge"}).add(joint.name)
+    links = []
+    for link in spec.equalities:
+        if link.name.startswith("destiny_express_") and link.name.endswith("_link"):
+            drawer = link.name.removesuffix("_link")
+            groups[drawer] = {drawer + "_slide", link.name1, link.name2}
+            links.append(link)
+    for group in groups.values():
+        if keep & group:
+            keep.update(group)
+    for link in links:
+        if link.name1 not in keep:
+            spec.delete(link)
     for joint in list(spec.joints):
         if joint.name in keep:
             continue

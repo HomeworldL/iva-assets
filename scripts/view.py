@@ -1,6 +1,7 @@
 """Inspect the MJCF in MuJoCo with an orbit camera and interior presets."""
 
 import argparse
+import collections.abc
 import math
 import os
 from typing import NamedTuple
@@ -8,9 +9,30 @@ from typing import NamedTuple
 import glfw
 import mujoco as mj
 import numpy as np
+from builder.mechanisms.destiny.config import (
+    MSG_OBSTRUCTED,
+    MSRR,
+    PANEL_CATCHES,
+    msrr_latches,
+)
 from load_model import prepare_model
 from OpenGL import GL
-from station import GROUPS, REPORTS, ROOT, VIEWS, model_path
+from station import (
+    GROUPS,
+    REPORTS,
+    ROOT,
+    STAGES,
+    VIEWS,
+    model_path,
+    source_reports,
+    stage_root,
+)
+
+DISPLAY_KEYS = {
+    glfw.KEY_V: "visual",
+    glfw.KEY_C: "collisions",
+    glfw.KEY_B: "overlay",
+}
 
 
 class View(NamedTuple):
@@ -36,9 +58,7 @@ def load_fused(path, module=None, operations=False):
             parent = parent.parent
         owners[geom.name] = parent.name
     model = spec.compile()
-    if model.nbody != (1 + model.njnt if operations else 1) or model.ngeom != len(
-        owners
-    ):
+    if model.nbody != 1 + model.njnt or model.ngeom != len(owners):
         raise ValueError("Unexpected body or geom count after static fusion")
     return model, origins, owners
 
@@ -121,7 +141,17 @@ class Filament:
 
     def __init__(self, model, data, geom_groups=None):
         from mujoco import mjrf
-        from mujoco.rendering.filament import model_scene, renderer
+        from mujoco.rendering.filament import model_scene
+
+        if hasattr(collections.abc, "Buffer"):
+            from mujoco.rendering.filament import renderer
+        else:
+            # MuJoCo 4.1 imports the Python 3.12 Buffer ABC even on 3.11.
+            # Our only render targets are NumPy arrays. Limit the shim to import.
+            from unittest.mock import patch
+
+            with patch.object(collections.abc, "Buffer", np.ndarray, create=True):
+                from mujoco.rendering.filament import renderer
 
         config = mjrf.ContextConfig()
         config.graphics_api = mjrf.GraphicsApi.GRAPHICS_API_OPENGL
@@ -131,10 +161,12 @@ class Filament:
             self.context, model, self.renderer.scene("station")
         )
         self.scene.update(data)
-        self.frame = None
         self.view = renderer.View(
             scene="station", target="rgb", headlight=True, skybox=False
         )
+        self.layer = "visual"
+        self.frame = None
+        self.mode = "visual"
         self.isolated = None
         self.groups = {}
         owners = {0: None}
@@ -145,6 +177,10 @@ class Filament:
             if mid < 0 and model.geom_rgba[gid, 3] == 0:
                 continue  # Hidden mechanical contact proxies have no material.
             obj = self.scene.get_renderable(mj.mjtObj.mjOBJ_GEOM, gid)
+            layer = "visual"
+            if model.geom_contype[gid] or model.geom_conaffinity[gid]:
+                self.scene.scene.remove_renderable(obj)
+                layer = "collisions"
             owner = (
                 geom_groups[model.geom(gid).name]
                 if geom_groups is not None
@@ -153,7 +189,7 @@ class Filament:
             if owner is None and model.nbody == 2:
                 owner = model.body(1).name
             assert owner is not None
-            self.groups.setdefault(owner, {})[gid] = obj
+            self.groups.setdefault(owner, {})[gid] = (layer, obj)
             if mid < 0:
                 continue
             mat = obj.get_material()
@@ -164,24 +200,50 @@ class Filament:
                     assert getattr(mat, role + "_texture") is not None
 
     def isolate(self, key):
+        self._show(key, self.layer)
+
+    def _show(self, key, layer):
         """Change scene membership without reloading meshes or altering the MJCF."""
+        if (key, layer) == (self.isolated, self.layer):
+            return
         scene = self.scene.scene
         for group, objects in self.groups.items():
-            visible = key is None or key == group
-            if visible == (self.isolated is None or self.isolated == group):
+            if self.isolated not in (None, group) and key not in (None, group):
                 continue
-            update = scene.add_renderable if visible else scene.remove_renderable
-            for obj in objects.values():
-                update(obj)
-        self.isolated = key
+            for tag, obj in objects.values():
+                was_visible = self.isolated in (None, group) and tag == self.layer
+                visible = key in (None, group) and tag == layer
+                if was_visible != visible:
+                    if visible:
+                        scene.add_renderable(obj)
+                    else:
+                        scene.remove_renderable(obj)
+        self.isolated, self.layer = key, layer
+
+    def visible_geoms(self):
+        for group, objects in self.groups.items():
+            if self.isolated is None or group == self.isolated:
+                for gid, (layer, _) in objects.items():
+                    if self.mode in (layer, "overlay"):
+                        yield gid
 
     def render(self, gl_camera, width, height):
         if self.frame is None or self.frame.shape[:2] != (height, width):
-            self.frame = np.zeros((height, width, 3), np.uint8)
+            self.frame = np.empty((height, width, 3), np.uint8)
             self.renderer.target("rgb", self.frame)
         self.view.camera = gl_camera
+        if self.mode != "overlay":
+            self._show(self.isolated, self.mode)
+            self.renderer.render([self.view])
+            return self.frame
+        # Blend independent passes so recessed faces remain visible. Start with
+        # the active layer to switch scene membership only once per frame.
         self.renderer.render([self.view])
-        return self.frame
+        first = self.frame >> 1
+        other = "visual" if self.layer == "collisions" else "collisions"
+        self._show(self.isolated, other)
+        self.renderer.render([self.view])
+        return first + (self.frame >> 1)
 
 
 def render_views(m, d):
@@ -249,14 +311,43 @@ def mechanism_views(model):
         for b in model.jnt_bodyid
         if model.body(b).name not in MECHANISMS
         and not model.body(b).name.startswith("destiny_melfi_")
+        and "_latch_" not in model.body(b).name
+        and not model.body(b).name.endswith(("_release", "_bolts"))
     ]
-    return MECHANISMS + sorted(extra)
+    active = {model.body(b).name for b in model.jnt_bodyid}
+    primary = []
+    for name in MECHANISMS:
+        if name.startswith("destiny_melfi_"):
+            # The preview operates a whole dewar, including tray selection.
+            if sum(body.startswith(name + "_") for body in active) == 6:
+                primary.append(name)
+        elif name in active:
+            primary.append(name)
+    return primary + sorted(extra)
+
+
+def motion_steps(model, name):
+    if model.neq and name in PANEL_CATCHES:
+        return len(msrr_latches(name)) + 1
+    return 3 if name.startswith("destiny_melfi_") else 1
 
 
 def preview_motion(model, data, name, phase, tray="tl"):
     """Interpolate inspection poses, without applying forces to the simulation."""
     data.qpos[:] = 0
-    if not name.startswith("destiny_melfi_"):
+    if name.startswith("destiny_express_") and any(
+        model.eq(i).name == name + "_link" for i in range(model.neq)
+    ):
+        # One continuous pull first lifts the pins, then extends the drawer.
+        for suffix in ("_release_slide", "_bolts_slide"):
+            joint = name + suffix
+            data.joint(joint).qpos[0] = model.joint(joint).range[1] * min(
+                1, phase / 0.15
+            )
+        phase = (phase - 0.15) / 0.85
+    if model.neq and name in PANEL_CATCHES:
+        sequence = [n + "_slide" for n in msrr_latches(name)] + [name + "_hinge"]
+    elif not name.startswith("destiny_melfi_"):
         sequence = [model.joint(model.body(name).jntadr[0]).name]
     else:
         sequence = [
@@ -268,42 +359,92 @@ def preview_motion(model, data, name, phase, tray="tl"):
         fraction = np.clip(phase - i, 0, 1)
         data.joint(joint).qpos[0] = model.joint(joint).range[1] * fraction
     mj.mj_forward(model, data)
+    # Bracket the first obstruction, including the display in front of MSG.
+    if ((name in MSRR or name == MSG_OBSTRUCTED) and phase > len(sequence) - 1) or (
+        name == "destiny_express_07_drawer_01" and data.ncon
+    ):
+        position = data.joint(sequence[-1]).qpos
+        low, high = 0.0, position[0]
+        # A folded leaf can be clear again beyond the mount. Bracket the
+        # first contact before bisection, even on a single jump to full open.
+        if not data.ncon:
+            for angle in np.linspace(0, high, 17)[1:]:
+                position[0] = angle
+                mj.mj_forward(model, data)
+                if data.ncon:
+                    high = angle
+                    break
+                low = angle
+        while high - low > 1e-5:
+            position[0] = (low + high) / 2
+            mj.mj_forward(model, data)
+            if data.ncon:
+                high = position[0]
+            else:
+                low = position[0]
+        position[0] = low
+        mj.mj_forward(model, data)
 
 
-def show_contacts(model):
+def color_contacts(model):
     """Viewer-only colors. Keep the operation XML transparent and unmodified."""
-    model.geom_matid[:] = -1
-    model.geom_rgba[:] = 0
     for i in np.flatnonzero(model.geom_contype | model.geom_conaffinity):
         model.geom_group[i] = 0
         name = model.geom(i).name
         color = (0.44, 0.59, 0.72)
         if "_handrail_" in name:
             color = (1, 0.57, 0.09)
+        elif "_guide_" in name:
+            color = (0.12, 0.8, 0.73)
         elif name.startswith("connectors_"):
             color = (0.13, 0.80, 0.66)
         elif "_closed_collision" in name:
             color = (0.96, 0.27, 0.18)
+        elif name.startswith(
+            ("destiny_p5_", "destiny_s5_", "destiny_msg_", "destiny_mss_")
+        ):
+            color = (
+                (0.50, 0.80, 0.98)
+                if "screen" in name or "monitor" in name
+                else (0.47, 0.56, 0.85)
+            )
+        elif name.startswith("destiny_cevis_"):
+            color = (0.75, 0.64, 0.88) if "strap" in name else (0.47, 0.71, 0.84)
+        elif name.startswith(("destiny_lab1s1_bezel_", "destiny_lab1s1_rim_")):
+            color = (0.38, 0.79, 0.82)
         elif model.geom_bodyid[i] != 0:
             color = (0.51, 0.78, 0.34)
         model.geom_rgba[i] = (*color, 1)
 
 
-def run(window, path, smoke, module=None, operations=False, collisions=False):
-    model, origins, owners = load_fused(path, module, operations or collisions)
-    if collisions:
-        show_contacts(model)
+def run(
+    window,
+    path,
+    smoke,
+    module=None,
+    operations=False,
+    display="visual",
+):
+    model, origins, owners = load_fused(path, module, operations or display != "visual")
+    has_contacts = np.any(model.geom_contype | model.geom_conaffinity)
+    color_contacts(model)
     print(
-        f"Viewer: {model.nbody} bodies incl. world, {model.ngeom} geoms, {model.nsite} sites",
+        f"Viewer: {model.njnt} joints, {model.nbody} bodies incl. world, {model.ngeom} geoms, {model.nsite} sites",
         flush=True,
     )
     data = mj.MjData(model)
     mj.mj_forward(model, data)
     views = presets(data, module, origins) if module is None or module in GROUPS else []
     if operations:
-        views = mechanism_views(model)
+        active = mechanism_views(model)
+        if not active:
+            print("No complete active mechanisms. Showing the module overview.")
+            operations = False
+        else:
+            views = active
     scene = mj.MjvScene(model, maxgeom=max(2000, model.ngeom + model.nsite))
     engine = Filament(model, data, owners)
+    engine.mode = display
     assert set(engine.groups) == set(origins)
     glfw.make_context_current(window)
     GL.glPixelStorei(GL.GL_UNPACK_ALIGNMENT, 1)
@@ -319,8 +460,8 @@ def run(window, path, smoke, module=None, operations=False, collisions=False):
 
     def title():
         mode = module or (f"Solo {engine.isolated}" if engine.isolated else "Station")
-        if collisions:
-            mode = "Collisions | " + mode
+        if has_contacts:
+            mode = f"{engine.mode.title()} (V/C/B) | {mode}"
         controls = "" if module else "I: solo/all   Tab: group   "
         group = module or views[index].group
         label = (
@@ -331,6 +472,8 @@ def run(window, path, smoke, module=None, operations=False, collisions=False):
         if operations:
             if views[index].startswith("destiny_melfi_"):
                 label += f"  tray {trays[tray_index].upper()} (T)"
+            if model.neq and views[index] in PANEL_CATCHES:
+                label += f"  {len(msrr_latches(views[index]))} catches, then door"
             controls = f"{index + 1}/{len(views)}   1-9: presets   Space: next   Backspace: reverse   "
         shortcuts = "Left/Right: views   " if views else ""
         glfw.set_window_title(
@@ -343,10 +486,7 @@ def run(window, path, smoke, module=None, operations=False, collisions=False):
         nonlocal camera, wide, fitted_aspect
         width, height = glfw.get_framebuffer_size(window)
         fitted_aspect = width / height if min(width, height) else 1.6
-        geoms = (
-            engine.groups[engine.isolated] if engine.isolated else range(model.ngeom)
-        )
-        camera = overview(model, data, geoms, fitted_aspect)
+        camera = overview(model, data, engine.visible_geoms(), fitted_aspect)
         wide = True
         title()
 
@@ -376,6 +516,9 @@ def run(window, path, smoke, module=None, operations=False, collisions=False):
             return
         if code == glfw.KEY_ESCAPE:
             glfw.set_window_should_close(win, True)
+        elif code in DISPLAY_KEYS and has_contacts:
+            engine.mode = DISPLAY_KEYS[code]
+            title()
         elif (
             operations
             and code == glfw.KEY_T
@@ -385,7 +528,7 @@ def run(window, path, smoke, module=None, operations=False, collisions=False):
             tray_index = (tray_index + 1) % len(trays)
             title()
         elif operations and code in (glfw.KEY_SPACE, glfw.KEY_BACKSPACE):
-            maximum = 3 if views[index].startswith("destiny_melfi_") else 1
+            maximum = motion_steps(model, views[index])
             target = (
                 min(maximum, target + 1)
                 if code == glfw.KEY_SPACE
@@ -457,6 +600,7 @@ def run(window, path, smoke, module=None, operations=False, collisions=False):
     glfw.set_key_callback(window, select)
     glfw.set_cursor_pos_callback(window, cursor)
     glfw.set_scroll_callback(window, scroll)
+    check_display = smoke and has_contacts
     restored = False
     while not glfw.window_should_close(window):
         glfw.poll_events()
@@ -465,7 +609,18 @@ def run(window, path, smoke, module=None, operations=False, collisions=False):
             step = 1.4 * (now - previous)
             previous = now
             if phase != target:
+                # Backspace on an open latched panel closes it. At the frame
+                # all catches reset together, as in the passive model.
+                name = views[index]
+                closing = (
+                    phase > target
+                    and model.neq
+                    and name in PANEL_CATCHES
+                    and phase > motion_steps(model, name) - 1
+                )
                 phase += np.clip(target - phase, -step, step)
+                if closing and phase <= motion_steps(model, name) - 1:
+                    phase = target = 0
                 preview_motion(model, data, views[index], phase, trays[tray_index])
                 engine.scene.update(data)
         size = glfw.get_framebuffer_size(window)
@@ -488,11 +643,25 @@ def run(window, path, smoke, module=None, operations=False, collisions=False):
             GL.glPixelStorei(GL.GL_PACK_ALIGNMENT, 1)
             GL.glReadPixels(0, 0, *size, GL.GL_RGB, GL.GL_UNSIGNED_BYTE, pixels)
             assert np.abs(pixels[::-1].astype(float) - frame).mean() < 2
+            if check_display:
+                state = camera, index, engine.isolated
+                select(window, glfw.KEY_V, 0, glfw.PRESS, 0)
+                visual = engine.render(gl_camera, *size).copy()
+                select(window, glfw.KEY_C, 0, glfw.PRESS, 0)
+                collisions = engine.render(gl_camera, *size).copy()
+                select(window, glfw.KEY_B, 0, glfw.PRESS, 0)
+                overlay = engine.render(gl_camera, *size)
+                assert (camera, index, engine.isolated) == state
+                assert not np.array_equal(visual, collisions)
+                expected = (visual.astype(float) + collisions) / 2
+                assert np.abs(overlay - expected).mean() < 2
+                engine.mode = display
+                check_display = False
             if operations:
                 assert pixels.std() > 8 and not data.ncon
-                maximum = 3 if views[index].startswith("destiny_melfi_") else 1
+                maximum = motion_steps(model, views[index])
                 if target < maximum:
-                    if maximum == 3 and target == 2:
+                    if views[index].startswith("destiny_melfi_") and target == 2:
                         select(window, glfw.KEY_T, 0, glfw.PRESS, 0)
                     select(window, glfw.KEY_SPACE, 0, glfw.PRESS, 0)
                     previous -= 1
@@ -568,10 +737,24 @@ def run(window, path, smoke, module=None, operations=False, collisions=False):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument(
-        "--collisions",
-        action="store_true",
-        help="show collision shapes only, optionally with --module or --operations",
+        "--stage",
+        choices=STAGES,
+        default="mechanisms",
+        help="open a built stage (default: mechanisms)",
     )
+    display = parser.add_mutually_exclusive_group()
+    for mode, help_text in (
+        ("visual", "show visual geometry only (V, default)"),
+        ("collisions", "show collision shapes only (C)"),
+        ("overlay", "blend visual and collision geometry (B)"),
+    ):
+        flags = ["--" + mode]
+        if mode == "overlay":
+            flags.append("--叠加")
+        display.add_argument(
+            *flags, dest="display", action="store_const", const=mode, help=help_text
+        )
+    parser.set_defaults(display="visual")
     selection = parser.add_mutually_exclusive_group()
     selection.add_argument("--rack", help="open one source rack inspection view")
     selection.add_argument(
@@ -593,19 +776,29 @@ def main():
         "--pbr", action="store_true", help=argparse.SUPPRESS
     )  # Older local launchers.
     args = parser.parse_args()
-    if args.collisions and args.rack:
+    if args.display != "visual" and args.rack:
         parser.error(
             "Rack reference models have no collisions. Use --module or --operations."
         )
     os.chdir(ROOT)
     if args.operations:
         args.module = "destiny"
-    path = model_path(args.module)
+    if args.stage != "mechanisms" and args.operations:
+        parser.error("Operation previews require the mechanisms stage.")
+    if args.stage == "visual" and args.display != "visual":
+        parser.error("The visual stage has no collision shapes.")
+    path = model_path(args.module, stage_root(args.stage))
+    if not args.rack and not path.is_file():
+        parser.error(
+            f"Missing {path}. Run python scripts/build.py --stage {args.stage}"
+        )
     if args.rack:
-        racks = {p.stem: p for p in (REPORTS / "source/racks").glob("*.xml")}
+        racks = {
+            p.stem: p for p in (source_reports(args.stage) / "racks").glob("*.xml")
+        }
         if args.rack not in racks:
             parser.error(
-                "Build with --keep-intermediate. Available racks: "
+                f"Build with --stage {args.stage} --keep-intermediate. Available racks: "
                 + ", ".join(sorted(racks))
             )
         path = racks[args.rack]
@@ -627,7 +820,7 @@ def main():
             args.smoke,
             args.module or args.rack,
             args.operations,
-            args.collisions,
+            args.display,
         )
     finally:
         glfw.terminate()

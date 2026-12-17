@@ -41,7 +41,10 @@ python scripts/view.py
 
 拖动鼠标左键旋转、右键平移、中键缩放。按 **Home** 回到全景。在整站视图中，按 **I** 单独显示当前舱段，用 **Tab** 或 **Shift+Tab** 前后切换。
 
+按 **V** 只看视觉模型（默认），**C** 只看碰撞体，**B** 等比例叠加两层。切换时保持当前相机和舱段。启动时可任选 `--visual`、`--collisions`、`--overlay`（别名 `--叠加`）。整站、单舱和机构预览均支持切换，`--rack` 仅提供视觉模型。
+
 ```sh
+python scripts/view.py --module destiny --overlay
 python scripts/view.py --module cupola --collisions
 python scripts/view.py --operations
 python scripts/segment_rails.py
@@ -129,13 +132,42 @@ python assets/iva_assets/scripts/download.py
 
 ## 验证
 
-执行 `python scripts/check.py` 检查本地构建，也可用 `python scripts/check.py ../export/iss` 检查复制后的模型。检查覆盖整站与 13 个独立模型，无需 Blender 或 FBX。加上 `--exact` 后，还会根据固定的 SHA-256 清单核对全部 14 个 XML、672 个 OBJ 和 151 个 PNG。
+执行 `python scripts/check.py` 检查本地构建，也可用 `python scripts/check.py ../export/iss` 检查包含 `assembly.json` 的副本。脚本先检查装配一致性，再用 MuJoCo 验证整站与 13 个独立模型，无需 Blender 或 FBX。加上 `--exact` 后，还会根据固定的 SHA-256 清单核对全部 14 个 XML、672 个 OBJ 和 151 个 PNG。
+
+### 从单舱 XML 装配整站
+
+[装配脚本](scripts/assemble.py)读取 12 个舱的 XML、`iss/connectors/connectors.xml` 和 [assembly.json](iss/assembly.json)，只更新 `iss/interior.xml`。这一步只需 Python 标准库。下游仍直接加载整站 XML，无需读取 JSON。
+
+```sh
+python scripts/assemble.py
+python scripts/assemble.py --check
+```
+
+单舱根节点保持局部原点。整站顺序和位姿由 `assembly.json` 指定，`pos` 单位为米，`quat` 顺序为 `w x y z`。修改单舱 XML 或位姿后重新装配。`--check` 在内存中重建并逐字节比较，发现差异时返回非零状态，保留现有文件。两条命令都可追加资产目录，例如 `python scripts/assemble.py --check ../export/iss`。
 
 ### 从原始 FBX 重建
 
 仅在开发资产或复现实验时使用。先运行 `python scripts/download.py` 缓存 NASA 源文件，激活上面的 Conda 环境。将 Blender 4.5 LTS 加入 PATH，或将 `BLENDER_EXE` 指向可执行文件。基准环境为 Blender 4.5.12、Python 3.12.16 和 MuJoCo 4.1.0。
 
-[构建脚本](scripts/build.py)从缓存的 FBX 重新提取网格和材质，拆分扶手与活动件，生成碰撞体并验证模型。构建会覆盖 `iss/` 下的 XML、OBJ 和贴图，请先保存手工修改。
+[构建脚本](scripts/build.py)每次从缓存的 FBX 开始，在指定阶段停止。每次只输出所选阶段，包含独立的单舱模型、连接环、网格、贴图、装配位姿和整站 XML。前三个阶段没有关节，保存在 Git 忽略的 `build/` 目录。
+
+| 构建命令 | 结果 | 整站入口 |
+|---|---|---|
+| `python scripts/build.py --stage visual` | 原始视觉，扶手未拆分，无碰撞 | `build/visual/interior.xml` |
+| `python scripts/build.py --stage collisions` | 加入各舱静态碰撞、固定设备、导轨和关闭面 | `build/collisions/interior.xml` |
+| `python scripts/build.py --stage handrails` | 拆分扶手，加入握杆、支座碰撞和抓取点 | `build/handrails/interior.xml` |
+| `python scripts/build.py --stage mechanisms` | 用活动件替换关闭面，加入关节、联动和锁止 | `iss/interior.xml` |
+
+静态阶段用 37 个关闭面覆盖 Destiny 的抽屉、柜门和圆盖。完整构建会检查替换前后的形状、尺寸和零位姿。查看中间结果时，给查看器传入相同的阶段名。省略 `--module destiny` 可查看整站。
+
+```sh
+python scripts/view.py --stage visual --module destiny
+python scripts/view.py --stage collisions --module destiny --collisions
+python scripts/view.py --stage handrails --module destiny --overlay
+python scripts/assemble.py --check build/handrails
+```
+
+省略 `--stage` 默认构建完整模型，会覆盖 `iss/` 下的 XML、OBJ、贴图和 `assembly.json`。要保留修改，请将改动写入对应的[构建模块](scripts/builder/README.md)。
 
 ```sh
 python scripts/build.py
@@ -147,6 +179,8 @@ git diff --stat -- iss/
 |---|---|
 | `python scripts/build.py --render` | 在 `reports/renders/` 中生成 15 张 Filament 渲染图 |
 | `python scripts/build.py --keep-intermediate` | 在 `reports/source/` 中保留源对象映射和机柜检查数据。随后可运行 `python scripts/view.py --rack destiny_express_01`。 |
+
+中间阶段使用 `--keep-intermediate` 时，检查数据保存在 `reports/source/<stage>/`，查看机柜时也要传入相同的 `--stage`。
 
 ## 许可与来源
 

@@ -5,15 +5,16 @@ import csv
 import hashlib
 import json
 import xml.etree.ElementTree as ET
-from collections import Counter
+from collections import Counter, defaultdict
 from pathlib import Path
 
 import mujoco as mj
 import numpy as np
-from builder.catalog import SOURCE_ROOT, body_names
-from builder.frames import RINGS
-from builder.handrails import COUNTS, unpack
-from builder.mjcf import check_defaults
+from builder.common.geometry import unpack
+from builder.common.mjcf import check_defaults
+from builder.handrails.identify import COUNTS
+from builder.source.frames import RINGS
+from builder.source.names import SOURCE_ROOT
 from station import (
     GROUPS,
     METERS_PER_IMPORT_UNIT,
@@ -24,8 +25,32 @@ from station import (
 GROUP_ROOTS = {source: key for key, source in GROUPS.items()}
 
 
-def check_tree(tree, model, scene, key, detailed, index):
-    names = body_names(scene)
+class SourceAudit:
+    """Share immutable source records and file checks within one FBX build."""
+
+    def __init__(self, scene, names):
+        self.names = names
+        self.children = defaultdict(list)
+        for name, node in scene["nodes"].items():
+            self.children[node["parent"]].append(name)
+        self.digests = {}
+        self.faces = {}
+
+    def digest(self, path):
+        if path not in self.digests:
+            with path.open("rb") as f:
+                self.digests[path] = hashlib.file_digest(f, "sha256").hexdigest()
+        return self.digests[path]
+
+    def face_count(self, path):
+        if path not in self.faces:
+            with path.open("rb") as f:
+                self.faces[path] = sum(line.startswith(b"f ") for line in f)
+        return self.faces[path]
+
+
+def check_tree(tree, model, scene, key, detailed, index, audit):
+    names = audit.names
     assert scene["scale"] == METERS_PER_IMPORT_UNIT, (
         "Rebuild the FBX cache at the current scale"
     )
@@ -49,7 +74,6 @@ def check_tree(tree, model, scene, key, detailed, index):
         for m in tree.findall("asset/material")
     )
     assert model.nlight == model.ncam == model.njnt == 0
-    nodes = scene["nodes"]
 
     assert tree.find("compiler").get("fusestatic") == "false"
     rails_by_parent = {}
@@ -62,9 +86,8 @@ def check_tree(tree, model, scene, key, detailed, index):
         bid = model.body(label).id
         assert model.body_parentid[bid] == parent, name
         yield label
-        for child, entry in nodes.items():
-            if entry["parent"] == name:
-                yield from visit(child, bid)
+        for child in audit.children[name]:
+            yield from visit(child, bid)
         for rail in rails_by_parent.get(label, []):
             assert model.body_parentid[model.body(rail).id] == bid
             yield rail
@@ -84,7 +107,7 @@ def check_tree(tree, model, scene, key, detailed, index):
             model.body(i).name: model.body(model.body_parentid[i]).name
             for i in range(1, model.nbody)
         }
-    assert key or len(expected) == (322 if detailed else 570)
+    assert key or len(expected) == (322 if detailed else 322 + len(index["handrails"]))
     if not key:
         assert np.allclose(model.body_pos[1], 0) and np.allclose(
             model.body_quat[1], [1, 0, 0, 0]
@@ -93,9 +116,8 @@ def check_tree(tree, model, scene, key, detailed, index):
 
 
 def check_group(
-    model, data, scene, ref, key, assembled, origin, sites, detailed, index
+    model, data, scene, ref, key, assembled, origin, sites, detailed, index, names
 ):
-    names = body_names(scene)
     group = scene["groups"][key]
     errors, used = [], set()
     lower = np.full(3, np.inf)
@@ -213,7 +235,7 @@ def check_group(
 
 
 def check_model(
-    tree, stage, scene, ref, origins, sites, index, key=None, detailed=False
+    tree, stage, scene, ref, origins, sites, index, audit, key=None, detailed=False
 ):
     assembled = key is None
     base = directory(key, stage) if key else stage
@@ -227,12 +249,22 @@ def check_model(
         or model.geom_conaffinity.any()
         or model.body_mass.any()
     )
-    count = check_tree(tree, model, scene, key, detailed, index)
+    count = check_tree(tree, model, scene, key, detailed, index, audit)
     assert model.nv == 0
     check_materials(model, scene)
     groups = {
         k: check_group(
-            model, data, scene, ref, k, assembled, origins[k], sites[k], detailed, index
+            model,
+            data,
+            scene,
+            ref,
+            k,
+            assembled,
+            origins[k],
+            sites[k],
+            detailed,
+            index,
+            audit.names,
         )
         for k in GROUPS
         if assembled or k == key
@@ -273,7 +305,8 @@ def check_model(
         ), label
         assert model.geom(rail["geom"]).name == label + "_visual"
         rail_sites += 1
-    assert rail_sites == sum(COUNTS.get(k, 0) for k in groups)
+    if index["handrails"]:
+        assert rail_sites == sum(COUNTS.get(k, 0) for k in groups)
     assert model.nsite == sum(len(g["ports"]) for g in groups.values()) + rail_sites
     assert total("faces") == model.nmeshface
     assert total("geoms") == model.ngeom == model.nmesh
@@ -299,8 +332,12 @@ def check_model(
     assert model.nmeshface == 474527 and model.ngeom == len(index["geoms"])
     assert model.nmat == len(scene["materials"]) and total("bones") == 22
     assert total("repaired_zero_normals") == 12
-    assert model.nmat == 41 and model.ntex == 97 and model.nmesh == 594
-    assert model.nsite == 286
+    assert (
+        model.nmat == 41
+        and model.ntex == 97
+        and model.nmesh == (594 if rail_sites else 339)
+    )
+    assert model.nsite == 38 + rail_sites
     for i, owners in enumerate(RINGS):
         for side, owner, other in (("neg", *owners), ("pos", *owners[::-1])):
             if owner is None:
@@ -334,14 +371,12 @@ def check_materials(model, scene):
                 assert tex < 0
 
 
-def check_source(scene, doc, stage, reports):
+def check_source(scene, doc, stage, audit, reports=None):
     """Check XML, OBJ and PNG files against raw FBX records before compilation."""
     raw, nodes = scene["raw"], scene["nodes"]
-    names = body_names(scene)
+    names = audit.names
     asset = doc.find("asset")
-    roots = {
-        name for name, x in nodes.items() if x["parent"] == "ISS_Assembled_Interior"
-    }
+    roots = set(audit.children[SOURCE_ROOT])
     assert roots == set(GROUP_ROOTS) and len(roots) == len(GROUPS) == 13
     source_names = {names[name]: name for name in nodes}
     assert len(source_names) == len(nodes) == 322, "Duplicate MJCF body name"
@@ -352,7 +387,7 @@ def check_source(scene, doc, stage, reports):
     rows = {}
     for name, b in [(None, doc.find("worldbody")), *bodies.items()]:
         children = [source_names[child.get("name")] for child in b.findall("body")]
-        assert children == [n for n, rec in nodes.items() if rec["parent"] == name]
+        assert children == audit.children[name]
         for child in children:
             rec = nodes[child]
             rows[child] = {
@@ -371,13 +406,9 @@ def check_source(scene, doc, stage, reports):
         count = 0
         for geom in geoms:
             assert geom.get("material") in raw["bound"][name]
-            with meshes[geom.get("mesh")].open("rb") as f:
-                count += sum(line.startswith(b"f ") for line in f)
+            count += audit.face_count(meshes[geom.get("mesh")])
         assert count == raw["faces"].get(name, 0), name
-    used = {
-        hashlib.sha256((stage / t.get("file")).read_bytes()).hexdigest()
-        for t in asset.findall("texture")
-    }
+    used = {audit.digest(stage / t.get("file")) for t in asset.findall("texture")}
     assert used == set(raw["embedded"])
     if reports:
         with (reports / "hierarchy.csv").open(
@@ -436,14 +467,17 @@ def check_partition(index, ref):
 
 def check_catalog(scene, ref, origins, index, reference, reports):
     assert index["schema"] == 4
-    assert len(index["nodes"]) == 322 and len(index["geoms"]) == 594
+    assert len(index["nodes"]) == 322 and len(index["geoms"]) == (
+        594 if index["handrails"] else 339
+    )
     for geom in index["geoms"].values():
         if "instance_id" not in geom:
             assert geom["node"] == geom["body"]
     rails = index["handrails"]
-    assert len(rails) == 248 and len(index["review"]) == 7
-    assert sorted(r["instance_id"] for r in rails.values()) == list(range(1, 249))
-    assert all(r["module"] == "beam" for r in index["review"].values())
+    if rails:
+        assert len(rails) == 248 and len(index["review"]) == 7
+        assert sorted(r["instance_id"] for r in rails.values()) == list(range(1, 249))
+        assert all(r["module"] == "beam" for r in index["review"].values())
     used = set()
     for label, bar in (rails | index["review"]).items():
         key = bar["module"]
@@ -539,9 +573,19 @@ def check_catalog(scene, ref, origins, index, reference, reports):
 
 
 def verify_source(
-    scene, ref, origins, sites, index, models, reference, hierarchy, stage, reports=None
+    scene,
+    ref,
+    origins,
+    sites,
+    index,
+    models,
+    reference,
+    hierarchy,
+    stage,
+    audit,
+    reports=None,
 ):
-    source = check_source(scene, hierarchy, stage, reports)
+    source = check_source(scene, hierarchy, stage, audit, reports)
     copies = set()
     for k, group in scene["groups"].items():
         materials = {
@@ -557,19 +601,19 @@ def verify_source(
         }
         for file in files:
             path = directory(k, stage) / "textures" / file
-            assert (
-                hashlib.sha256(path.read_bytes()).hexdigest() == scene["images"][file]
-            )
+            assert audit.digest(path) == scene["images"][file]
         copies.update(files)
     assert copies == set(scene["images"])
     check_partition(index, ref)
     catalog = check_catalog(scene, ref, origins, index, reference, reports)
-    args = stage, scene, ref, origins, sites, index
-    detailed = check_model(hierarchy, *args, detailed=True)
+    args = stage, scene, ref, origins, sites, index, audit
     standalone = {
         key: check_model(tree, *args, key=key) for key, tree in models.items()
     }
     station = check_model(reference, *args)
+    detailed = (
+        check_model(hierarchy, *args, detailed=True) if index["handrails"] else station
+    )
     if reports:
         report = {
             "source": source,
